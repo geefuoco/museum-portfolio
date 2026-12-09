@@ -1,0 +1,3 @@
+# Static pages per Exhibit instead of hash routes
+
+The Catalogue and every Exhibit are generated at build time as real static pages (`/exhibit/<id>/index.html`), each with its own title, description and preview image in its meta tags, and the Museum loads on top of them. We chose this over hash routes (`#/exhibit/<id>`) because link previews in LinkedIn, Slack and email are built from the fetched page and the fragment is never sent, so every hash link would preview as the same generic card; static pages also show content before any game code loads, work without JavaScript and can be indexed. The cost is a build step that renders pages from the Exhibit data, and the Museum must read its starting Exhibit from the path rather than a hash.

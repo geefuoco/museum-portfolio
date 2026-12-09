@@ -1,0 +1,3 @@
+# Own engine without a game framework
+
+The Museum runs on a small engine of our own: a framework-free, DOM-free TypeScript core (world, movement, collision, interaction, Under Construction state) with a thin canvas renderer and a plain DOM layer for Plaques and the Catalogue. We chose this over Phaser, Kaplay or PixiJS because the scope is small (top-down walking, tile collision, proximity triggers), a headless core is testable without a browser, and the repo is itself a code sample where engine code reads better than framework glue. The cost is that tilemap loading, camera, animation and input are ours to build and maintain, and a framework's features (physics, particles, audio) are not free if the stretch work wants them.
