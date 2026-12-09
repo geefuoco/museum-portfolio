@@ -11,3 +11,30 @@ The six default triage labels, unrenamed (`needs-triage`, `needs-info`, `grillin
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Project
+
+Vite + strict TypeScript project with no runtime dependencies. Run `npm install` first.
+
+### Scripts
+
+- `npm run dev`: Vite dev server.
+- `npm run typecheck`: `tsc --noEmit` over `src`, `e2e` and config files.
+- `npm run lint`: ESLint, including the no-comments rule and the core import rule.
+- `npm run format:check`: Prettier check. `npm run format` rewrites files.
+- `npm test`: Vitest unit tests (`src/**/*.test.ts`).
+- `npm run build`: typecheck, then production build to `dist/`. Asset paths are relative (`base: './'`) so the build works under `/museum-portfolio/`.
+- `npm run e2e`: Playwright smoke journeys against the production build (`vite preview` on port 4173).
+
+### Conventions
+
+- No comments in code. The `local/no-comments` lint rule rejects them; make the code say it.
+- `src/core/` is framework-free and DOM-free (ADR 0001). Lint rejects DOM globals and framework imports there.
+- Use the terms in `GLOSSARY.md`.
+
+### Testing principles
+
+- Tests drive public interfaces and assert observable output: world state, a draw list, a validation result, or what a person sees in the built site.
+- Expected values come from worked examples or the spec, never recomputed the way the code computes them.
+- No DOM-layer unit tests. No tests that only verify mocks.
+- Work in vertical slices: one test, one minimal implementation, repeat.

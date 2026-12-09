@@ -1,0 +1,7 @@
+dist
+node_modules
+playwright-report
+test-results
+package-lock.json
+spec.md
+docs/agents/triage-labels.md
