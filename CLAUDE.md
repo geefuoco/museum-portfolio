@@ -12,6 +12,10 @@ The six default triage labels, unrenamed (`needs-triage`, `needs-info`, `grillin
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Pull requests
+
+Use the `pr` skill when opening pull requests.
+
 ## Project
 
 Vite + strict TypeScript project with no runtime dependencies. Run `npm install` first.
