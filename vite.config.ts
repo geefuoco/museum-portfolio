@@ -13,7 +13,11 @@ function catalogueHeader(): Plugin {
       if (!result.ok) {
         throw new Error(`Invalid profile in data/profile.json:\n${result.errors.join("\n")}`);
       }
-      return html.replace("<main>", `${renderProfileHeader(result.profile)}\n    <main>`);
+      const mainTag = "<main>";
+      if (!html.includes(mainTag)) {
+        throw new Error(`index.html must contain ${mainTag} to receive the Catalogue header`);
+      }
+      return html.replace(mainTag, () => `${renderProfileHeader(result.profile)}\n    ${mainTag}`);
     },
   };
 }
