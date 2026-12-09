@@ -16,5 +16,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "e2e", "*.ts", "*.js"]
+  "include": ["src", "e2e", "*.ts", "*.js"],
+  "exclude": ["src/core"]
 }
