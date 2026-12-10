@@ -1,3 +1,5 @@
+import { escapeHtml } from "./html";
+
 export interface Profile {
   name: string;
   bio: string;
@@ -46,13 +48,4 @@ function isEmailAddress(value: unknown): value is string {
 export function renderProfileHeader(profile: Profile): string {
   const email = escapeHtml(profile.email);
   return `<header><h2>${escapeHtml(profile.name)}</h2><p>${escapeHtml(profile.bio)}</p><p><a href="mailto:${email}">${email}</a></p></header>`;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 }
