@@ -1,0 +1,21 @@
+[
+  {
+    "id": "example-exhibit",
+    "title": "Example Exhibit",
+    "tagline": "A placeholder Exhibit until real work is added.",
+    "description": "This entry shows the shape of an Exhibit. Replace it with a real project.",
+    "tech": ["TypeScript", "Vite"],
+    "links": {
+      "repo": "https://github.com/example/example-exhibit",
+      "live": "https://example.com"
+    },
+    "media": {
+      "screenshot": "exhibits/example-exhibit/screenshot.svg"
+    },
+    "painting": "exhibits/example-exhibit/painting.svg",
+    "display": {
+      "room": "main-gallery",
+      "name": "north-wall"
+    }
+  }
+]

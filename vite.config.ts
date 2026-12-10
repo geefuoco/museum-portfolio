@@ -1,9 +1,14 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { renderCatalogue } from "./src/core/catalogue";
+import { parseExhibits } from "./src/core/exhibit";
 import { parseProfile, renderProfileHeader } from "./src/core/profile";
 
 const profilePath = fileURLToPath(new URL("./data/profile.json", import.meta.url));
+const exhibitsPath = fileURLToPath(new URL("./data/exhibits.json", import.meta.url));
+const publicDir = fileURLToPath(new URL("./public", import.meta.url));
 
 function catalogueHeader(): Plugin {
   return {
@@ -22,10 +27,29 @@ function catalogueHeader(): Plugin {
   };
 }
 
+function catalogueListing(): Plugin {
+  return {
+    name: "catalogue-listing",
+    transformIndexHtml(html) {
+      const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
+        existsSync(join(publicDir, path)),
+      );
+      if (!result.ok) {
+        throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
+      }
+      const mainEnd = "</main>";
+      if (!html.includes(mainEnd)) {
+        throw new Error(`index.html must contain ${mainEnd} to receive the Catalogue listing`);
+      }
+      return html.replace(mainEnd, () => `${renderCatalogue(result.exhibits)}\n    ${mainEnd}`);
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
   build: {
     outDir: "dist",
   },
-  plugins: [catalogueHeader()],
+  plugins: [catalogueHeader(), catalogueListing()],
 });
