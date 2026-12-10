@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -9,6 +9,14 @@ import { parseProfile, renderProfileHeader } from "./src/core/profile";
 const profilePath = fileURLToPath(new URL("./data/profile.json", import.meta.url));
 const exhibitsPath = fileURLToPath(new URL("./data/exhibits.json", import.meta.url));
 const publicDir = fileURLToPath(new URL("./public", import.meta.url));
+
+function isFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
 
 function catalogueHeader(): Plugin {
   return {
@@ -32,7 +40,7 @@ function catalogueListing(): Plugin {
     name: "catalogue-listing",
     transformIndexHtml(html) {
       const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
-        existsSync(join(publicDir, path)),
+        isFile(join(publicDir, path)),
       );
       if (!result.ok) {
         throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
