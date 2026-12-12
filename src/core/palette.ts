@@ -45,7 +45,7 @@ function ramp(...shades: [string, string, string, string, string]): readonly Rgb
 
 export const LAMPLIGHT_RAMPS: Readonly<Record<RampName, readonly Rgb[]>> = {
   ink: ramp("#07070e", "#0e0e1a", "#161626", "#20203a", "#2c2c4a"),
-  stone: ramp("#1b1f33", "#2c3450", "#435070", "#66789a", "#9aaac4"),
+  stone: ramp("#1b1f33", "#2c3450", "#435070", "#7a768a", "#b8a68c"),
   plaster: ramp("#3a3040", "#6b5a5e", "#a08c7e", "#cdb99c", "#eee0c0"),
   wood: ramp("#2a1a24", "#4a2c2a", "#74462f", "#a0683a", "#c99a5a"),
   brass: ramp("#3a2a1c", "#6e4a1e", "#a8782a", "#d8a83c", "#f8e070"),
