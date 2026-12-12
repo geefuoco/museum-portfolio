@@ -9,6 +9,12 @@ import { parseProfile, renderProfileHeader } from "./src/core/profile";
 const profilePath = fileURLToPath(new URL("./data/profile.json", import.meta.url));
 const exhibitsPath = fileURLToPath(new URL("./data/exhibits.json", import.meta.url));
 const publicDir = fileURLToPath(new URL("./public", import.meta.url));
+const catalogueEntry = fileURLToPath(new URL("./index.html", import.meta.url));
+const museumEntry = fileURLToPath(new URL("./museum/index.html", import.meta.url));
+
+function isCataloguePage(path: string): boolean {
+  return path === "/index.html";
+}
 
 function isFile(path: string): boolean {
   try {
@@ -21,7 +27,10 @@ function isFile(path: string): boolean {
 function catalogueHeader(): Plugin {
   return {
     name: "catalogue-header",
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { path }) {
+      if (!isCataloguePage(path)) {
+        return html;
+      }
       const result = parseProfile(JSON.parse(readFileSync(profilePath, "utf8")));
       if (!result.ok) {
         throw new Error(`Invalid profile in data/profile.json:\n${result.errors.join("\n")}`);
@@ -38,7 +47,10 @@ function catalogueHeader(): Plugin {
 function catalogueListing(): Plugin {
   return {
     name: "catalogue-listing",
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { path }) {
+      if (!isCataloguePage(path)) {
+        return html;
+      }
       const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
         isFile(join(publicDir, path)),
       );
@@ -58,6 +70,9 @@ export default defineConfig({
   base: "./",
   build: {
     outDir: "dist",
+    rolldownOptions: {
+      input: { catalogue: catalogueEntry, museum: museumEntry },
+    },
   },
   plugins: [catalogueHeader(), catalogueListing()],
 });

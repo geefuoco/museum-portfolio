@@ -1,0 +1,30 @@
+import { fixtureRoomFrame, fixtureRoomLighting } from "./fixture-room";
+import { WebGLRenderer, WebGLUnavailableError } from "./render/webgl-renderer";
+
+function showWebGLMissing(canvas: HTMLCanvasElement): void {
+  canvas.hidden = true;
+  const message = document.getElementById("webgl-missing");
+  if (message) {
+    message.hidden = false;
+  }
+}
+
+function startMuseum(canvas: HTMLCanvasElement): void {
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer(canvas);
+  } catch (error) {
+    if (error instanceof WebGLUnavailableError) {
+      showWebGLMissing(canvas);
+      return;
+    }
+    throw error;
+  }
+  renderer.draw(fixtureRoomFrame(), fixtureRoomLighting());
+  canvas.dataset.ready = "true";
+}
+
+const canvas = document.getElementById("museum");
+if (canvas instanceof HTMLCanvasElement) {
+  startMuseum(canvas);
+}
