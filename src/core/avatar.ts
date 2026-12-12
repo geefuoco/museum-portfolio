@@ -198,6 +198,14 @@ function mirror(shape: Shape): Shape {
       return { ...shape, x: width - shape.x - shape.width };
     case "line":
       return { ...shape, x0: width - 1 - shape.x0, x1: width - 1 - shape.x1 };
+    case "pattern": {
+      const span = Math.max(...shape.rows.map((row) => row.length));
+      return {
+        ...shape,
+        x: width - shape.x - span,
+        rows: shape.rows.map((row) => [...row.padEnd(span, " ")].reverse().join("")),
+      };
+    }
   }
 }
 

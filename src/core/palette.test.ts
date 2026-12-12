@@ -15,6 +15,7 @@ describe("Lamplight palette", () => {
 
   it("numbers ramps from one so that zero can mean nothing drawn", () => {
     expect(rampIndex("ink")).toBe(1);
-    expect(rampIndex("glow")).toBe(RAMP_NAMES.length);
+    expect(rampIndex("glow")).toBe(14);
+    expect(rampIndex("rose")).toBe(16);
   });
 });

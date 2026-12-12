@@ -1,15 +1,24 @@
 import { AVATAR_FEET, avatarShapes } from "./core/avatar";
 import type { Point } from "./core/geometry";
 import type { Lamp, Lighting } from "./core/lighting";
+import { easelCanvas, lifePainting, petriDish, tutorPainting } from "./core/paintings";
 import {
   TILE_SIZE,
+  WALL_HEIGHT,
   bench,
-  fern,
+  doorway,
+  easel,
   floorLamp,
   floorLampLight,
   floorTile,
-  pedestal,
+  palm,
+  pictureLight,
+  pictureLightLamp,
+  plaque,
+  runner,
   velvetRope,
+  vitrine,
+  vitrineGlow,
   wallFrame,
   wallSegment,
   type Prop,
@@ -20,54 +29,46 @@ export const FIXTURE_WIDTH = 320;
 export const FIXTURE_HEIGHT = 180;
 
 const NIGHT_AMBIENT = -1.25;
-const WALL_HEIGHT = wallSegment().height;
+
+interface Hanging {
+  at: Point;
+  painting: (width: number, height: number) => Shape[];
+}
+
+const PAINTING_SIZE = { width: 72, height: 34 };
+const HANGINGS: readonly Hanging[] = [
+  { at: { x: 34, y: 6 }, painting: lifePainting },
+  { at: { x: 214, y: 6 }, painting: tutorPainting },
+];
+const DOORWAY_AT: Point = { x: 142, y: 6 };
+const RUNNER_X = 136;
 const LAMP_POSITIONS: readonly Point[] = [
-  { x: 52, y: 64 },
-  { x: 260, y: 64 },
+  { x: 12, y: 96 },
+  { x: 294, y: 96 },
 ];
-const FRAME_POSITIONS: readonly Point[] = [
-  { x: 100, y: 4 },
-  { x: 200, y: 4 },
-];
-const AVATAR_STANDS_AT: Point = { x: 196, y: 150 };
+const VITRINE_AT: Point = { x: 52, y: 84 };
+const EASEL_AT: Point = { x: 234, y: 70 };
+const BENCH_AT: Point = { x: 138, y: 120 };
+const AVATAR_STANDS_AT: Point = { x: 176, y: 108 };
 
 function place(frame: MaterialFrame, prop: Prop, at: Point): void {
   drawShapes(frame, prop.shapes, at);
 }
 
-function placeholderPainting(width: number, height: number): Shape[] {
-  return [
-    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "cloth", shade: 1 } },
-    {
-      kind: "rect",
-      x: 0,
-      y: height - 7,
-      width,
-      height: 7,
-      material: { ramp: "foliage", shade: 2 },
-    },
-    {
-      kind: "ellipse",
-      x: width - 8,
-      y: 3,
-      width: 5,
-      height: 5,
-      material: { ramp: "brass", shade: 3 },
-    },
-  ];
-}
-
-function drawWalls(frame: MaterialFrame): void {
+function drawWall(frame: MaterialFrame): void {
   for (let x = 0; x < FIXTURE_WIDTH; x += TILE_SIZE) {
     place(frame, wallSegment(), { x, y: 0 });
   }
-  for (const at of FRAME_POSITIONS) {
-    const frameProp = wallFrame("small");
-    place(frame, frameProp, at);
-    drawShapes(frame, placeholderPainting(frameProp.interior.width, frameProp.interior.height), {
-      x: at.x + frameProp.interior.x,
-      y: at.y + frameProp.interior.y,
+  place(frame, doorway(), DOORWAY_AT);
+  for (const { at, painting } of HANGINGS) {
+    const hung = wallFrame(PAINTING_SIZE.width, PAINTING_SIZE.height);
+    place(frame, hung, at);
+    drawShapes(frame, painting(hung.interior.width, hung.interior.height), {
+      x: at.x + hung.interior.x,
+      y: at.y + hung.interior.y,
     });
+    place(frame, pictureLight(40), { x: at.x + 16, y: 1 });
+    place(frame, plaque(), { x: at.x + 29, y: 43 });
   }
 }
 
@@ -77,22 +78,33 @@ function drawFloor(frame: MaterialFrame): void {
       place(frame, floorTile(), { x, y });
     }
   }
+  place(frame, runner(FIXTURE_HEIGHT - WALL_HEIGHT), { x: RUNNER_X, y: WALL_HEIGHT });
 }
 
-function lampAt(at: Point): Lamp {
-  const light = floorLampLight();
-  return { ...light, x: at.x + light.x, y: at.y + light.y };
+function drawDisplays(frame: MaterialFrame): void {
+  for (const { at } of HANGINGS) {
+    place(frame, velvetRope(64), { x: at.x + 4, y: WALL_HEIGHT + 2 });
+  }
+  const tray = vitrine([]);
+  place(frame, vitrine(petriDish(tray.interior.width, tray.interior.height)), VITRINE_AT);
+  const stand = easel([]);
+  place(frame, easel(easelCanvas(stand.interior.width, stand.interior.height)), EASEL_AT);
+}
+
+function offset(lamp: Lamp, at: Point): Lamp {
+  return { ...lamp, x: at.x + lamp.x, y: at.y + lamp.y };
 }
 
 export function fixtureRoomFrame(): MaterialFrame {
   const frame = createFrame(FIXTURE_WIDTH, FIXTURE_HEIGHT);
   drawFloor(frame);
-  drawWalls(frame);
-  place(frame, fern(), { x: 8, y: WALL_HEIGHT + 2 });
-  place(frame, fern(), { x: FIXTURE_WIDTH - 24, y: WALL_HEIGHT + 2 });
-  place(frame, pedestal(), { x: 152, y: 72 });
-  place(frame, velvetRope(48), { x: 136, y: 98 });
-  place(frame, bench(), { x: 64, y: 136 });
+  drawWall(frame);
+  drawDisplays(frame);
+  place(frame, palm(), { x: 0, y: 30 });
+  place(frame, palm(), { x: FIXTURE_WIDTH - 32, y: 30 });
+  place(frame, palm(), { x: 112, y: 22 });
+  place(frame, palm(), { x: 176, y: 22 });
+  place(frame, bench(), BENCH_AT);
   for (const at of LAMP_POSITIONS) {
     place(frame, floorLamp(), at);
   }
@@ -104,5 +116,12 @@ export function fixtureRoomFrame(): MaterialFrame {
 }
 
 export function fixtureRoomLighting(): Lighting {
-  return { ambient: NIGHT_AMBIENT, lamps: LAMP_POSITIONS.map(lampAt) };
+  return {
+    ambient: NIGHT_AMBIENT,
+    lamps: [
+      ...LAMP_POSITIONS.map((at) => offset(floorLampLight(), at)),
+      ...HANGINGS.map(({ at }) => offset(pictureLightLamp(40), { x: at.x + 16, y: 1 })),
+      offset(vitrineGlow(), VITRINE_AT),
+    ],
+  };
 }

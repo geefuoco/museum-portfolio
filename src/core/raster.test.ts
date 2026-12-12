@@ -89,4 +89,27 @@ describe("drawing shapes", () => {
     drawShapes(frame, [{ kind: "pixel", x: 0, y: 0, material: stone }], { x: 2, y: 1 });
     expect(picture(frame)).toEqual(["....", "..s.", "...."]);
   });
+
+  it("stamps a pattern through its legend and leaves unknown characters undrawn", () => {
+    expect(
+      draw(5, 3, [
+        {
+          kind: "pattern",
+          x: 1,
+          y: 0,
+          rows: ["sv.", " s", "vvv"],
+          legend: { s: stone, v: velvet },
+        },
+      ]),
+    ).toEqual([".sv..", "..s..", ".vvv."]);
+  });
+
+  it("stamps a pattern with each character's own shade", () => {
+    const frame = createFrame(2, 1);
+    drawShapes(frame, [
+      { kind: "pattern", x: 0, y: 0, rows: ["ab"], legend: { a: stone, b: velvet } },
+    ]);
+    expect(materialAt(frame, 0, 0)).toEqual(stone);
+    expect(materialAt(frame, 1, 0)).toEqual(velvet);
+  });
 });

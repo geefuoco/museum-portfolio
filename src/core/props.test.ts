@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
+import type { Shape } from "./raster";
 import {
+  WALL_HEIGHT,
   bench,
-  fern,
+  doorway,
+  easel,
   floorLamp,
   floorLampLight,
   floorTile,
-  pedestal,
+  palm,
+  pictureLight,
+  pictureLightLamp,
+  plaque,
+  runner,
   velvetRope,
+  vitrine,
   wallFrame,
   wallSegment,
   type Prop,
@@ -67,21 +75,31 @@ function drawnBounds(prop: Prop): { left: number; top: number; right: number; bo
 describe("every prop", () => {
   const props: [string, Prop, number, number][] = [
     ["floor tile", floorTile(), 16, 16],
-    ["wall segment", wallSegment(), 16, 32],
-    ["small wall frame", wallFrame("small"), 20, 24],
-    ["large wall frame", wallFrame("large"), 40, 32],
-    ["pedestal", pedestal(), 16, 24],
-    ["bench", bench(), 32, 12],
-    ["fern", fern(), 16, 24],
-    ["floor lamp", floorLamp(), 8, 32],
+    ["wall segment", wallSegment(), 16, 56],
+    ["wall frame", wallFrame(72, 34), 72, 34],
+    ["picture light", pictureLight(40), 40, 4],
+    ["plaque", plaque(), 14, 7],
+    ["doorway", doorway(), 36, 50],
+    ["runner", runner(40), 48, 40],
+    ["bench", bench(), 44, 20],
+    ["palm", palm(), 32, 48],
+    ["floor lamp", floorLamp(), 14, 43],
     ["velvet rope", velvetRope(16), 16, 12],
-    ["long velvet rope", velvetRope(40), 40, 12],
+    ["easel", easel([]), 34, 50],
+    ["vitrine", vitrine([]), 40, 44],
   ];
 
-  it.each(props)("draws the %s exactly across its footprint", (_name, prop, width, height) => {
-    expect({ width: prop.width, height: prop.height }).toEqual({ width, height });
-    expect(drawnBounds(prop)).toEqual({ left: 0, top: 0, right: width, bottom: height });
-  });
+  it.each(props)(
+    "draws the %s inside its footprint, standing on its bottom row",
+    (_name, prop, width, height) => {
+      expect({ width: prop.width, height: prop.height }).toEqual({ width, height });
+      const bounds = drawnBounds(prop);
+      expect(bounds.left).toBeGreaterThanOrEqual(0);
+      expect(bounds.top).toBeGreaterThanOrEqual(0);
+      expect(bounds.right).toBeLessThanOrEqual(width);
+      expect(bounds.bottom).toBe(height);
+    },
+  );
 });
 
 describe("floor tile", () => {
@@ -113,129 +131,149 @@ describe("floor tile", () => {
 });
 
 describe("wall segment", () => {
-  it("has a wood cap, a plaster face and a wood baseboard in every column", () => {
-    const frame = createFrame(32, 32);
+  it("is a wood crown over velvet wallpaper over a wood wainscot, in every column", () => {
+    const frame = createFrame(32, WALL_HEIGHT);
     drawShapes(frame, wallSegment().shapes);
     drawShapes(frame, wallSegment().shapes, { x: 16, y: 0 });
-    const column = ["w", "w", "w", ...Array<string>(23).fill("p"), ...Array<string>(6).fill("w")];
+    const column = [
+      ...Array<string>(5).fill("w"),
+      ...Array<string>(33).fill("v"),
+      ...Array<string>(18).fill("w"),
+    ];
     expect(ramps(frame)).toEqual(column.map((ramp) => ramp.repeat(32)));
   });
 
-  it("darkens the top cap below its lit edge", () => {
+  it("repeats a damask motif in the wallpaper", () => {
     const frame = render(wallSegment());
-    expect(shades(frame).map((row) => row.charAt(5))).toEqual([
-      "3",
-      "1",
-      "1",
-      "1",
-      ...Array<string>(22).fill("2"),
-      "3",
-      "2",
-      "2",
-      "2",
-      "2",
-      "0",
-    ]);
+    expect(
+      shades(frame)
+        .slice(7, 14)
+        .map((row) => row.slice(0, 7)),
+    ).toEqual(["1112111", "1122211", "1212121", "1222221", "1212121", "1122211", "1112111"]);
   });
 });
 
 describe("wall frame", () => {
-  it("is a two pixel brass frame around an empty ink interior", () => {
-    const small = wallFrame("small");
-    const brassRow = "b".repeat(20);
-    const interiorRow = "bb" + "i".repeat(16) + "bb";
-    expect(ramps(render(small))).toEqual([
+  it("is a three pixel brass frame around an empty ink interior", () => {
+    const frame = wallFrame(10, 9);
+    const brassRow = "b".repeat(10);
+    const interiorRow = "bbb" + "iiii" + "bbb";
+    expect(ramps(render(frame))).toEqual([
       brassRow,
       brassRow,
-      ...Array<string>(20).fill(interiorRow),
+      brassRow,
+      interiorRow,
+      interiorRow,
+      interiorRow,
+      brassRow,
       brassRow,
       brassRow,
     ]);
-    expect(small.interior).toEqual({ x: 2, y: 2, width: 16, height: 20 });
+    expect(frame.interior).toEqual({ x: 3, y: 3, width: 4, height: 3 });
   });
 
   it("keeps its interior in the deepest ink so a painting can cover it", () => {
-    const frame = render(wallFrame("large"));
-    expect(wallFrame("large").interior).toEqual({ x: 2, y: 2, width: 36, height: 28 });
-    expect(materialAt(frame, 2, 2)).toEqual({ ramp: "ink", shade: 0 });
-    expect(materialAt(frame, 37, 29)).toEqual({ ramp: "ink", shade: 0 });
-    expect(materialAt(frame, 1, 1)?.ramp).toBe("brass");
-    expect(materialAt(frame, 38, 30)?.ramp).toBe("brass");
+    const frame = render(wallFrame(72, 34));
+    expect(materialAt(frame, 3, 3)).toEqual({ ramp: "ink", shade: 0 });
+    expect(materialAt(frame, 68, 30)).toEqual({ ramp: "ink", shade: 0 });
   });
 
   it("lights its frame from the upper left", () => {
-    const frame = render(wallFrame("small"));
-    expect(materialAt(frame, 10, 1)).toEqual({ ramp: "brass", shade: 4 });
-    expect(materialAt(frame, 1, 10)).toEqual({ ramp: "brass", shade: 4 });
-    expect(materialAt(frame, 10, 22)).toEqual({ ramp: "brass", shade: 2 });
-    expect(materialAt(frame, 18, 10)).toEqual({ ramp: "brass", shade: 2 });
+    const frame = render(wallFrame(72, 34));
+    expect(materialAt(frame, 30, 1)?.shade).toBeGreaterThanOrEqual(3);
+    expect(materialAt(frame, 1, 20)?.shade).toBeGreaterThanOrEqual(3);
+    expect(materialAt(frame, 30, 32)?.shade).toBeLessThanOrEqual(3);
     expect(materialAt(frame, 0, 0)).toEqual({ ramp: "brass", shade: 0 });
   });
 });
 
-describe("pedestal", () => {
-  it("is marble with a top face lighter than its front", () => {
-    const frame = render(pedestal());
-    expect(ramps(frame).every((row) => /^[m.]+$/.test(row))).toBe(true);
-    expect(materialAt(frame, 7, 3)).toEqual({ ramp: "marble", shade: 4 });
-    expect(materialAt(frame, 7, 12)).toEqual({ ramp: "marble", shade: 2 });
+describe("picture light", () => {
+  it("is a brass bar that glows along its underside", () => {
+    expect(ramps(render(pictureLight(8)))).toEqual([
+      "...bb...",
+      "bbbbbbbb",
+      "bbbbbbbb",
+      ".gggggg.",
+    ]);
+  });
+
+  it("lights the wall below its middle", () => {
+    expect(pictureLightLamp(40)).toEqual({ x: 20, y: 14, radius: 34, strength: 2.4 });
+  });
+});
+
+describe("doorway", () => {
+  it("is a marble arch around a dark opening", () => {
+    const frame = render(doorway());
+    expect(materialAt(frame, 18, 2)?.ramp).toBe("marble");
+    expect(materialAt(frame, 18, 20)).toEqual({ ramp: "ink", shade: 0 });
+    expect(materialAt(frame, 2, 30)?.ramp).toBe("marble");
+    expect(materialAt(frame, 33, 30)?.ramp).toBe("marble");
+  });
+});
+
+describe("runner", () => {
+  it("is velvet edged with brass on both sides", () => {
+    const row = ramps(render(runner(4)))[0];
+    expect(row).toBe("vvvbb" + "v".repeat(38) + "bbvvv");
   });
 });
 
 describe("bench", () => {
-  it("has two lit wood slats over a darker gap, a front rail and two legs", () => {
+  it("is a tufted teal cushion on a wood apron with brass-capped legs", () => {
     const frame = render(bench());
-    expect(shades(frame).map((row) => row.charAt(10))).toEqual([
-      "0",
-      "3",
-      "3",
-      "1",
-      "3",
-      "3",
-      "0",
-      "2",
-      "2",
-      "0",
-      ".",
-      ".",
+    expect(ramps(frame).map((row) => row.charAt(3))).toEqual([
+      ...Array<string>(14).fill("t"),
+      ...Array<string>(5).fill("w"),
+      "b",
     ]);
-    expect(ramps(frame).slice(10)).toEqual([
-      "..ww........................ww..",
-      "..ww........................ww..",
-    ]);
+    expect(materialAt(frame, 6, 5)).toEqual({ ramp: "teal", shade: 0 });
   });
 });
 
-describe("fern", () => {
-  it("grows foliage out of a wood pot", () => {
-    const frame = render(fern());
-    expect(ramps(frame).map((row) => row.charAt(8))).toEqual([
-      ...Array<string>(13).fill("f"),
-      ...Array<string>(11).fill("w"),
-    ]);
+describe("palm", () => {
+  it("grows a crown of foliage on a trunk out of a narrowing brass urn", () => {
+    const frame = render(palm());
+    const middle = ramps(frame).map((row) => row.charAt(16));
+    expect(middle.slice(20, 23)).toEqual(["f", "f", "f"]);
+    expect(middle.slice(29, 36)).toEqual(Array<string>(7).fill("w"));
+    const urnWidth = (row: number) => (ramps(frame)[row]?.match(/b/g) ?? []).length;
+    expect(urnWidth(36)).toBe(13);
+    expect(urnWidth(43)).toBe(7);
   });
 });
 
 describe("floor lamp", () => {
   it("is a glowing shade on a brass pole and base", () => {
-    expect(ramps(render(floorLamp()))).toEqual([
-      ".gggggg.",
-      "gggggggg",
-      "gggggggg",
-      "gggggggg",
-      "gggggggg",
-      "gggggggg",
-      ...Array<string>(23).fill("...bb..."),
-      ".bbbbbb.",
-      ".bbbbbb.",
-      "bbbbbbbb",
-    ]);
+    const frame = render(floorLamp());
+    const middle = ramps(frame).map((row) => row.charAt(6));
+    expect(middle.slice(2, 11).every((ramp) => ramp === "g")).toBe(true);
+    expect(middle.slice(11, 36).every((ramp) => ramp === "b")).toBe(true);
   });
 
   it("casts its light from inside its glowing shade", () => {
     const light = floorLampLight();
-    expect(light).toEqual({ x: 4, y: 3, radius: 48, strength: 2.5 });
     expect(materialAt(render(floorLamp()), light.x, light.y)?.ramp).toBe("glow");
+  });
+});
+
+const marker: Shape = { kind: "pixel", x: 0, y: 0, material: { ramp: "rose", shade: 4 } };
+
+describe("easel", () => {
+  it("shows the given canvas from the top left of its interior", () => {
+    const stand = easel([marker]);
+    const frame = render(stand);
+    expect(materialAt(frame, stand.interior.x, stand.interior.y)).toEqual(marker.material);
+    expect(materialAt(frame, stand.interior.x + 1, stand.interior.y)?.ramp).toBe("marble");
+  });
+});
+
+describe("vitrine", () => {
+  it("shows its contents under glass from the top left of its interior", () => {
+    const tray = vitrine([marker]);
+    const frame = render(tray);
+    expect(materialAt(frame, tray.interior.x, tray.interior.y)).toEqual(marker.material);
+    expect(materialAt(frame, tray.interior.x + 10, tray.interior.y + 10)?.ramp).toBe("ink");
   });
 });
 

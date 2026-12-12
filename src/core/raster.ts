@@ -5,7 +5,14 @@ export type Shape =
   | { kind: "pixel"; x: number; y: number; material: Material }
   | { kind: "rect"; x: number; y: number; width: number; height: number; material: Material }
   | { kind: "ellipse"; x: number; y: number; width: number; height: number; material: Material }
-  | { kind: "line"; x0: number; y0: number; x1: number; y1: number; material: Material };
+  | { kind: "line"; x0: number; y0: number; x1: number; y1: number; material: Material }
+  | {
+      kind: "pattern";
+      x: number;
+      y: number;
+      rows: readonly string[];
+      legend: Readonly<Record<string, Material>>;
+    };
 
 export interface MaterialFrame {
   readonly width: number;
@@ -42,8 +49,14 @@ export function drawShapes(
   shapes: readonly Shape[],
   origin: Point = { x: 0, y: 0 },
 ): void {
+  const dx = Math.round(origin.x);
+  const dy = Math.round(origin.y);
   for (const shape of shapes) {
-    const plot = plotter(frame, shape.material, Math.round(origin.x), Math.round(origin.y));
+    if (shape.kind === "pattern") {
+      stampPattern(frame, shape.rows, shape.legend, shape.x + dx, shape.y + dy);
+      continue;
+    }
+    const plot = plotter(frame, shape.material, dx, dy);
     switch (shape.kind) {
       case "pixel":
         plot(shape.x, shape.y);
@@ -59,6 +72,19 @@ export function drawShapes(
         break;
     }
   }
+}
+
+export function offsetShape(shape: Shape, by: Point): Shape {
+  if (shape.kind === "line") {
+    return {
+      ...shape,
+      x0: shape.x0 + by.x,
+      y0: shape.y0 + by.y,
+      x1: shape.x1 + by.x,
+      y1: shape.y1 + by.y,
+    };
+  }
+  return { ...shape, x: shape.x + by.x, y: shape.y + by.y };
 }
 
 type Plot = (x: number, y: number) => void;
@@ -79,6 +105,23 @@ function plotter(frame: MaterialFrame, material: Material, dx: number, dy: numbe
     frame.ramps[index] = ramp;
     frame.shades[index] = material.shade;
   };
+}
+
+function stampPattern(
+  frame: MaterialFrame,
+  rows: readonly string[],
+  legend: Readonly<Record<string, Material>>,
+  left: number,
+  top: number,
+): void {
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x += 1) {
+      const material = legend[row.charAt(x)];
+      if (material) {
+        plotter(frame, material, left, top)(x, y);
+      }
+    }
+  });
 }
 
 function fillRect(plot: Plot, x: number, y: number, width: number, height: number): void {
