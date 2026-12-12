@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_FEET, AVATAR_SIZE, avatarShapes, type AvatarPose, type Facing } from "./avatar";
+import {
+  AVATAR_FEET,
+  AVATAR_LIGHT,
+  AVATAR_SIZE,
+  avatarShapes,
+  type AvatarPose,
+  type Facing,
+} from "./avatar";
 import { createFrame, drawShapes, materialAt, type MaterialFrame } from "./raster";
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
@@ -57,11 +64,16 @@ function lowestSkinRow(frame: MaterialFrame, fromX: number, toX: number): number
   return lowest;
 }
 
-function inkInHead(pose: AvatarPose): number {
-  return picture(render(pose))
-    .slice(0, HEAD_ROWS + 1)
-    .join("")
-    .replaceAll(/[^i]/g, "").length;
+function eyesInHead(pose: AvatarPose): number {
+  const columns = new Set<number>();
+  for (const row of picture(render(pose)).slice(0, HEAD_ROWS + 1)) {
+    [...row].forEach((ramp, x) => {
+      if (ramp === "i") {
+        columns.add(x);
+      }
+    });
+  }
+  return columns.size;
 }
 
 function clothColumns(frame: MaterialFrame, y: number): number[] {
@@ -104,6 +116,10 @@ describe("avatar box", () => {
     }
   });
 
+  it("carries a soft light centred on its chest so the Visitor can always see it", () => {
+    expect(AVATAR_LIGHT).toEqual({ x: 8, y: 12, radius: 28, strength: 1.2 });
+  });
+
   it("draws the ground shadow first so the Avatar stands on it", () => {
     const [first] = avatarShapes(idle("down"));
     expect(first).toMatchObject({ kind: "ellipse", material: { ramp: "ink", shade: 0 } });
@@ -121,10 +137,10 @@ describe("avatar look", () => {
   });
 
   it("shows two eyes from the front, one from the side and none from behind", () => {
-    expect(inkInHead(idle("down"))).toBe(2);
-    expect(inkInHead(idle("right"))).toBe(1);
-    expect(inkInHead(idle("left"))).toBe(1);
-    expect(inkInHead(idle("up"))).toBe(0);
+    expect(eyesInHead(idle("down"))).toBe(2);
+    expect(eyesInHead(idle("right"))).toBe(1);
+    expect(eyesInHead(idle("left"))).toBe(1);
+    expect(eyesInHead(idle("up"))).toBe(0);
   });
 
   it("shows the back of the head as hair", () => {

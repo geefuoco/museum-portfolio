@@ -1,5 +1,6 @@
 import type { Point } from "./geometry";
-import type { RampName, Shade } from "./palette";
+import type { Lamp } from "./lighting";
+import type { Material, RampName, Shade } from "./palette";
 import type { Shape } from "./raster";
 
 export type Facing = "down" | "up" | "left" | "right";
@@ -12,6 +13,8 @@ export interface AvatarPose {
 export const AVATAR_SIZE = { width: 16, height: 24 } as const;
 
 export const AVATAR_FEET: Point = { x: 8, y: 22 };
+
+export const AVATAR_LIGHT: Lamp = { x: 8, y: 12, radius: 28, strength: 1.2 };
 
 export const WALK_BOB = 1;
 export const WALK_STEP_REACH = 1;
@@ -64,82 +67,115 @@ function groundShadow(): Shape {
   };
 }
 
-function headOutline(top: number): Shape[] {
-  return [rect(4, top, 8, 1, "hair", 0), rect(3, top + 1, 10, 8, "hair", 0)];
+const HEAD_LEGEND: Readonly<Record<string, Material>> = {
+  O: { ramp: "hair", shade: 0 },
+  d: { ramp: "hair", shade: 1 },
+  h: { ramp: "hair", shade: 2 },
+  H: { ramp: "hair", shade: 3 },
+  L: { ramp: "hair", shade: 4 },
+  k: { ramp: "skin", shade: 1 },
+  s: { ramp: "skin", shade: 2 },
+  S: { ramp: "skin", shade: 3 },
+  e: { ramp: "ink", shade: 0 },
+  r: { ramp: "velvet", shade: 4 },
+};
+
+const FRONT_HEAD = [
+  "...OOOOOO...",
+  "..OHHLHhhO..",
+  ".OHHHhhhhdO.",
+  ".OHhhhhhhdO.",
+  "OHhhhHhhhhdO",
+  "OhhSShhSshdO",
+  "OdSeSSsesSdO",
+  "OdSeSSsesSdO",
+  ".OrSSsssrkO.",
+  "..OOkkkkOO..",
+];
+
+const BACK_HEAD = [
+  "...OOOOOO...",
+  "..OHHLHhhO..",
+  ".OHHHhhhhdO.",
+  ".OHhhhhhhdO.",
+  "OHhhhhhhhhdO",
+  "OhHhhhhhhddO",
+  "OhhhhhhhhddO",
+  "OdhhhhhhdddO",
+  ".OdhhhhdddO.",
+  "..OOddddOO..",
+];
+
+const SIDE_HEAD = [
+  "...OOOOOO...",
+  "..OHHLHhhO..",
+  ".OHHHhhhhhO.",
+  "OHHhhhhhhhhO",
+  "OhhhhhhhhhhO",
+  "OhhhhhhhShhO",
+  "OdhhkkhSSeSO",
+  "OdhhkShSSesO",
+  ".OdhhhSSsrkO",
+  "..OOOOkkkOO.",
+];
+
+function head(rows: readonly string[], top: number, x = 2): Shape {
+  return { kind: "pattern", x, y: top, rows, legend: HEAD_LEGEND };
 }
 
 function frontHead(top: number): Shape[] {
-  return [
-    ...headOutline(top),
-    rect(4, top + 1, 8, 3, "hair", 2),
-    rect(5, top + 1, 3, 1, "hair", 3),
-    rect(4, top + 4, 1, 4, "hair", 1),
-    rect(11, top + 4, 1, 4, "hair", 1),
-    rect(5, top + 4, 6, 4, "skin", 2),
-    rect(5, top + 4, 1, 2, "skin", 3),
-    rect(5, top + 4, 2, 1, "hair", 2),
-    pixel(10, top + 4, "hair", 1),
-    rect(5, top + 8, 6, 1, "skin", 1),
-    rect(5, top + 9, 6, 1, "skin", 0),
-    pixel(6, top + 6, "ink", 1),
-    pixel(9, top + 6, "ink", 1),
-  ];
+  return [head(FRONT_HEAD, top)];
 }
 
 function backHead(top: number): Shape[] {
-  return [
-    ...headOutline(top),
-    rect(4, top + 1, 8, 8, "hair", 2),
-    rect(5, top + 1, 3, 1, "hair", 3),
-    rect(4, top + 2, 1, 3, "hair", 3),
-    rect(4, top + 7, 8, 1, "hair", 1),
-    rect(10, top + 2, 2, 6, "hair", 1),
-    rect(5, top + 9, 6, 1, "hair", 0),
-  ];
+  return [head(BACK_HEAD, top)];
 }
 
 function sideHead(top: number): Shape[] {
-  return [
-    ...headOutline(top),
-    rect(4, top + 1, 8, 3, "hair", 2),
-    rect(5, top + 1, 3, 1, "hair", 3),
-    rect(4, top + 4, 4, 4, "hair", 2),
-    rect(4, top + 4, 1, 4, "hair", 1),
-    rect(8, top + 4, 4, 4, "skin", 2),
-    rect(12, top + 4, 1, 5, "skin", 0),
-    pixel(8, top + 4, "skin", 3),
-    pixel(7, top + 6, "skin", 1),
-    rect(4, top + 8, 4, 1, "hair", 1),
-    rect(8, top + 8, 4, 1, "skin", 1),
-    rect(5, top + 9, 3, 1, "hair", 0),
-    rect(8, top + 9, 3, 1, "skin", 0),
-    pixel(10, top + 6, "ink", 1),
-  ];
+  return [head(SIDE_HEAD, top, 3)];
 }
 
-function frontTorso(top: number): Shape[] {
-  return [
-    rect(4, top, 8, 6, "jacket", 0),
-    rect(5, top, 6, 5, "jacket", 2),
-    rect(5, top, 1, 5, "jacket", 3),
-    rect(10, top, 1, 5, "jacket", 1),
-  ];
+const TORSO_LEGEND: Readonly<Record<string, Material>> = {
+  O: { ramp: "jacket", shade: 0 },
+  q: { ramp: "jacket", shade: 1 },
+  j: { ramp: "jacket", shade: 2 },
+  J: { ramp: "jacket", shade: 3 },
+  M: { ramp: "marble", shade: 4 },
+  r: { ramp: "velvet", shade: 3 },
+  R: { ramp: "velvet", shade: 2 },
+  b: { ramp: "brass", shade: 3 },
+};
+
+const FRONT_TORSO = ["OJJMrMqO", "OJJMrMqO", "OJjjRjqO", "OJjbRjqO", "OJjjjjqO", "OqqqqqqO"];
+
+const BACK_TORSO = ["OJJjjjqO", "OJJjjjqO", "OJjjjjqO", "OJjjjjqO", "OJjjjqqO", "OqqqqqqO"];
+
+const SIDE_TORSO = ["OJjjjMO", "OJjjjrO", "OJjjjRO", "OJjjjjO", "OJjjjjO", "OqqqqqO"];
+
+function torso(rows: readonly string[], x: number, top: number): Shape {
+  return { kind: "pattern", x, y: top, rows, legend: TORSO_LEGEND };
 }
 
 function frontArm(x: number, top: number, reach: number, lit: boolean): Shape[] {
   const length = ARM_LENGTH + reach;
+  const outer = lit ? x - 1 : x + 1;
   return [
+    rect(outer, top + 1, 1, length - 1, "jacket", 0),
     rect(x, top, 1, length, "jacket", lit ? 3 : 1),
     pixel(x, top + length, "skin", lit ? 3 : 2),
+    pixel(outer, top + length, "skin", 1),
   ];
 }
 
 function frontLeg(x: number, hip: number, reach: number, lit: boolean): Shape[] {
   const ground = AVATAR_FEET.y + reach;
+  const length = ground - 1 - hip;
   return [
-    rect(x, hip, 3, ground - 1 - hip, "cloth", lit ? 2 : 1),
-    rect(lit ? x + 2 : x, hip, 1, ground - 1 - hip, "cloth", 0),
-    rect(x, ground - 1, 3, 1, "ink", 2),
+    rect(x, hip, 3, length, "cloth", lit ? 3 : 1),
+    rect(lit ? x : x + 2, hip, 1, length, "cloth", 0),
+    rect(lit ? x + 2 : x, hip, 1, length, "cloth", lit ? 2 : 1),
+    rect(x, ground - 1, 3, 1, "ink", 3),
+    pixel(lit ? x + 1 : x, ground - 1, "ink", 4),
     rect(x, ground, 3, 1, "ink", 1),
   ];
 }
@@ -153,7 +189,7 @@ function frontBody(motion: Motion, facingDown: boolean): Shape[] {
   return [
     ...frontLeg(5, hip, screenLeftLegReach, true),
     ...frontLeg(8, hip, -screenLeftLegReach, false),
-    ...frontTorso(top + HEAD_HEIGHT),
+    torso(facingDown ? FRONT_TORSO : BACK_TORSO, 4, top + HEAD_HEIGHT),
     ...frontArm(3, top + HEAD_HEIGHT, screenLeftArmReach, true),
     ...frontArm(12, top + HEAD_HEIGHT, -screenLeftArmReach, false),
     ...(facingDown ? frontHead(top) : backHead(top)),
@@ -163,8 +199,10 @@ function frontBody(motion: Motion, facingDown: boolean): Shape[] {
 function sideLeg(x: number, hip: number, near: boolean): Shape[] {
   const ground = AVATAR_FEET.y;
   return [
-    rect(x, hip, 2, ground - 1 - hip, "cloth", near ? 2 : 1),
-    rect(x, ground - 1, 2, 1, "ink", near ? 2 : 1),
+    rect(x, hip, 2, ground - 1 - hip, "cloth", near ? 3 : 1),
+    rect(x + 1, hip, 1, ground - 1 - hip, "cloth", near ? 2 : 0),
+    rect(x, ground - 1, 2, 1, "ink", near ? 3 : 2),
+    pixel(x + 1, ground - 1, "ink", near ? 4 : 2),
     rect(x, ground, 3, 1, "ink", 1),
   ];
 }
@@ -178,10 +216,9 @@ function rightFacingBody(motion: Motion): Shape[] {
   return [
     ...sideLeg(7 + stride, hip, false),
     ...sideLeg(7 - stride, hip, true),
-    rect(5, torsoTop, 6, 6, "jacket", 0),
-    rect(6, torsoTop, 4, 5, "jacket", 2),
-    rect(6, torsoTop, 1, 5, "jacket", 3),
+    torso(SIDE_TORSO, 5, torsoTop),
     rect(7 + armSwing, torsoTop, 2, 5, "jacket", 1),
+    rect(7 + armSwing, torsoTop + 1, 1, 4, "jacket", 2),
     pixel(7 + armSwing, torsoTop, "jacket", 3),
     rect(7 + armSwing, torsoTop + 5, 2, 1, "skin", 2),
     ...sideHead(top),

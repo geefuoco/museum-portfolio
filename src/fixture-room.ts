@@ -1,4 +1,4 @@
-import { AVATAR_FEET, avatarShapes } from "./core/avatar";
+import { AVATAR_FEET, AVATAR_LIGHT, avatarShapes } from "./core/avatar";
 import type { Point } from "./core/geometry";
 import type { Lamp, Lighting } from "./core/lighting";
 import { easelCanvas, lifePainting, petriDish, tutorPainting } from "./core/paintings";
@@ -91,6 +91,10 @@ function drawDisplays(frame: MaterialFrame): void {
   place(frame, easel(easelCanvas(stand.interior.width, stand.interior.height)), EASEL_AT);
 }
 
+function avatarTopLeft(): Point {
+  return { x: AVATAR_STANDS_AT.x - AVATAR_FEET.x, y: AVATAR_STANDS_AT.y - AVATAR_FEET.y };
+}
+
 function offset(lamp: Lamp, at: Point): Lamp {
   return { ...lamp, x: at.x + lamp.x, y: at.y + lamp.y };
 }
@@ -108,10 +112,7 @@ export function fixtureRoomFrame(): MaterialFrame {
   for (const at of LAMP_POSITIONS) {
     place(frame, floorLamp(), at);
   }
-  drawShapes(frame, avatarShapes({ facing: "down", walkPhase: null }), {
-    x: AVATAR_STANDS_AT.x - AVATAR_FEET.x,
-    y: AVATAR_STANDS_AT.y - AVATAR_FEET.y,
-  });
+  drawShapes(frame, avatarShapes({ facing: "down", walkPhase: null }), avatarTopLeft());
   return frame;
 }
 
@@ -122,6 +123,7 @@ export function fixtureRoomLighting(): Lighting {
       ...LAMP_POSITIONS.map((at) => offset(floorLampLight(), at)),
       ...HANGINGS.map(({ at }) => offset(pictureLightLamp(40), { x: at.x + 16, y: 1 })),
       offset(vitrineGlow(), VITRINE_AT),
+      offset(AVATAR_LIGHT, avatarTopLeft()),
     ],
   };
 }
