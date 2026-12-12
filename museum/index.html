@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Lamplight Museum</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #07070e;
+        color: #eee0c0;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        image-rendering: pixelated;
+      }
+      a {
+        color: #f8e070;
+      }
+      .skip-link {
+        position: absolute;
+        left: 0.5rem;
+        top: -3rem;
+        padding: 0.5rem 0.75rem;
+        background: #161626;
+        z-index: 2;
+      }
+      .skip-link:focus {
+        top: 0.5rem;
+      }
+      .catalogue-link {
+        position: fixed;
+        right: 0.75rem;
+        top: 0.75rem;
+        padding: 0.4rem 0.75rem;
+        background: rgb(7 7 14 / 80%);
+        border: 1px solid #a8782a;
+        text-decoration: none;
+        z-index: 1;
+      }
+      .webgl-missing {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        padding: 2rem;
+        text-align: center;
+      }
+      .webgl-missing[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="../">Skip the Museum and go to the Catalogue</a>
+    <a class="catalogue-link" href="../">Catalogue</a>
+    <main>
+      <canvas id="museum" role="img" aria-label="The Lamplight Museum at night"></canvas>
+      <p class="webgl-missing" id="webgl-missing" hidden>
+        <span>
+          Your browser cannot draw the Museum because WebGL2 is not available.
+          <a href="../">Visit the Catalogue</a> to see every Exhibit.
+        </span>
+      </p>
+      <noscript>
+        <p class="webgl-missing">
+          <span>
+            The Museum needs JavaScript. <a href="../">Visit the Catalogue</a> to see every Exhibit.
+          </span>
+        </p>
+      </noscript>
+    </main>
+    <script type="module" src="../src/museum.ts"></script>
+  </body>
+</html>
