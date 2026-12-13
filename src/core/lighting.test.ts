@@ -1,70 +1,108 @@
 import { describe, expect, it } from "vitest";
-import { floorPool, lightAt, windowBeam, type Lighting } from "./lighting";
+import { lightAt, sunShaft, sunlitFloorPatch, sunlitWindow, type Lighting } from "./lighting";
 
-const opening = { left: 45, right: 65, sill: 26 };
-const shaft = windowBeam(opening, { reach: 50, spread: 10, strength: 2 });
+const window = {
+  left: 45,
+  right: 65,
+  top: 12,
+  sill: 26,
+  floorLine: 45,
+  panes: { columns: 2, rows: 2, mullion: 1 },
+};
+const sun = { sideways: 0.5, forwards: 1 };
+const sunlight = {
+  sun,
+  floorStrength: 2,
+  airStrength: 1,
+  floorRamps: ["parquet"] as const,
+  airRamps: ["plaster", "parquet"] as const,
+};
 
 function lit(partial: Partial<Lighting>): Lighting {
   return { ambient: 0, lamps: [], beams: [], warmth: { strength: 0, ramps: [] }, ...partial };
 }
 
-describe("windowBeam", () => {
-  it("starts at the window sill as wide as the window and widens by the spread on each side", () => {
-    expect(shaft).toEqual({
-      top: 26,
-      bottom: 76,
-      topLeft: 45,
-      topRight: 65,
-      bottomLeft: 35,
-      bottomRight: 75,
-      strength: 2,
+const sunlitRoom = lit({ beams: sunlitWindow(window, sunlight) });
+
+describe("sunlitFloorPatch", () => {
+  it("lands the sill 19 above the floor 19 forwards and 9.5 sideways, and the top 33 forwards and 16.5 sideways", () => {
+    expect(sunlitFloorPatch(window, sun)).toMatchObject({
+      top: 64,
+      bottom: 78,
+      topLeft: 54.5,
+      topRight: 74.5,
+      bottomLeft: 61.5,
+      bottomRight: 81.5,
+      panes: window.panes,
     });
   });
 });
 
-describe("floorPool", () => {
-  it("is a lamp on the floor whose vertical reach is squashed to the pool's height", () => {
-    expect(
-      floorPool({ x: 57, y: 84 }, { width: 44, height: 22, rim: 0.25 }, 1.5, ["parquet"]),
-    ).toEqual({
-      x: 57,
-      y: 84,
-      radius: 22,
-      strength: 1.5,
-      squash: 0.5,
-      rim: 0.25,
-      lights: ["parquet"],
+describe("sunShaft", () => {
+  it("runs through the air from the window sill to the near edge of its floor patch", () => {
+    expect(sunShaft(window, sun)).toMatchObject({
+      top: 26,
+      bottom: 64,
+      topLeft: 45,
+      topRight: 65,
+      bottomLeft: 54.5,
+      bottomRight: 74.5,
     });
   });
 });
 
 describe("lightAt", () => {
+  it("lights the middle of a floor pane at the full floor strength", () => {
+    expect(lightAt(sunlitRoom, { x: 61.25, y: 67.5 }, "parquet")).toBeCloseTo(2);
+  });
+
+  it("leaves the mullion shadow lines across the patch dark", () => {
+    expect(lightAt(sunlitRoom, { x: 66.25, y: 67.5 }, "parquet")).toBe(0);
+    expect(lightAt(sunlitRoom, { x: 61.25, y: 71 }, "parquet")).toBe(0);
+  });
+
+  it("keeps the far end of the patch at full strength and stops beyond it", () => {
+    expect(lightAt(sunlitRoom, { x: 66.25, y: 77.5 }, "parquet")).toBeCloseTo(2);
+    expect(lightAt(sunlitRoom, { x: 66.25, y: 79 }, "parquet")).toBe(0);
+  });
+
+  it("does not light the floor straight below the window, only where the slanted sun lands", () => {
+    expect(lightAt(sunlitRoom, { x: 50, y: 70 }, "parquet")).toBe(0);
+  });
+
+  it("lights only the floor in the patch, not what stands on it", () => {
+    expect(lightAt(sunlitRoom, { x: 61.25, y: 67.5 }, "wood")).toBe(0);
+  });
+
+  it("lights the shaft as one solid band on the named ramps all the way to the patch", () => {
+    expect(lightAt(sunlitRoom, { x: 55, y: 30 }, "plaster")).toBeCloseTo(1);
+    expect(lightAt(sunlitRoom, { x: 64.5, y: 63.5 }, "parquet")).toBeCloseTo(1);
+    expect(lightAt(sunlitRoom, { x: 55, y: 30 }, "wood")).toBe(0);
+  });
+
+  it("warms the shaft by its own air warmth and the floor patch by the sunlight's warmth", () => {
+    const [shaft, patch] = sunlitWindow(window, { ...sunlight, warmth: 2, airWarmth: 1 });
+    expect(shaft?.warmth).toBe(1);
+    expect(patch?.warmth).toBe(2);
+  });
+
   it("is the ambient where no light reaches", () => {
-    expect(lightAt(lit({ ambient: -1, beams: [shaft] }), { x: 160, y: 50 }, "parquet")).toBe(-1);
+    expect(lightAt({ ...sunlitRoom, ambient: -1 }, { x: 160, y: 50 }, "parquet")).toBe(-1);
   });
 
-  it("is full strength in the middle of a shaft just below the sill", () => {
-    expect(lightAt(lit({ beams: [shaft] }), { x: 55, y: 30 }, "parquet")).toBeCloseTo(2);
-  });
-
-  it("lights the widened foot of a shaft that the window itself does not overhang", () => {
-    expect(lightAt(lit({ beams: [shaft] }), { x: 40, y: 60 }, "parquet")).toBeGreaterThan(0);
-    expect(lightAt(lit({ beams: [shaft] }), { x: 40, y: 30 }, "parquet")).toBe(0);
-  });
-
-  it("fades a shaft out by its far end and stops beyond it", () => {
-    const near = lightAt(lit({ beams: [shaft] }), { x: 55, y: 40 }, "parquet");
-    const far = lightAt(lit({ beams: [shaft] }), { x: 55, y: 70 }, "parquet");
-    expect(far).toBeLessThan(near);
-    expect(lightAt(lit({ beams: [shaft] }), { x: 55, y: 77 }, "parquet")).toBe(0);
-  });
-
-  it("reaches twice as far sideways as up and down for a pool twice as wide as tall", () => {
-    const pool = floorPool({ x: 100, y: 100 }, { width: 40, height: 20, rim: 1 }, 1, ["parquet"]);
-    const sideways = lightAt(lit({ lamps: [pool] }), { x: 110, y: 100 }, "parquet");
-    const downwards = lightAt(lit({ lamps: [pool] }), { x: 100, y: 105 }, "parquet");
+  it("reaches twice as far sideways as up and down for a lamp squashed to half height", () => {
+    const lamp = { x: 100, y: 100, radius: 20, strength: 1, squash: 0.5 };
+    const sideways = lightAt(lit({ lamps: [lamp] }), { x: 110, y: 100 }, "parquet");
+    const downwards = lightAt(lit({ lamps: [lamp] }), { x: 100, y: 105 }, "parquet");
     expect(sideways).toBeCloseTo(downwards);
-    expect(lightAt(lit({ lamps: [pool] }), { x: 100, y: 111 }, "parquet")).toBe(0);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 100, y: 111 }, "parquet")).toBe(0);
+  });
+
+  it("keeps a lamp at full strength inside its rim and fades it only across the rim", () => {
+    const lamp = { x: 100, y: 100, radius: 20, strength: 2, rim: 0.25 };
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 114, y: 100 }, "parquet")).toBeCloseTo(2);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 117.5, y: 100 }, "parquet")).toBeCloseTo(1);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 120, y: 100 }, "parquet")).toBe(0);
   });
 
   it("adds lights together on top of the ambient", () => {
@@ -72,32 +110,5 @@ describe("lightAt", () => {
     expect(
       lightAt(lit({ ambient: 0.5, lamps: [lamp, lamp] }), { x: 10, y: 10 }, "parquet"),
     ).toBeCloseTo(2.5);
-  });
-
-  it("lights only the floor under a pool, not what stands on it", () => {
-    const pool = floorPool({ x: 100, y: 100 }, { width: 40, height: 20, rim: 1 }, 1, ["parquet"]);
-    expect(lightAt(lit({ lamps: [pool] }), { x: 100, y: 100 }, "parquet")).toBeCloseTo(1);
-    expect(lightAt(lit({ lamps: [pool] }), { x: 100, y: 100 }, "wood")).toBe(0);
-  });
-
-  it("keeps a pool at full strength inside its rim and fades it only across the rim", () => {
-    const pool = floorPool({ x: 100, y: 100 }, { width: 40, height: 20, rim: 0.25 }, 2, [
-      "parquet",
-    ]);
-    expect(lightAt(lit({ lamps: [pool] }), { x: 114, y: 100 }, "parquet")).toBeCloseTo(2);
-    expect(lightAt(lit({ lamps: [pool] }), { x: 117.5, y: 100 }, "parquet")).toBeCloseTo(1);
-    expect(lightAt(lit({ lamps: [pool] }), { x: 120, y: 100 }, "parquet")).toBe(0);
-  });
-
-  it("lights only the named ramps with a beam limited to them", () => {
-    const floorShaft = windowBeam(opening, {
-      reach: 50,
-      spread: 10,
-      strength: 1,
-      lights: ["parquet"],
-    });
-    const lighting = lit({ beams: [shaft, floorShaft] });
-    expect(lightAt(lighting, { x: 55, y: 30 }, "parquet")).toBeCloseTo(3);
-    expect(lightAt(lighting, { x: 55, y: 30 }, "wood")).toBeCloseTo(2);
   });
 });

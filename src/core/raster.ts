@@ -23,6 +23,8 @@ export interface MaterialFrame {
 
 const NOTHING_DRAWN = 0;
 
+export const DETAIL_SCALE = 2;
+
 export function createFrame(width: number, height: number): MaterialFrame {
   return {
     width,
@@ -30,6 +32,19 @@ export function createFrame(width: number, height: number): MaterialFrame {
     ramps: new Uint8Array(width * height),
     shades: new Uint8Array(width * height),
   };
+}
+
+export function enlargeFrame(world: MaterialFrame, factor: number): MaterialFrame {
+  const detail = createFrame(world.width * factor, world.height * factor);
+  for (let y = 0; y < detail.height; y += 1) {
+    for (let x = 0; x < detail.width; x += 1) {
+      const from = Math.floor(y / factor) * world.width + Math.floor(x / factor);
+      const to = y * detail.width + x;
+      detail.ramps[to] = world.ramps[from] ?? NOTHING_DRAWN;
+      detail.shades[to] = world.shades[from] ?? 0;
+    }
+  }
+  return detail;
 }
 
 export function materialAt(frame: MaterialFrame, x: number, y: number): Material | undefined {

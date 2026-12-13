@@ -107,7 +107,7 @@ function soup(columns: number, rows: number, seed: number): LifeWorld {
 
 const CELL_PITCH = 3;
 
-export function lifePainting(width: number, height: number, generations = 20, seed = 16): Shape[] {
+export function lifePainting(width: number, height: number, generations = 20, seed = 58): Shape[] {
   const columns = Math.floor(width / CELL_PITCH);
   const rows = Math.floor(height / CELL_PITCH);
   const left = Math.floor((width - columns * CELL_PITCH + 1) / 2);
@@ -234,7 +234,7 @@ export function tutorPainting(width: number, height: number): Shape[] {
   const scale = 2;
   const spriteSize = POTION.length * scale;
   const canvasSize = spriteSize + 2;
-  const canvasLeft = 3;
+  const canvasLeft = 2;
   const canvasTop = Math.floor((height - canvasSize) / 2);
   const shapes: Shape[] = [
     { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "cloth", shade: 0 } },
@@ -246,38 +246,43 @@ export function tutorPainting(width: number, height: number): Shape[] {
       offsetShape(shape, { x: canvasLeft + 1, y: canvasTop + 1 }),
     ),
   ];
-  const panelLeft = canvasLeft + canvasSize + 4;
+  const panelLeft = canvasLeft + canvasSize + 3;
+  const panelWidth = width - panelLeft - 2;
+  const swatch = 4;
+  const labelLeft = panelLeft + swatch + 2;
   ROLE_SWATCHES.forEach((material, index) => {
-    const y = canvasTop + index * 6;
+    const y = canvasTop + index * (swatch + 1);
     shapes.push(
       {
         kind: "rect",
         x: panelLeft,
         y,
-        width: 5,
-        height: 5,
+        width: swatch,
+        height: swatch,
         material: { ramp: "marble", shade: 1 },
       },
-      { kind: "rect", x: panelLeft + 1, y: y + 1, width: 3, height: 3, material },
+      { kind: "rect", x: panelLeft + 1, y: y + 1, width: swatch - 2, height: swatch - 2, material },
       {
         kind: "rect",
-        x: panelLeft + 7,
-        y: y + 2,
-        width: 8 + ((index * 5) % 9),
+        x: labelLeft,
+        y: y + 1,
+        width: Math.max(1, panelLeft + panelWidth - labelLeft - ((index * 3) % 5)),
         height: 1,
         material: { ramp: "cloth", shade: 3 },
       },
     );
   });
+  const steps = 4;
+  const stepWidth = Math.floor((panelWidth + 1) / steps) - 1;
   const stepsTop = canvasTop + canvasSize - 2;
-  for (let step = 0; step < 5; step += 1) {
+  for (let step = 0; step < steps; step += 1) {
     shapes.push({
       kind: "rect",
-      x: panelLeft + step * 5,
+      x: panelLeft + step * (stepWidth + 1),
       y: stepsTop,
-      width: 4,
+      width: stepWidth,
       height: 2,
-      material: step < 3 ? { ramp: "teal", shade: 3 } : { ramp: "cloth", shade: 2 },
+      material: step < steps / 2 ? { ramp: "teal", shade: 3 } : { ramp: "cloth", shade: 2 },
     });
   }
   shapes.push({

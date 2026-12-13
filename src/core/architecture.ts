@@ -360,7 +360,7 @@ function archway(layout: GalleryLayout): Shape[] {
   const notchRight = right + 4;
   const columnWidth = 7;
   const openingHalf = (width - columnWidth * 2) / 2;
-  const capital = wall.wainscotTop - 7;
+  const capital = wall.top + 10;
   const spring = capital;
   const rise = 11;
   const ringHalf = openingHalf + 4;

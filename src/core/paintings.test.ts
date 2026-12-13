@@ -6,6 +6,7 @@ import {
   lifeWorld,
   nextGeneration,
   POTION,
+  tutorPainting,
 } from "./paintings";
 import { createFrame, drawShapes, materialAt } from "./raster";
 
@@ -73,5 +74,19 @@ describe("lesson sprite", () => {
     drawShapes(frame, lessonSprite(2, 0));
     expect(materialAt(frame, 10, 12)).toBeUndefined();
     expect(materialAt(frame, 11, 13)).toEqual({ ramp: "rose", shade: 0 });
+  });
+});
+
+describe("tutor painting", () => {
+  it("fits the half-drawn lesson and its palette inside a wall-sized canvas", () => {
+    const frame = createFrame(60, 40);
+    drawShapes(frame, tutorPainting(44, 26));
+    for (let y = 0; y < 40; y += 1) {
+      for (let x = 44; x < 60; x += 1) {
+        expect(materialAt(frame, x, y)).toBeUndefined();
+      }
+    }
+    expect(materialAt(frame, 9, 15)).toEqual({ ramp: "rose", shade: 4 });
+    expect(materialAt(frame, 22, 16)).toEqual({ ramp: "rose", shade: 0 });
   });
 });

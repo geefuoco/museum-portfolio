@@ -7,12 +7,14 @@ import {
   rampIndex,
   type RampName,
 } from "../core/palette";
-import type { MaterialFrame } from "../core/raster";
+import { DETAIL_SCALE, type MaterialFrame } from "../core/raster";
 
-export const NATIVE_WIDTH = 320;
-export const NATIVE_HEIGHT = 180;
+export const WORLD_WIDTH = 320;
+export const WORLD_HEIGHT = 180;
+export const NATIVE_WIDTH = WORLD_WIDTH * DETAIL_SCALE;
+export const NATIVE_HEIGHT = WORLD_HEIGHT * DETAIL_SCALE;
 export const MAX_LAMPS = 16;
-export const MAX_BEAMS = 8;
+export const MAX_BEAMS = 12;
 export const WARM_LIGHT_SHADE = 1;
 export const WARM_TINT_BANDS = 3;
 export const BAND_EDGE_DITHER_WIDTH = 0.5;
@@ -44,8 +46,6 @@ const int INK_RAMP = ${rampIndex("ink")};
 const int GLOW_RAMP = ${rampIndex("glow")};
 const int WARM_LIGHT_SHADE = ${WARM_LIGHT_SHADE};
 const float WARM_TINT_BANDS = ${WARM_TINT_BANDS.toFixed(1)};
-const float BEAM_EDGE_SOFTNESS = ${BEAM_EDGE_SOFTNESS.toFixed(3)};
-const float BEAM_FADE_START = ${BEAM_FADE_START.toFixed(3)};
 const int DEEPEST_SHADE = 0;
 const int BRIGHTEST_SHADE = ${SHADES_PER_RAMP - 1};
 const float BAND_EDGE_DITHER_WIDTH = ${BAND_EDGE_DITHER_WIDTH.toFixed(3)};
@@ -59,6 +59,7 @@ const float bayer4x4[16] = float[16](
 
 uniform usampler2D materialFrame;
 uniform sampler2D palette;
+const int DETAIL_SCALE = ${DETAIL_SCALE};
 uniform ivec2 nativeSize;
 uniform vec2 viewportOrigin;
 uniform float pixelScale;
@@ -69,6 +70,8 @@ uniform int lampRampMask[MAX_LAMPS];
 uniform int lampCount;
 uniform vec4 beamSpans[MAX_BEAMS];
 uniform vec4 beamFeet[MAX_BEAMS];
+uniform vec4 beamLook[MAX_BEAMS];
+uniform vec2 beamPanes[MAX_BEAMS];
 uniform int beamRampMask[MAX_BEAMS];
 uniform int beamCount;
 uniform float warmth;
@@ -105,7 +108,24 @@ float lampLightAt(vec4 lamp, vec3 shape, vec2 point) {
   return lamp.w * lampFalloff(length(stretched) / lamp.z, shape.y);
 }
 
-float beamLightAt(vec4 span, vec4 feet, vec2 point) {
+float distanceToInnerLine(float offset, float span, float count) {
+  float paneSpan = span / count;
+  float nearest = clamp(floor(offset / paneSpan + 0.5), 1.0, count - 1.0);
+  return abs(offset - nearest * paneSpan);
+}
+
+float mullionLight(vec2 panes, float mullion, vec2 offset, vec2 size) {
+  float halfMullion = mullion / 2.0;
+  float columnLight = panes.x > 1.0
+    ? smoothstep(halfMullion - 0.5, halfMullion + 0.5, distanceToInnerLine(offset.x, size.x, panes.x))
+    : 1.0;
+  float rowLight = panes.y > 1.0
+    ? smoothstep(halfMullion - 0.5, halfMullion + 0.5, distanceToInnerLine(offset.y, size.y, panes.y))
+    : 1.0;
+  return min(columnLight, rowLight);
+}
+
+float beamLightAt(vec4 span, vec4 feet, vec4 look, vec2 panes, vec2 point) {
   float along = (point.y - span.x) / (span.y - span.x);
   if (along < 0.0 || along > 1.0) {
     return 0.0;
@@ -113,9 +133,15 @@ float beamLightAt(vec4 span, vec4 feet, vec2 point) {
   float left = mix(span.z, feet.x, along);
   float right = mix(span.w, feet.y, along);
   float inset = min(point.x - left, right - point.x);
-  float across = smoothstep(-BEAM_EDGE_SOFTNESS, BEAM_EDGE_SOFTNESS, inset);
-  float lengthwise = 1.0 - smoothstep(BEAM_FADE_START, 1.0, along);
-  return feet.z * across * lengthwise;
+  float across = smoothstep(-look.y, look.y, inset);
+  float lengthwise = look.x < 1.0 ? 1.0 - smoothstep(look.x, 1.0, along) : 1.0;
+  float paneLight = mullionLight(
+    panes,
+    look.z,
+    vec2(point.x - left, point.y - span.x),
+    vec2(right - left, span.y - span.x)
+  );
+  return feet.z * across * lengthwise * paneLight;
 }
 
 vec2 addedLightAt(vec2 point, int ramp) {
@@ -135,7 +161,8 @@ vec2 addedLightAt(vec2 point, int ramp) {
     }
     if (lights(beamRampMask[beamNumber], ramp)) {
       vec4 feet = beamFeet[beamNumber];
-      light += beamLightAt(beamSpans[beamNumber], feet, point) * vec2(1.0, feet.w);
+      float beamLight = beamLightAt(beamSpans[beamNumber], feet, beamLook[beamNumber], beamPanes[beamNumber], point);
+      light += beamLight * vec2(1.0, feet.w);
     }
   }
   return light;
@@ -165,9 +192,10 @@ void main() {
     return;
   }
 
-  vec2 nativePixelCentre = vec2(nativePixel) + 0.5;
-  float threshold = ditherThreshold(nativePixel);
-  vec2 addedLight = addedLightAt(nativePixelCentre, ramp);
+  ivec2 worldPixel = nativePixel / DETAIL_SCALE;
+  vec2 worldPixelCentre = vec2(worldPixel) + 0.5;
+  float threshold = ditherThreshold(worldPixel);
+  vec2 addedLight = addedLightAt(worldPixelCentre, ramp);
   float litShade = ditheredBand(float(baseShade) + ambient + addedLight.x, threshold);
   int shade = clamp(int(litShade), DEEPEST_SHADE, BRIGHTEST_SHADE);
   float tintBand = clamp(ditheredBand(addedLight.y, threshold), 0.0, WARM_TINT_BANDS) / WARM_TINT_BANDS;
@@ -190,6 +218,8 @@ interface Uniforms {
   lampCount: WebGLUniformLocation | null;
   beamSpans: WebGLUniformLocation | null;
   beamFeet: WebGLUniformLocation | null;
+  beamLook: WebGLUniformLocation | null;
+  beamPanes: WebGLUniformLocation | null;
   beamRampMask: WebGLUniformLocation | null;
   beamCount: WebGLUniformLocation | null;
   warmth: WebGLUniformLocation | null;
@@ -235,6 +265,8 @@ export class WebGLRenderer {
   readonly #lampRampMasks = new Int32Array(MAX_LAMPS);
   readonly #beamSpans = new Float32Array(MAX_BEAMS * 4);
   readonly #beamFeet = new Float32Array(MAX_BEAMS * 4);
+  readonly #beamLooks = new Float32Array(MAX_BEAMS * 4);
+  readonly #beamPanes = new Float32Array(MAX_BEAMS * 2);
   readonly #beamRampMasks = new Int32Array(MAX_BEAMS);
   readonly #resizeObserver: ResizeObserver;
   #lastFrame: { frame: MaterialFrame; lighting: Lighting } | undefined;
@@ -267,6 +299,8 @@ export class WebGLRenderer {
       lampCount: gl.getUniformLocation(this.#program, "lampCount"),
       beamSpans: gl.getUniformLocation(this.#program, "beamSpans"),
       beamFeet: gl.getUniformLocation(this.#program, "beamFeet"),
+      beamLook: gl.getUniformLocation(this.#program, "beamLook"),
+      beamPanes: gl.getUniformLocation(this.#program, "beamPanes"),
       beamRampMask: gl.getUniformLocation(this.#program, "beamRampMask"),
       beamCount: gl.getUniformLocation(this.#program, "beamCount"),
       warmth: gl.getUniformLocation(this.#program, "warmth"),
@@ -397,13 +431,27 @@ export class WebGLRenderer {
     });
     const spans = this.#beamSpans;
     const feet = this.#beamFeet;
+    const looks = this.#beamLooks;
+    const panes = this.#beamPanes;
     const beamMasks = this.#beamRampMasks;
     spans.fill(0);
     feet.fill(0);
+    looks.fill(0);
+    panes.fill(1);
     beamMasks.fill(0);
     lighting.beams.forEach((beam, index) => {
       spans.set([beam.top, beam.bottom, beam.topLeft, beam.topRight], index * 4);
       feet.set([beam.bottomLeft, beam.bottomRight, beam.strength, beam.warmth ?? 1], index * 4);
+      looks.set(
+        [
+          beam.fadeStart ?? BEAM_FADE_START,
+          beam.edgeSoftness ?? BEAM_EDGE_SOFTNESS,
+          beam.panes?.mullion ?? 0,
+          0,
+        ],
+        index * 4,
+      );
+      panes.set([beam.panes?.columns ?? 1, beam.panes?.rows ?? 1], index * 2);
       beamMasks[index] = rampMask(beam.lights ?? []);
     });
     const gl = this.#gl;
@@ -415,6 +463,8 @@ export class WebGLRenderer {
     gl.uniform1i(this.#uniforms.lampCount, lighting.lamps.length);
     gl.uniform4fv(this.#uniforms.beamSpans, spans);
     gl.uniform4fv(this.#uniforms.beamFeet, feet);
+    gl.uniform4fv(this.#uniforms.beamLook, looks);
+    gl.uniform2fv(this.#uniforms.beamPanes, panes);
     gl.uniform1iv(this.#uniforms.beamRampMask, beamMasks);
     gl.uniform1i(this.#uniforms.beamCount, lighting.beams.length);
     gl.uniform1f(this.#uniforms.warmth, lighting.warmth.strength);

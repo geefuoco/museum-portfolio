@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const GPU_ROUNDING_TOLERANCE = { maxDiffPixelRatio: 0.005 };
 
-test.use({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 
 test("Museum preview draws the lit fixture Room at a whole-number scale", async ({ page }) => {
   await page.goto("./museum/");

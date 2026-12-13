@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Material } from "./palette";
-import { createFrame, drawShapes, materialAt, type MaterialFrame, type Shape } from "./raster";
+import {
+  createFrame,
+  drawShapes,
+  enlargeFrame,
+  materialAt,
+  type MaterialFrame,
+  type Shape,
+} from "./raster";
 
 const stone: Material = { ramp: "stone", shade: 2 };
 const velvet: Material = { ramp: "velvet", shade: 3 };
@@ -111,5 +118,13 @@ describe("drawing shapes", () => {
     ]);
     expect(materialAt(frame, 0, 0)).toEqual(stone);
     expect(materialAt(frame, 1, 0)).toEqual(velvet);
+  });
+
+  it("enlarges a world frame into a detail frame, each world pixel becoming a square block", () => {
+    const world = createFrame(2, 1);
+    drawShapes(world, [{ kind: "pixel", x: 1, y: 0, material: velvet }]);
+    const detail = enlargeFrame(world, 2);
+    expect(picture(detail)).toEqual(["..vv", "..vv"]);
+    expect(materialAt(detail, 3, 1)).toEqual(velvet);
   });
 });

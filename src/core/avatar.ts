@@ -1,7 +1,8 @@
 import type { Point } from "./geometry";
 import type { Lamp } from "./lighting";
-import type { Material, RampName, Shade } from "./palette";
+import type { Material } from "./palette";
 import type { Shape } from "./raster";
+import { ellipse, pattern, tones } from "./shapes";
 
 export type Facing = "down" | "up" | "left" | "right";
 
@@ -10,218 +11,286 @@ export interface AvatarPose {
   walkPhase: number | null;
 }
 
-export const AVATAR_SIZE = { width: 16, height: 24 } as const;
+export const AVATAR_SIZE = { width: 32, height: 52 } as const;
 
-export const AVATAR_FEET: Point = { x: 8, y: 22 };
+export const AVATAR_FEET: Point = { x: 16, y: 48 };
 
-export const AVATAR_LIGHT: Lamp = { x: 8, y: 15, radius: 28, strength: 1.2 };
+export const AVATAR_LIGHT: Lamp = { x: 16, y: 30, radius: 56, strength: 1.2 };
 
-export const WALK_BOB = 1;
-export const WALK_STEP_REACH = 1;
-export const WALK_SIDE_STRIDE = 2;
-export const WALK_ARM_SWING = 1;
+export const WALK_BOB = 2;
+export const WALK_STEP_REACH = 2;
+export const WALK_SIDE_STRIDE = 4;
+export const WALK_ARM_SWING = 2;
 
 const TOP_ROW = 3;
-const HEAD_HEIGHT = 10;
-const HIP_ROW = 18;
-const ARM_LENGTH = 4;
+const HEAD_HEIGHT = 22;
+const TORSO_HEIGHT = 12;
+const SHOE_HEIGHT = 3;
+
+const INK: Material = { ramp: "ink", shade: 0 };
+
+const LEGEND: Readonly<Record<string, Material>> = {
+  O: INK,
+  E: INK,
+  S: { ramp: "ink", shade: 1 },
+  ...tones("hair", "abcde"),
+  ...tones("skin", "01234"),
+  ...tones("jacket", "kqjJL"),
+  ...tones("cloth", "56789"),
+  ...tones("marble", "uxyzZ"),
+  w: { ramp: "marble", shade: 4 },
+  n: { ramp: "skin", shade: 1 },
+  r: { ramp: "rose", shade: 4 },
+  m: { ramp: "velvet", shade: 0 },
+  t: { ramp: "velvet", shade: 3 },
+};
+
+const HAIR_CROWN = [
+  "........aa.aaa.aa.......",
+  "......aadeaddeeacbO.....",
+  "....aadeeedddeedccbO....",
+  "...adeeeedddddeddccbO...",
+  "..adeeeddddcdddddccbbO..",
+  "..adeeddddcddddcdcccbO..",
+  ".addeddddcdddddcddccbbO.",
+  ".adddddcddddddcdddcccbO.",
+  "adddddcdddddcdddddccbcbO",
+];
+
+const FRONT_HEAD = [
+  ...HAIR_CROWN,
+  "adddd2ddddd2dddd2dcbcbbO",
+  "adcd222cd2222cc222c2bbbO",
+  "adcb4433333333333332bbaO",
+  "adcb43bb3333333bb332bbaO",
+  "adcb443wE333333wE332bbaO",
+  "1323433EE333333EE332212O",
+  "1323333EE333233EE332212O",
+  ".1333rr3333333333rr221O.",
+  "..13333333mmmm3333322O..",
+  "...13333333tt33333322O..",
+  "...13333333333333222O...",
+  "....133333333332222O....",
+  "......11111OOOOOOO......",
+];
+
+const BACK_HEAD = [
+  ...HAIR_CROWN,
+  "adeddddcdddddcddddcccbbO",
+  "addddddcddddddcdddcccbbO",
+  "adddddcdddddddcddccccbaO",
+  "addddcddddddddcdcccccbaO",
+  "adcddcdddddddcddccccbbaO",
+  "132cdcddddddcdcccccbb21O",
+  "132ccdcddddcdcccccbbb21O",
+  ".13cccdcdddcdccccbbbb1O.",
+  "..accccdcdccdcccbbbbbO..",
+  "...abccccbcccbccbbbbO...",
+  "...abbcb2bcbb2bcbbbaO...",
+  "....aabb2222222bbbaO....",
+  "......aa1222222aOO......",
+];
+
+const SIDE_HEAD = [
+  ".......aa.aaa.aa.......",
+  ".....aadeaddeeacbO.....",
+  "...aadeeedddeedccbO....",
+  "..adeeeedddddeddccbO...",
+  ".adeeeddddcdddddccbbO..",
+  ".adeeddddcddddcdcccbO..",
+  "addeddddcdddddcddccbbO.",
+  "adddddcddddddcdddcccbO.",
+  "addddcdddddcdddddccbcO.",
+  "addddcdddddcddd2dd2cdO.",
+  "adddcdddcdddc22d222c3O.",
+  "addcdddcdcb4333333333O.",
+  "adcddcdcdcb4333bbb333O.",
+  "adcdcdb1324333333wE33O.",
+  "adcdcdb1224333333EE33OO",
+  "adcdcbb1323333333EE333O",
+  ".adcbbb13323333rr3333O.",
+  "..adbbb123333333333m3O.",
+  "...abb1223333333333mO..",
+  "....a12223333333333O...",
+  ".....1122233333332O....",
+  "......1111OOOOOOOO.....",
+];
+
+const FRONT_TORSO = [
+  "OJLLJJnnnnJJjjqO",
+  "OLJjJLJnnJLjjjqO",
+  "OLJjjJLJJLjjjqqO",
+  "OLJjjwjjjjwjjqqO",
+  "OLJjjwjjjjwjjqqO",
+  "OLJjjwjjjjwjjqkO",
+  "OJJjjjjjjjjjjqkO",
+  "OJjqqqqqqqqqqjkO",
+  "OJjqJJJJJJJJqjkO",
+  "OJjqjjjjjjjjqjkO",
+  "OJjqqqqqqqqqqjkO",
+  "OqqqqqqqqqqqqkkO",
+];
+
+const BACK_TORSO = [
+  "OJLLJJjjjjjjjqqO",
+  "OLJJLJJjjjJjjjqO",
+  "OLJqJjjjjjjqjqqO",
+  "OLJjqJjjjjqjjjqO",
+  "OLJjjqqqqqqjjjqO",
+  "OLJjjjjjjjjjjqqO",
+  "OJJjjjjjjjjjjqkO",
+  "OJJjjjjjjjjjjqkO",
+  "OJjjjjjjqjjjjqkO",
+  "OJjjjjjqjjjjjqkO",
+  "OJjjjjjjjjjjjqkO",
+  "OqqqqqqqqqqqqkkO",
+];
+
+const SIDE_TORSO = [
+  "OLLJjjjjjjJjqO",
+  "OLJLJjjjjJjjqO",
+  "OLJjLJjjjjjwqO",
+  "OLJjjLjjjjjwqO",
+  "OLJjjjjjjjjwqO",
+  "OJJjjjjjjjjjqO",
+  "OJJjjjjjjjjjqO",
+  "OJjjjjjqqqqqqO",
+  "OJjjjjjqJJJjkO",
+  "OJjjjjjqjjjjkO",
+  "OJjjjjjqqqqqkO",
+  "OqqqqqqqqqqqkO",
+];
+
+interface Limb {
+  head: readonly string[];
+  middle: string;
+  middleLength: number;
+  foot: readonly string[];
+}
+
+const LIT_ARM: Limb = {
+  head: ["..OJ", ".OLJ", "OLJj", "OLJj"],
+  middle: "OJjj",
+  middleLength: 3,
+  foot: ["OJjq", "OqqO", "O43O", "O32O", ".OO."],
+};
+
+const SHADED_ARM: Limb = {
+  head: ["jO..", "jqO.", "jjqO", "jjqO"],
+  middle: "jqqO",
+  middleLength: 3,
+  foot: ["qqkO", "OkkO", "O32O", "O21O", ".OO."],
+};
+
+const SIDE_ARM: Limb = {
+  head: [".kkk.", "OLJjO", "OLJjO", "OJJjO"],
+  middle: "OJjqO",
+  middleLength: 3,
+  foot: ["OJjqO", "OqqkO", "O432O", "O321O", ".OOO."],
+};
+
+const LIT_LEG = { top: "O6665O", middle: "O8987O", hem: "O7776O" };
+const SHADED_LEG = { top: "O5555O", middle: "O7765O", hem: "O6655O" };
+const NEAR_SIDE_LEG = LIT_LEG;
+const FAR_SIDE_LEG = { top: "O5555O", middle: "O6655O", hem: "O6555O" };
+
+const LIT_SHOE = ["OZZzzyO", "OZzzyyO", "OSSSSSO"];
+const SHADED_SHOE = ["OzzyxxO", "OzyyxxO", "OSSSSSO"];
+const NEAR_SIDE_SHOE = ["OZZzzyO.", "OZzzzyyO", "OSSSSSSO"];
+const FAR_SIDE_SHOE = ["OyyxxuO.", "OyxxxuuO", "OSSSSSSO"];
 
 interface Motion {
   bob: number;
-  leftLegForward: number;
+  stride: number;
 }
 
 function motionOf(walkPhase: number | null): Motion {
   if (walkPhase === null) {
-    return { bob: 0, leftLegForward: 0 };
+    return { bob: 0, stride: 0 };
   }
   const turn = 2 * Math.PI * (walkPhase - Math.floor(walkPhase));
-  return {
-    bob: Math.round(Math.abs(Math.sin(turn))),
-    leftLegForward: Math.round(Math.cos(turn)) + 0,
-  };
+  return { bob: Math.abs(Math.sin(turn)), stride: Math.cos(turn) };
 }
 
-function rect(
+function scaled(amount: number, by: number): number {
+  return Math.round(amount * by) + 0;
+}
+
+function sprite(x: number, y: number, rows: readonly string[]): Shape {
+  return pattern(x, y, rows, LEGEND);
+}
+
+function limbRows(limb: Limb, reach: number): string[] {
+  const middle = Array.from({ length: limb.middleLength + reach }, () => limb.middle);
+  return [...limb.head, ...middle, ...limb.foot];
+}
+
+function swungLimb(limb: Limb, x: number, top: number, swing: number): Shape[] {
+  const rows = limbRows(limb, 0);
+  return rows.map((row, index) =>
+    sprite(x + Math.round((swing * index) / (rows.length - 1)), top + index, [row]),
+  );
+}
+
+interface Leg {
+  top: string;
+  middle: string;
+  hem: string;
+}
+
+function leg(
   x: number,
-  y: number,
-  width: number,
-  height: number,
-  ramp: RampName,
-  shade: Shade,
-): Shape {
-  return { kind: "rect", x, y, width, height, material: { ramp, shade } };
-}
-
-function pixel(x: number, y: number, ramp: RampName, shade: Shade): Shape {
-  return { kind: "pixel", x, y, material: { ramp, shade } };
+  hip: number,
+  ground: number,
+  cloth: Leg,
+  shoe: readonly string[],
+  shoeShift = -1,
+): Shape[] {
+  const shoeTop = ground - SHOE_HEIGHT + 1;
+  const middle = Array.from({ length: Math.max(0, shoeTop - hip - 2) }, () => cloth.middle);
+  return [sprite(x, hip, [cloth.top, ...middle, cloth.hem]), sprite(x + shoeShift, shoeTop, shoe)];
 }
 
 function groundShadow(): Shape {
-  return {
-    kind: "ellipse",
-    x: 3,
-    y: 21,
-    width: 10,
-    height: 3,
-    material: { ramp: "ink", shade: 0 },
-  };
-}
-
-const HEAD_LEGEND: Readonly<Record<string, Material>> = {
-  O: { ramp: "ink", shade: 0 },
-  d: { ramp: "hair", shade: 1 },
-  h: { ramp: "hair", shade: 2 },
-  H: { ramp: "hair", shade: 3 },
-  L: { ramp: "hair", shade: 4 },
-  k: { ramp: "skin", shade: 2 },
-  S: { ramp: "skin", shade: 3 },
-  W: { ramp: "skin", shade: 4 },
-  e: { ramp: "ink", shade: 0 },
-  r: { ramp: "rose", shade: 4 },
-  m: { ramp: "velvet", shade: 2 },
-};
-
-const FRONT_HEAD = [
-  "...O.OOO.O..",
-  "..OHOHLHOHO.",
-  ".OHLHHhHhhO.",
-  "OHHhHhhhHhdO",
-  "OhhShhShShdO",
-  "OhSWShSSSShO",
-  "OdSeSSSSeSdO",
-  "OdSeSSSSeSdO",
-  ".OrSSmmSSrO.",
-  "..OOkkkkOO..",
-];
-
-const BACK_HEAD = [
-  "...O.OOO.O..",
-  "..OHOHLHOHO.",
-  ".OHLHHhHhhO.",
-  "OHHhHhhhhhdO",
-  "OhHhhhhhhhdO",
-  "OhhhhhhhhhdO",
-  "OhhhhhhhhddO",
-  "OdhhhhhhhddO",
-  ".OdhhhhhddO.",
-  "..OOddddOO..",
-];
-
-const SIDE_HEAD = [
-  "..O.OOO.O...",
-  ".OHOHLHOHO..",
-  ".OHLHHhHhhOO",
-  "OHHhHhhhhhHO",
-  "OhhhhhhhShSO",
-  "OhhhhhhSSSSO",
-  "OdhhkkhSSeSO",
-  "OdhhkShSSeSO",
-  ".OdhhhSSSrSO",
-  "..OOOOkkkOO.",
-];
-
-function head(rows: readonly string[], top: number, x = 2): Shape {
-  return { kind: "pattern", x, y: top, rows, legend: HEAD_LEGEND };
-}
-
-function frontHead(top: number): Shape[] {
-  return [head(FRONT_HEAD, top)];
-}
-
-function backHead(top: number): Shape[] {
-  return [head(BACK_HEAD, top)];
-}
-
-function sideHead(top: number): Shape[] {
-  return [head(SIDE_HEAD, top, 3)];
-}
-
-const TORSO_LEGEND: Readonly<Record<string, Material>> = {
-  O: { ramp: "ink", shade: 0 },
-  k: { ramp: "jacket", shade: 0 },
-  q: { ramp: "jacket", shade: 1 },
-  j: { ramp: "jacket", shade: 2 },
-  J: { ramp: "jacket", shade: 3 },
-  M: { ramp: "marble", shade: 4 },
-};
-
-const FRONT_TORSO = ["OJjkkjqO", "OJMjjMqO", "OJMjjMqO", "OJjjjjqO", "OqqqqqkO"];
-
-const BACK_TORSO = ["OJJjjjqO", "OJJjjjqO", "OJjjjjqO", "OJjjjqqO", "OqqqqqkO"];
-
-const SIDE_TORSO = ["OJjjjkO", "OJjjjMO", "OJjjjMO", "OJjjjjO", "OqqqqkO"];
-
-function torso(rows: readonly string[], x: number, top: number): Shape {
-  return { kind: "pattern", x, y: top, rows, legend: TORSO_LEGEND };
-}
-
-function frontArm(x: number, top: number, reach: number, lit: boolean): Shape[] {
-  const length = ARM_LENGTH + reach;
-  const outer = lit ? x - 1 : x + 1;
-  return [
-    rect(outer, top + 1, 1, length, "ink", 0),
-    rect(x, top, 1, length, "jacket", lit ? 3 : 1),
-    pixel(x, top + length, "skin", lit ? 3 : 2),
-  ];
-}
-
-function frontLeg(x: number, hip: number, reach: number, lit: boolean): Shape[] {
-  const ground = AVATAR_FEET.y + reach;
-  const length = ground - 1 - hip;
-  return [
-    rect(x, hip, 3, length, "cloth", lit ? 2 : 1),
-    rect(lit ? x : x + 2, hip, 1, length, "ink", 0),
-    rect(x + 1, hip, 1, length, "cloth", lit ? 3 : 1),
-    rect(x, ground - 1, 3, 1, "ink", 3),
-    pixel(x + 1, ground - 1, "ink", 4),
-    rect(x, ground, 3, 1, "ink", 1),
-  ];
+  return ellipse(5, AVATAR_FEET.y - 2, 22, 5, "parquet", 0);
 }
 
 function frontBody(motion: Motion, facingDown: boolean): Shape[] {
-  const top = TOP_ROW - motion.bob;
-  const hip = HIP_ROW - motion.bob;
-  const screenLeftForward = (facingDown ? -1 : 1) * motion.leftLegForward;
-  const screenLeftLegReach = screenLeftForward * WALK_STEP_REACH;
-  const screenLeftArmReach = -screenLeftForward * WALK_ARM_SWING;
+  const bob = scaled(motion.bob, WALK_BOB);
+  const top = TOP_ROW - bob;
+  const torsoTop = top + HEAD_HEIGHT;
+  const hip = torsoTop + TORSO_HEIGHT;
+  const screenLeftForward = (facingDown ? -1 : 1) * motion.stride;
+  const legReach = scaled(screenLeftForward, WALK_STEP_REACH);
+  const armReach = scaled(-screenLeftForward, WALK_ARM_SWING);
   return [
-    ...frontLeg(5, hip, screenLeftLegReach, true),
-    ...frontLeg(8, hip, -screenLeftLegReach, false),
-    torso(facingDown ? FRONT_TORSO : BACK_TORSO, 4, top + HEAD_HEIGHT),
-    ...frontArm(3, top + HEAD_HEIGHT, screenLeftArmReach, true),
-    ...frontArm(12, top + HEAD_HEIGHT, -screenLeftArmReach, false),
-    ...(facingDown ? frontHead(top) : backHead(top)),
-  ];
-}
-
-function sideLeg(x: number, hip: number, near: boolean): Shape[] {
-  const ground = AVATAR_FEET.y;
-  return [
-    rect(x, hip, 2, ground - 1 - hip, "cloth", near ? 3 : 1),
-    rect(x + 1, hip, 1, ground - 1 - hip, "cloth", near ? 2 : 0),
-    rect(x, ground - 1, 2, 1, "ink", near ? 3 : 2),
-    pixel(x + 1, ground - 1, "ink", near ? 4 : 2),
-    rect(x, ground, 3, 1, "ink", 1),
+    ...leg(10, hip, AVATAR_FEET.y + legReach, LIT_LEG, LIT_SHOE),
+    ...leg(16, hip, AVATAR_FEET.y - legReach, SHADED_LEG, SHADED_SHOE.map(mirrorRow), 0),
+    sprite(8, torsoTop, facingDown ? FRONT_TORSO : BACK_TORSO),
+    sprite(4, torsoTop + 1, limbRows(LIT_ARM, armReach)),
+    sprite(24, torsoTop + 1, limbRows(SHADED_ARM, -armReach)),
+    sprite(4, top, facingDown ? FRONT_HEAD : BACK_HEAD),
   ];
 }
 
 function rightFacingBody(motion: Motion): Shape[] {
-  const top = TOP_ROW - motion.bob;
-  const hip = HIP_ROW - motion.bob;
-  const stride = motion.leftLegForward * WALK_SIDE_STRIDE;
-  const armSwing = motion.leftLegForward * WALK_ARM_SWING;
+  const bob = scaled(motion.bob, WALK_BOB);
+  const top = TOP_ROW - bob;
   const torsoTop = top + HEAD_HEIGHT;
+  const hip = torsoTop + TORSO_HEIGHT;
+  const stride = scaled(motion.stride, WALK_SIDE_STRIDE);
+  const armSwing = scaled(motion.stride, WALK_ARM_SWING);
   return [
-    ...sideLeg(7 + stride, hip, false),
-    ...sideLeg(7 - stride, hip, true),
-    torso(SIDE_TORSO, 5, torsoTop),
-    rect(7 + armSwing, torsoTop, 2, ARM_LENGTH, "jacket", 1),
-    rect(7 + armSwing, torsoTop + 1, 1, ARM_LENGTH - 1, "jacket", 2),
-    pixel(7 + armSwing, torsoTop, "jacket", 3),
-    rect(7 + armSwing, torsoTop + ARM_LENGTH, 2, 1, "skin", 2),
-    ...sideHead(top),
+    ...leg(13 + stride, hip, AVATAR_FEET.y, FAR_SIDE_LEG, FAR_SIDE_SHOE, 0),
+    ...leg(13 - stride, hip, AVATAR_FEET.y, NEAR_SIDE_LEG, NEAR_SIDE_SHOE, 0),
+    sprite(9, torsoTop, SIDE_TORSO),
+    ...swungLimb(SIDE_ARM, 13, torsoTop, armSwing),
+    sprite(5, top, SIDE_HEAD),
   ];
+}
+
+function mirrorRow(row: string): string {
+  return [...row].reverse().join("");
 }
 
 function mirror(shape: Shape): Shape {
@@ -239,7 +308,7 @@ function mirror(shape: Shape): Shape {
       return {
         ...shape,
         x: width - shape.x - span,
-        rows: shape.rows.map((row) => [...row.padEnd(span, " ")].reverse().join("")),
+        rows: shape.rows.map((row) => mirrorRow(row.padEnd(span, " "))),
       };
     }
   }
