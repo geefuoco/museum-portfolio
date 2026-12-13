@@ -9,8 +9,8 @@ describe("Lamplight palette", () => {
   });
 
   it("looks up the colour of a material", () => {
-    expect(colourOf({ ramp: "stone", shade: 2 })).toEqual({ r: 0x43, g: 0x50, b: 0x70 });
-    expect(colourOf({ ramp: "glow", shade: 4 })).toEqual({ r: 0xff, g: 0xfb, b: 0xe0 });
+    expect(colourOf({ ramp: "stone", shade: 2 })).toEqual({ r: 0x6a, g: 0x64, b: 0x60 });
+    expect(colourOf({ ramp: "glow", shade: 4 })).toEqual({ r: 0xff, g: 0xf8, b: 0xe0 });
   });
 
   it("numbers ramps from one so that zero can mean nothing drawn", () => {

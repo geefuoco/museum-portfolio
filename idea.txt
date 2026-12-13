@@ -1,0 +1,26 @@
+2. Pixel Museum Portfolio Site
+------------------------------
+An interactive portfolio hosted on GitHub Pages, presented as a 2D pixel-art
+game. Visitors walk around a museum, and each exhibit is one of my projects.
+
+Core concept:
+  - Top-down (or side-view) character the visitor moves with keyboard/mouse.
+  - Each exhibit shows a GIF or still of the project.
+  - Walking up to / interacting with an exhibit opens details: short
+    description, tech used, and links to the live site or GitHub repo.
+
+Practical considerations:
+  - Static site, so it must run entirely in the browser (GitHub Pages).
+  - Exhibits driven by a data file (JSON/YAML) so adding a project means
+    adding an entry, not editing game code.
+  - Fallback plain list view for recruiters who just want links fast,
+    plus mobile/touch controls.
+  - Keep load time low: lazy-load GIFs, small sprite sheets.
+
+Possible extensions:
+  - Multiple rooms/wings by category (games, tools, simulations)
+  - "About me" and resume rooms, contact desk
+  - Ambient sound, day/night lighting
+  - Live exhibits that embed a running demo (e.g. the evolution sim)
+
+

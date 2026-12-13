@@ -1,11 +1,20 @@
 import type { Lighting } from "../core/lighting";
-import { UNLIT_RAMPS } from "../core/lighting";
-import { LAMPLIGHT_RAMPS, RAMP_NAMES, SHADES_PER_RAMP, rampIndex } from "../core/palette";
+import { BEAM_EDGE_SOFTNESS, BEAM_FADE_START, UNLIT_RAMPS } from "../core/lighting";
+import {
+  LAMPLIGHT_RAMPS,
+  RAMP_NAMES,
+  SHADES_PER_RAMP,
+  rampIndex,
+  type RampName,
+} from "../core/palette";
 import type { MaterialFrame } from "../core/raster";
 
 export const NATIVE_WIDTH = 320;
 export const NATIVE_HEIGHT = 180;
 export const MAX_LAMPS = 16;
+export const MAX_BEAMS = 8;
+export const WARM_LIGHT_SHADE = 1;
+export const WARM_TINT_BANDS = 3;
 export const BAND_EDGE_DITHER_WIDTH = 0.5;
 
 export class WebGLUnavailableError extends Error {
@@ -30,7 +39,13 @@ precision highp usampler2D;
 
 const int MAX_LAMPS = ${MAX_LAMPS};
 const int NOTHING_DRAWN = 0;
+const int MAX_BEAMS = ${MAX_BEAMS};
 const int INK_RAMP = ${rampIndex("ink")};
+const int GLOW_RAMP = ${rampIndex("glow")};
+const int WARM_LIGHT_SHADE = ${WARM_LIGHT_SHADE};
+const float WARM_TINT_BANDS = ${WARM_TINT_BANDS.toFixed(1)};
+const float BEAM_EDGE_SOFTNESS = ${BEAM_EDGE_SOFTNESS.toFixed(3)};
+const float BEAM_FADE_START = ${BEAM_FADE_START.toFixed(3)};
 const int DEEPEST_SHADE = 0;
 const int BRIGHTEST_SHADE = ${SHADES_PER_RAMP - 1};
 const float BAND_EDGE_DITHER_WIDTH = ${BAND_EDGE_DITHER_WIDTH.toFixed(3)};
@@ -49,7 +64,15 @@ uniform vec2 viewportOrigin;
 uniform float pixelScale;
 uniform float ambient;
 uniform vec4 lamps[MAX_LAMPS];
+uniform vec3 lampShape[MAX_LAMPS];
+uniform int lampRampMask[MAX_LAMPS];
 uniform int lampCount;
+uniform vec4 beamSpans[MAX_BEAMS];
+uniform vec4 beamFeet[MAX_BEAMS];
+uniform int beamRampMask[MAX_BEAMS];
+uniform int beamCount;
+uniform float warmth;
+uniform int warmRampMask;
 uniform int unlitRampMask;
 
 out vec4 outColour;
@@ -64,24 +87,58 @@ float bandEdgeFraction(float shadeWithinBand) {
   return clamp((shadeWithinBand - 0.5) / BAND_EDGE_DITHER_WIDTH + 0.5, 0.0, 1.0);
 }
 
-float lampFalloff(float distanceOverRadius) {
-  return 1.0 - smoothstep(0.0, 1.0, distanceOverRadius);
+float ditheredBand(float continuous, float threshold) {
+  float band = floor(continuous);
+  return floor(band + bandEdgeFraction(continuous - band) + threshold);
 }
 
-float shadeOffsetAt(vec2 nativePixelCentre) {
-  float offset = ambient;
+float lampFalloff(float distanceOverRadius, float rim) {
+  return 1.0 - smoothstep(1.0 - rim, 1.0, distanceOverRadius);
+}
+
+bool lights(int rampMask, int ramp) {
+  return rampMask == 0 || ((rampMask >> ramp) & 1) == 1;
+}
+
+float lampLightAt(vec4 lamp, vec3 shape, vec2 point) {
+  vec2 stretched = vec2(point.x - lamp.x, (point.y - lamp.y) / shape.x);
+  return lamp.w * lampFalloff(length(stretched) / lamp.z, shape.y);
+}
+
+float beamLightAt(vec4 span, vec4 feet, vec2 point) {
+  float along = (point.y - span.x) / (span.y - span.x);
+  if (along < 0.0 || along > 1.0) {
+    return 0.0;
+  }
+  float left = mix(span.z, feet.x, along);
+  float right = mix(span.w, feet.y, along);
+  float inset = min(point.x - left, right - point.x);
+  float across = smoothstep(-BEAM_EDGE_SOFTNESS, BEAM_EDGE_SOFTNESS, inset);
+  float lengthwise = 1.0 - smoothstep(BEAM_FADE_START, 1.0, along);
+  return feet.z * across * lengthwise;
+}
+
+vec2 addedLightAt(vec2 point, int ramp) {
+  vec2 light = vec2(0.0);
   for (int lampNumber = 0; lampNumber < MAX_LAMPS; lampNumber++) {
     if (lampNumber >= lampCount) {
       break;
     }
-    vec4 lamp = lamps[lampNumber];
-    vec2 lampPosition = lamp.xy;
-    float lampRadius = lamp.z;
-    float lampStrength = lamp.w;
-    float distanceOverRadius = distance(nativePixelCentre, lampPosition) / lampRadius;
-    offset += lampStrength * lampFalloff(distanceOverRadius);
+    if (lights(lampRampMask[lampNumber], ramp)) {
+      vec3 shape = lampShape[lampNumber];
+      light += lampLightAt(lamps[lampNumber], shape, point) * vec2(1.0, shape.z);
+    }
   }
-  return offset;
+  for (int beamNumber = 0; beamNumber < MAX_BEAMS; beamNumber++) {
+    if (beamNumber >= beamCount) {
+      break;
+    }
+    if (lights(beamRampMask[beamNumber], ramp)) {
+      vec4 feet = beamFeet[beamNumber];
+      light += beamLightAt(beamSpans[beamNumber], feet, point) * vec2(1.0, feet.w);
+    }
+  }
+  return light;
 }
 
 bool isUnlit(int ramp) {
@@ -109,11 +166,14 @@ void main() {
   }
 
   vec2 nativePixelCentre = vec2(nativePixel) + 0.5;
-  float continuousShade = float(baseShade) + shadeOffsetAt(nativePixelCentre);
-  float band = floor(continuousShade);
-  float litShade = floor(band + bandEdgeFraction(continuousShade - band) + ditherThreshold(nativePixel));
+  float threshold = ditherThreshold(nativePixel);
+  vec2 addedLight = addedLightAt(nativePixelCentre, ramp);
+  float litShade = ditheredBand(float(baseShade) + ambient + addedLight.x, threshold);
   int shade = clamp(int(litShade), DEEPEST_SHADE, BRIGHTEST_SHADE);
-  outColour = paletteColour(ramp, shade);
+  float tintBand = clamp(ditheredBand(addedLight.y, threshold), 0.0, WARM_TINT_BANDS) / WARM_TINT_BANDS;
+  vec4 warmLight = paletteColour(GLOW_RAMP, WARM_LIGHT_SHADE);
+  float rampWarmth = ((warmRampMask >> ramp) & 1) == 1 ? warmth : 0.0;
+  outColour = mix(paletteColour(ramp, shade), warmLight, rampWarmth * tintBand);
 }
 `;
 
@@ -125,7 +185,15 @@ interface Uniforms {
   pixelScale: WebGLUniformLocation | null;
   ambient: WebGLUniformLocation | null;
   lamps: WebGLUniformLocation | null;
+  lampShape: WebGLUniformLocation | null;
+  lampRampMask: WebGLUniformLocation | null;
   lampCount: WebGLUniformLocation | null;
+  beamSpans: WebGLUniformLocation | null;
+  beamFeet: WebGLUniformLocation | null;
+  beamRampMask: WebGLUniformLocation | null;
+  beamCount: WebGLUniformLocation | null;
+  warmth: WebGLUniformLocation | null;
+  warmRampMask: WebGLUniformLocation | null;
   unlitRampMask: WebGLUniformLocation | null;
 }
 
@@ -163,6 +231,11 @@ export class WebGLRenderer {
   readonly #vertexArray: WebGLVertexArrayObject;
   readonly #materialBytes = new Uint8Array(NATIVE_WIDTH * NATIVE_HEIGHT * 2);
   readonly #lampValues = new Float32Array(MAX_LAMPS * 4);
+  readonly #lampShapes = new Float32Array(MAX_LAMPS * 3);
+  readonly #lampRampMasks = new Int32Array(MAX_LAMPS);
+  readonly #beamSpans = new Float32Array(MAX_BEAMS * 4);
+  readonly #beamFeet = new Float32Array(MAX_BEAMS * 4);
+  readonly #beamRampMasks = new Int32Array(MAX_BEAMS);
   readonly #resizeObserver: ResizeObserver;
   #lastFrame: { frame: MaterialFrame; lighting: Lighting } | undefined;
 
@@ -189,7 +262,15 @@ export class WebGLRenderer {
       pixelScale: gl.getUniformLocation(this.#program, "pixelScale"),
       ambient: gl.getUniformLocation(this.#program, "ambient"),
       lamps: gl.getUniformLocation(this.#program, "lamps"),
+      lampShape: gl.getUniformLocation(this.#program, "lampShape"),
+      lampRampMask: gl.getUniformLocation(this.#program, "lampRampMask"),
       lampCount: gl.getUniformLocation(this.#program, "lampCount"),
+      beamSpans: gl.getUniformLocation(this.#program, "beamSpans"),
+      beamFeet: gl.getUniformLocation(this.#program, "beamFeet"),
+      beamRampMask: gl.getUniformLocation(this.#program, "beamRampMask"),
+      beamCount: gl.getUniformLocation(this.#program, "beamCount"),
+      warmth: gl.getUniformLocation(this.#program, "warmth"),
+      warmRampMask: gl.getUniformLocation(this.#program, "warmRampMask"),
       unlitRampMask: gl.getUniformLocation(this.#program, "unlitRampMask"),
     };
     this.#vertexArray = required(gl.createVertexArray(), "vertex array");
@@ -237,6 +318,11 @@ export class WebGLRenderer {
         `The renderer lights at most ${MAX_LAMPS} lamps, not ${lighting.lamps.length}`,
       );
     }
+    if (lighting.beams.length > MAX_BEAMS) {
+      throw new Error(
+        `The renderer lights at most ${MAX_BEAMS} beams, not ${lighting.beams.length}`,
+      );
+    }
     this.#lastFrame = { frame, lighting };
     const gl = this.#gl;
     this.#uploadMaterials(frame);
@@ -259,7 +345,7 @@ export class WebGLRenderer {
     gl.uniform2i(this.#uniforms.nativeSize, NATIVE_WIDTH, NATIVE_HEIGHT);
     gl.uniform2f(this.#uniforms.viewportOrigin, viewport.x, viewport.y);
     gl.uniform1f(this.#uniforms.pixelScale, viewport.scale);
-    gl.uniform1i(this.#uniforms.unlitRampMask, unlitRampMask());
+    gl.uniform1i(this.#uniforms.unlitRampMask, rampMask(UNLIT_RAMPS));
 
     gl.bindVertexArray(this.#vertexArray);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -299,15 +385,40 @@ export class WebGLRenderer {
 
   #uploadLighting(lighting: Lighting): void {
     const values = this.#lampValues;
+    const shapes = this.#lampShapes;
     values.fill(0);
+    const rampMasks = this.#lampRampMasks;
+    shapes.fill(1);
+    rampMasks.fill(0);
     lighting.lamps.forEach((lamp, index) => {
       values.set([lamp.x, lamp.y, lamp.radius, lamp.strength], index * 4);
+      shapes.set([lamp.squash ?? 1, lamp.rim ?? 1, lamp.warmth ?? 1], index * 3);
+      rampMasks[index] = rampMask(lamp.lights ?? []);
+    });
+    const spans = this.#beamSpans;
+    const feet = this.#beamFeet;
+    const beamMasks = this.#beamRampMasks;
+    spans.fill(0);
+    feet.fill(0);
+    beamMasks.fill(0);
+    lighting.beams.forEach((beam, index) => {
+      spans.set([beam.top, beam.bottom, beam.topLeft, beam.topRight], index * 4);
+      feet.set([beam.bottomLeft, beam.bottomRight, beam.strength, beam.warmth ?? 1], index * 4);
+      beamMasks[index] = rampMask(beam.lights ?? []);
     });
     const gl = this.#gl;
     gl.useProgram(this.#program);
     gl.uniform1f(this.#uniforms.ambient, lighting.ambient);
     gl.uniform4fv(this.#uniforms.lamps, values);
+    gl.uniform3fv(this.#uniforms.lampShape, shapes);
+    gl.uniform1iv(this.#uniforms.lampRampMask, rampMasks);
     gl.uniform1i(this.#uniforms.lampCount, lighting.lamps.length);
+    gl.uniform4fv(this.#uniforms.beamSpans, spans);
+    gl.uniform4fv(this.#uniforms.beamFeet, feet);
+    gl.uniform1iv(this.#uniforms.beamRampMask, beamMasks);
+    gl.uniform1i(this.#uniforms.beamCount, lighting.beams.length);
+    gl.uniform1f(this.#uniforms.warmth, lighting.warmth.strength);
+    gl.uniform1i(this.#uniforms.warmRampMask, rampMask(lighting.warmth.ramps));
   }
 
   #resizeTo(entry: ResizeObserverEntry): void {
@@ -341,8 +452,8 @@ export class WebGLRenderer {
   }
 }
 
-function unlitRampMask(): number {
-  return UNLIT_RAMPS.reduce((mask, ramp) => mask | (1 << rampIndex(ramp)), 0);
+function rampMask(ramps: readonly RampName[]): number {
+  return ramps.reduce((mask, ramp) => mask | (1 << rampIndex(ramp)), 0);
 }
 
 function paletteBytes(): Uint8Array {

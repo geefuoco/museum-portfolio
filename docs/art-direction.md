@@ -11,7 +11,7 @@ Exhibit paintings, screenshots and videos are the exception: they are Exhibit da
 3. Generate the Rooms, lighting environments, Avatar, props and paintings, each with `STYLE-REF` attached. Lock the best result in each group and attach it too when generating anything related to it.
 4. Read the locked set into code: the colour ramps, the shape of each object, the light bands. Code is the shipped art; the references are the spec it is checked against.
 
-Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
+`STYLE-REF` is locked: `references/STYLE-REF.jpeg`. Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
 
 ### Lock rules
 
@@ -26,9 +26,10 @@ Paste this at the top of every prompt. Change it only by changing it everywhere.
 
 ```
 World: "The Lamplight Museum", a small museum of curiosities after closing time.
-Deep blue-grey stone halls, warm brass lamps, dark wood, red velvet ropes,
-gold picture frames. Quiet, cosy, slightly magical. Pools of warm lamplight
-against cool blue shadows.
+Warm wooden halls by daylight: oak parquet in alternating plank blocks, cream
+plaster walls above panelled wood wainscot, brass stanchions with red velvet
+ropes, wooden pedestals. Quiet, cosy, slightly magical. Soft shafts of window
+light and warm pools around the displays.
 Look: stylized pixel art, as if rendered at 320x180 and scaled up with hard
 square pixels. Limited palette of colour ramps, light shown as banded
 colour steps and ordered dithering, not smooth gradients. No text, no UI,
@@ -100,8 +101,8 @@ One per Exhibit.
 ## Step 3: Reading the references into code
 
 - **Native resolution.** The Museum is drawn into a 320×180 frame and scaled to the screen by a whole number, never smoothed.
-- **Colour ramps.** The palette is a set of named ramps (stone, plaster, wood, brass, velvet, skin, ...), each five shades from deep shadow to highlight. Shadows lean cool and blue, highlights lean warm and yellow, so lighting stays in the world's colours. Every pixel is a ramp and a shade; nothing outside the ramps is ever drawn. The ramps in `src/core/palette.ts` are provisional until `STYLE-REF` is locked, then they are picked from it.
+- **Colour ramps.** The palette is a set of named ramps (stone, plaster, wood, brass, velvet, skin, ...), each five shades from deep shadow to highlight. Ramps stay warm: shadows lean red-brown, highlights lean cream and yellow, so lighting stays in the world's colours. Every pixel is a ramp and a shade; nothing outside the ramps is ever drawn. The ramps in `src/core/palette.ts` are sampled from `STYLE-REF` at 320×180.
 - **Shapes.** Each prop, Room part and the Avatar is a function that returns a list of shapes (rectangles, ellipses, lines, pixels) at native pixel size, each with a ramp and a shade. The shapes are copied from the locked reference by eye; the image itself is never imported.
-- **Lighting.** Shades are authored for neutral light. Lighting moves each pixel up or down its ramp: an ambient level for the Room plus lamps with a position, radius and strength. The result is cut into bands, and band edges are dithered with a 4×4 Bayer pattern. Day, dusk and night are lighting data, not separate art. The band count and the dither look come from `LIGHT-REF`.
+- **Lighting.** Shades are authored for neutral light. Lighting moves each pixel up or down its ramp: an ambient level for the Room, lamps (elliptical pools with a position, radii and strength) and window beams (trapezoid shafts from a window's sill). Lamps and beams can be limited to some ramps, so light brightens the floor and walls but not the objects in it, and lit floor and plaster also warm toward the light colour. The result is cut into bands, and band edges are dithered with a 4×4 Bayer pattern. Day, dusk and night are lighting data, not separate art. The band count and the dither look come from `LIGHT-REF`.
 - **Avatar.** Built from parts (head, hair, torso, arms, legs, shoes), drawn per facing, animated by a walk phase using the swing and bob read off the key poses.
 - **Checking.** A Playwright screenshot of a fixture Room is compared by eye with its locked reference when the look changes, and kept as the regression baseline.
