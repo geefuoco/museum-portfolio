@@ -80,16 +80,18 @@ describe("curiosities", () => {
     }
   });
 
-  it("stands each object on its base point, roughly centred", () => {
+  it("stands each object on its base point, roughly centred apart from the skull", () => {
     for (const kind of CURIOSITY_KINDS) {
       const box = objectBox(render(kind));
       expect(box.bottom).toBeGreaterThanOrEqual(-2);
       expect(box.bottom).toBeLessThanOrEqual(0);
-      expect(Math.abs(box.left + box.right)).toBeLessThanOrEqual(3);
+      if (kind !== "skull") {
+        expect(Math.abs(box.left + box.right)).toBeLessThanOrEqual(3);
+      }
     }
   });
 
-  it("draws each object in its own material with a dark ink outline", () => {
+  it("draws each object in its own material", () => {
     const expected: Record<CuriosityKind, RampName[]> = {
       crown: ["brass", "velvet", "rose"],
       crystal: ["amethyst", "glow"],
@@ -99,9 +101,6 @@ describe("curiosities", () => {
     };
     for (const kind of CURIOSITY_KINDS) {
       expect([...rampsIn(render(kind))]).toEqual(expect.arrayContaining(expected[kind]));
-    }
-    for (const kind of ["skull", "armillary", "amphora"] as const) {
-      expect(rampsIn(render(kind)).has("ink")).toBe(true);
     }
   });
 
@@ -118,39 +117,53 @@ describe("curiosities", () => {
     expect(materialAt(crown, BASE.x - 5, BASE.y - 26)?.ramp).toBe("hair");
   });
 
-  it("opens the skull's jaw on a dark mouth under a row of teeth, with a dark eye socket", () => {
+  it("traces the skull from the reference: a dark eye socket, a dark open mouth, a pale brow", () => {
     const skull = render("skull");
-    expect(materialAt(skull, BASE.x + 5, BASE.y - 21)?.ramp).toBe("hair");
-    expect(materialAt(skull, BASE.x - 2, BASE.y - 27)).toEqual({ ramp: "bone", shade: 8 });
-    expect(materialAt(skull, BASE.x - 7, BASE.y - 38)?.ramp).toBe("hair");
+    expect(materialAt(skull, BASE.x - 11, BASE.y - 40)).toEqual({ ramp: "ink", shade: 8 });
+    expect(materialAt(skull, BASE.x + 4, BASE.y - 19)).toEqual({ ramp: "bone", shade: 0 });
+    expect(materialAt(skull, BASE.x - 2, BASE.y - 44)).toEqual({ ramp: "bone", shade: 7 });
   });
 
-  it("keeps the armillary's rings apart so the background shows inside the sphere", () => {
+  it("hangs the skull above its base point on a stone rod set left of centre", () => {
+    const skull = render("skull");
+    expect(materialAt(skull, BASE.x - 5, BASE.y - 6)?.ramp).toBe("stone");
+    expect(materialAt(skull, BASE.x - 8, BASE.y - 48)?.ramp).toBe("bone");
+    expect(materialAt(skull, BASE.x - 8, BASE.y - 49)).toBeUndefined();
+    const box = objectBox(skull);
+    expect(box.right).toBeGreaterThan(-box.left);
+  });
+
+  it("traces the armillary from the reference: a bright horizon ring above a brass foot", () => {
     const armillary = render("armillary");
-    expect(materialAt(armillary, BASE.x - 8, BASE.y - 38)).toBeUndefined();
-    const horizon: number[] = [];
-    for (let x = 0; x < 80; x += 1) {
-      if (materialAt(armillary, x, BASE.y - 28)?.ramp === "brass") {
-        horizon.push(x - BASE.x);
-      }
-    }
-    expect(Math.min(...horizon)).toBe(-18);
-    expect(Math.max(...horizon)).toBe(18);
+    expect(materialAt(armillary, BASE.x - 9, BASE.y - 25)).toEqual({ ramp: "brass", shade: 7 });
+    expect(materialAt(armillary, BASE.x - 2, BASE.y - 3)).toEqual({ ramp: "brass", shade: 7 });
+    expect(materialAt(armillary, BASE.x - 1, BASE.y - 45)).toEqual({ ramp: "brass", shade: 4 });
+    expect(materialAt(armillary, BASE.x - 1, BASE.y - 46)).toBeUndefined();
   });
 
-  it("paints a dark band around the amphora's belly", () => {
+  it("traces the amphora from the reference: a dark mouth, open handles and a highlight on the belly", () => {
     const amphora = render("amphora");
-    const band = materialAt(amphora, BASE.x, BASE.y - 24);
-    const above = materialAt(amphora, BASE.x, BASE.y - 26);
-    expect(band?.ramp).toBe("terracotta");
-    expect(above?.ramp).toBe("terracotta");
-    expect(band?.shade ?? 8).toBeLessThan(above?.shade ?? 0);
+    expect(materialAt(amphora, BASE.x, BASE.y - 38)).toEqual({ ramp: "terracotta", shade: 0 });
+    expect(materialAt(amphora, BASE.x - 3, BASE.y - 42)).toEqual({ ramp: "terracotta", shade: 7 });
+    expect(materialAt(amphora, BASE.x - 3, BASE.y - 43)).toBeUndefined();
+    expect(materialAt(amphora, BASE.x - 14, BASE.y - 30)?.ramp).toBe("terracotta");
+    expect(materialAt(amphora, BASE.x - 10, BASE.y - 30)).toBeUndefined();
+    expect(materialAt(amphora, BASE.x - 5, BASE.y - 24)).toEqual({ ramp: "terracotta", shade: 8 });
   });
 
-  it("shades round objects lighter on the left than the right", () => {
+  it("shades the amphora lighter on the left than the right", () => {
     const amphora = render("amphora");
-    const left = materialAt(amphora, BASE.x - 7, BASE.y - 15)?.shade ?? 0;
-    const right = materialAt(amphora, BASE.x + 7, BASE.y - 15)?.shade ?? 8;
-    expect(left).toBeGreaterThan(right);
+    expect(materialAt(amphora, BASE.x - 10, BASE.y - 21)).toEqual({ ramp: "terracotta", shade: 5 });
+    expect(materialAt(amphora, BASE.x + 11, BASE.y - 21)).toEqual({ ramp: "terracotta", shade: 1 });
+  });
+
+  it("traces the crystal from the reference: a pale central point, a separate left prism, a dark foot and sparkles", () => {
+    const crystal = render("crystal");
+    expect(materialAt(crystal, BASE.x - 1, BASE.y - 45)).toEqual({ ramp: "amethyst", shade: 8 });
+    expect(materialAt(crystal, BASE.x - 1, BASE.y - 46)).toBeUndefined();
+    expect(materialAt(crystal, BASE.x - 16, BASE.y - 27)).toEqual({ ramp: "amethyst", shade: 8 });
+    expect(materialAt(crystal, BASE.x - 11, BASE.y - 31)).toBeUndefined();
+    expect(materialAt(crystal, BASE.x - 5, BASE.y - 1)?.ramp).toBe("ink");
+    expect(materialAt(crystal, BASE.x - 21, BASE.y - 35)).toEqual({ ramp: "glow", shade: 8 });
   });
 });

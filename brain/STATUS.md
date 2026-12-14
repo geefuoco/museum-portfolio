@@ -18,9 +18,16 @@ Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typechec
 3. Can they generate close-up locked references (PROPS-REF sheet, AVATAR-REF sheet, LIGHT-REF) per `docs/art-direction.md`?
 4. Code-drawn only, or allow pixel-art sprite images for props and characters?
 
-## Next after iteration 4: switch props to traced art
+## Done: all props traced from STYLE-REF (committed 2026-12-14, shot trace-integrate-1)
 
-User approved the trace and score tools (built, see README). Crown done and committed: SSIM 0.42 -> 0.84 (see LOG). Next: trace skull, armillary, amphora, crystal, desk, fern, benches, stanchions the same way (one at a time: trace, tighten polygon from the preview, wire bottom-centre at its anchor, score, delete the hand-drawn code, rewrite tests from the traced rows). Known gaps: traced art has no ink outline (the crown is exempted from the ink-outline test); the tracer could add one. Lit references bake light in; avoid `glow` (unlit) in --keep. Ref boxes are in reference px (1344x756).
+Every curiosity and furniture piece is a trace (`src/core/traced/`), each kept only because its SSIM beat the hand-drawn version (table in `visual/areas/traced.md`; crown 0.42->0.84, desk 0.61->0.88, bench 0.45->0.91, skull 0.42->0.88, ...).
+
+## Next candidates
+
+1. **Tracer upgrades** (wishlist from both agents, in `LOG.md`): dark outline pass (stanchions pale), edge-fringe cleanup, transparent holes inside the polygon, mirror/patch for occluded objects, polygon bound plus colour key inside, auto-trim with bbox.
+2. **Trace more of the room**: arch, windows, wainscot panel, parquet block, room rim; and the Avatar from the reference's blue-hoodie boy (keep walk animation in mind).
+3. **Baked light**: traced objects carry the reference's light; check they still look right if lighting changes (night, other rooms).
+4. Open user questions above still stand (what reads off, how they view it, close-up references, sprites).
 
 ## Done: iteration 4 (committed 2026-12-14, shot iter4-integrate-1, coarse diff 7)
 
