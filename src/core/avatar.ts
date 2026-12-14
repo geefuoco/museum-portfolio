@@ -1,8 +1,8 @@
 import type { Point } from "./geometry";
 import type { Lamp } from "./lighting";
-import type { Material } from "./palette";
+import type { Material, RampName, Shade } from "./palette";
 import type { Shape } from "./raster";
-import { ellipse, pattern, tones } from "./shapes";
+import { ellipse, pattern } from "./shapes";
 
 export type Facing = "down" | "up" | "left" | "right";
 
@@ -23,142 +23,142 @@ export const WALK_SIDE_STRIDE = 4;
 export const WALK_ARM_SWING = 2;
 
 const TOP_ROW = 3;
-const HEAD_HEIGHT = 22;
+const HEAD_HEIGHT = 20;
 const TORSO_HEIGHT = 12;
 const SHOE_HEIGHT = 3;
 
-const INK: Material = { ramp: "ink", shade: 0 };
+const OUTLINE: Material = { ramp: "ink", shade: 2 };
+
+function shadesOf(ramp: RampName, shadeByCharacter: Readonly<Record<string, Shade>>) {
+  const legend: Record<string, Material> = {};
+  for (const [character, shade] of Object.entries(shadeByCharacter)) {
+    legend[character] = { ramp, shade };
+  }
+  return legend;
+}
 
 const LEGEND: Readonly<Record<string, Material>> = {
-  O: INK,
-  E: INK,
-  S: { ramp: "ink", shade: 1 },
-  ...tones("hair", "abcde"),
-  ...tones("skin", "01234"),
-  ...tones("jacket", "kqjJL"),
-  ...tones("cloth", "56789"),
-  ...tones("marble", "uxyzZ"),
-  w: { ramp: "marble", shade: 4 },
-  n: { ramp: "skin", shade: 1 },
-  r: { ramp: "rose", shade: 4 },
-  m: { ramp: "velvet", shade: 0 },
-  t: { ramp: "velvet", shade: 3 },
+  O: OUTLINE,
+  E: { ramp: "ink", shade: 0 },
+  S: { ramp: "ink", shade: 4 },
+  ...shadesOf("hair", { A: 2, B: 3, C: 4, D: 5, F: 6, G: 7, H: 8 }),
+  ...shadesOf("skin", { a: 3, b: 4, c: 5, d: 6, e: 7, f: 8 }),
+  ...shadesOf("jacket", { j: 2, k: 3, l: 4, J: 5, K: 6, L: 7 }),
+  ...shadesOf("cloth", { "4": 2, "5": 3, "6": 4, "7": 5, "8": 6, "9": 7 }),
+  ...shadesOf("marble", { u: 3, x: 4, y: 6, z: 7, Z: 8, w: 8 }),
+  r: { ramp: "rose", shade: 7 },
+  M: { ramp: "velvet", shade: 1 },
+  t: { ramp: "velvet", shade: 5 },
 };
 
 const HAIR_CROWN = [
-  "........aa.aaa.aa.......",
-  "......aadeaddeeacbO.....",
-  "....aadeeedddeedccbO....",
-  "...adeeeedddddeddccbO...",
-  "..adeeeddddcdddddccbbO..",
-  "..adeeddddcddddcdcccbO..",
-  ".addeddddcdddddcddccbbO.",
-  ".adddddcddddddcdddcccbO.",
-  "adddddcdddddcdddddccbcbO",
+  "........OO.OOO.OO.......",
+  ".....OOGHGOHGGOGGFOO....",
+  "....OGHHGGGHHGGGGGFFO...",
+  "...OGHHGDGGGHHGGDGGFDO..",
+  "..OGHGGDGGGGHGGGGDGGFDO.",
+  ".OGHGGDGGGGDGGGGDGGGFDDO",
+  ".OGGGDGGGGDGGGGGDGGGFDDO",
+  "OGGGDGGGGDGGGGGDGGGGFDCO",
+  "OGGDGGGGDGGGGGGGGDGGFDCO",
 ];
 
 const FRONT_HEAD = [
   ...HAIR_CROWN,
-  "adddd2ddddd2dddd2dcbcbbO",
-  "adcd222cd2222cc222c2bbbO",
-  "adcb4433333333333332bbaO",
-  "adcb43bb3333333bb332bbaO",
-  "adcb443wE333333wE332bbaO",
-  "1323433EE333333EE332212O",
-  "1323333EE333233EE332212O",
-  ".1333rr3333333333rr221O.",
-  "..13333333mmmm3333322O..",
-  "...13333333tt33333322O..",
-  "...13333333333333222O...",
-  "....133333333332222O....",
-  "......11111OOOOOOO......",
+  "OGGDbbGDbbbGDbbbbGDbbDCO",
+  "OGFcddeddddddddddddcbDCO",
+  "OGcddddwEddedddwEdddcDCO",
+  "OGcddddEEddddddEEdddcDCO",
+  "ObcddddEEddddddEEddddcbO",
+  "ObcddrrddddMMddddrrddcbO",
+  ".ObcdddddddttdddddddcbO.",
+  "..ObcddddddddddddddcbO..",
+  "...ObbcddddddddddcbaO...",
+  "....ObbcccccccccbaaO....",
+  "......OOOOOOOOOOOO......",
 ];
 
 const BACK_HEAD = [
   ...HAIR_CROWN,
-  "adeddddcdddddcddddcccbbO",
-  "addddddcddddddcdddcccbbO",
-  "adddddcdddddddcddccccbaO",
-  "addddcddddddddcdcccccbaO",
-  "adcddcdddddddcddccccbbaO",
-  "132cdcddddddcdcccccbb21O",
-  "132ccdcddddcdcccccbbb21O",
-  ".13cccdcdddcdccccbbbb1O.",
-  "..accccdcdccdcccbbbbbO..",
-  "...abccccbcccbccbbbbO...",
-  "...abbcb2bcbb2bcbbbaO...",
-  "....aabb2222222bbbaO....",
-  "......aa1222222aOO......",
+  "OGGGFGGGGFGGGGFGGGGGFDCO",
+  "OGGGGFGGGGGFGGGGFGGGFDCO",
+  "OGGGFGGGGFGGGGGFGGGFDCCO",
+  "OGGFGGGGFGGGGGFGGGGDDCCO",
+  "OcFGGGFGGGGGGFGGGGDDCCbO",
+  "ObFGGFGGGGGFGGGGDDDCCCaO",
+  ".OFGFGGGGFGGGGGDDDCCCCO.",
+  "..OFGGGFGGGGDDDDCCCCCO..",
+  "...OCDDDcbbbbbbcDDCCO...",
+  "....OCDcbbbbbbbbcDCO....",
+  "......OOOOOOOOOOOO......",
 ];
 
 const SIDE_HEAD = [
-  ".......aa.aaa.aa.......",
-  ".....aadeaddeeacbO.....",
-  "...aadeeedddeedccbO....",
-  "..adeeeedddddeddccbO...",
-  ".adeeeddddcdddddccbbO..",
-  ".adeeddddcddddcdcccbO..",
-  "addeddddcdddddcddccbbO.",
-  "adddddcddddddcdddcccbO.",
-  "addddcdddddcdddddccbcO.",
-  "addddcdddddcddd2dd2cdO.",
-  "adddcdddcdddc22d222c3O.",
-  "addcdddcdcb4333333333O.",
-  "adcddcdcdcb4333bbb333O.",
-  "adcdcdb1324333333wE33O.",
-  "adcdcdb1224333333EE33OO",
-  "adcdcbb1323333333EE333O",
-  ".adcbbb13323333rr3333O.",
-  "..adbbb123333333333m3O.",
-  "...abb1223333333333mO..",
-  "....a12223333333333O...",
-  ".....1122233333332O....",
-  "......1111OOOOOOOO.....",
+  "........OO.OOO.OO.......",
+  ".....OOGHGOHGGOGGFOO....",
+  "....OGHHGGGHHGGGGGFFO...",
+  "...OGHHGDGGGHHGGDGGFDO..",
+  "..OGHGGDGGGGHGGGGDGGFDO.",
+  ".OGHGGDGGGGDGGGGDGGGFDDO",
+  ".OGGGDGGGGDGGGGGDGGGFDDO",
+  "OGGGDGGGGDGGGGGDGGGGFDCO",
+  "OGGDGGGGDGGGGGGGGDGGFDCO",
+  "OGGGFGGGGFGGGGFbbFbbFbbO",
+  "OGGFGGGGFGGGGFcddedddddO",
+  "OGFGGGFGGGbcFdddddddwEdO",
+  "OGGFGGFGGbccddddddddEEdO",
+  "OCGFGGFGGGbaddddddddEEdO",
+  ".OCDGGFGGGGbdddddddrrddO",
+  ".OCDDGFGGGcdddddddddtdO.",
+  "..OCDDGGFGbcdddddddddO..",
+  "...OCDDCabbcccccccbbO...",
+  "....OCDCabbccccccbaO....",
+  "......OOOOOOOOOOOO......",
 ];
 
 const FRONT_TORSO = [
-  "OJLLJJnnnnJJjjqO",
-  "OLJjJLJnnJLjjjqO",
-  "OLJjjJLJJLjjjqqO",
-  "OLJjjwjjjjwjjqqO",
-  "OLJjjwjjjjwjjqqO",
-  "OLJjjwjjjjwjjqkO",
-  "OJJjjjjjjjjjjqkO",
-  "OJjqqqqqqqqqqjkO",
-  "OJjqJJJJJJJJqjkO",
-  "OJjqjjjjjjjjqjkO",
-  "OJjqqqqqqqqqqjkO",
-  "OqqqqqqqqqqqqkkO",
+  "OLKLLKabbaKLLlkO",
+  "OLKJKLKbbKLKJlkO",
+  "OLKJJKLKKLKJJlkO",
+  "OLKJJwJJJJwJJlkO",
+  "OLKJJwJJJJwJJlkO",
+  "OLKJJzJJJJzJJlkO",
+  "OKKJJJJJJJJJJlkO",
+  "OKJllllllllllkkO",
+  "OKJlJJJJJJJJlJkO",
+  "OKJlJJJJJJJJlJkO",
+  "OJJllllllllllJkO",
+  "OkllllllllllllkO",
 ];
 
 const BACK_TORSO = [
-  "OJLLJJjjjjjjjqqO",
-  "OLJJLJJjjjJjjjqO",
-  "OLJqJjjjjjjqjqqO",
-  "OLJjqJjjjjqjjjqO",
-  "OLJjjqqqqqqjjjqO",
-  "OLJjjjjjjjjjjqqO",
-  "OJJjjjjjjjjjjqkO",
-  "OJJjjjjjjjjjjqkO",
-  "OJjjjjjjqjjjjqkO",
-  "OJjjjjjqjjjjjqkO",
-  "OJjjjjjjjjjjjqkO",
-  "OqqqqqqqqqqqqkkO",
+  "OLKKJJJJJJJJJlkO",
+  "OLKllJJJJJJllJkO",
+  "OLKJlJJJJJJlJlkO",
+  "OLKJJlllllllJlkO",
+  "OLKJJJJJJJJJJlkO",
+  "OLKJJJJJJJJJJlkO",
+  "OKKJJJJJJJJJJlkO",
+  "OKKJJJJJJJJJJlkO",
+  "OKJJJJJJJJJJJlkO",
+  "OJJJJJJJJJJJJlkO",
+  "OJJJJJJJJJJJJlkO",
+  "OkllllllllllllkO",
 ];
 
 const SIDE_TORSO = [
-  "OLLJjjjjjjJjqO",
-  "OLJLJjjjjJjjqO",
-  "OLJjLJjjjjjwqO",
-  "OLJjjLjjjjjwqO",
-  "OLJjjjjjjjjwqO",
-  "OJJjjjjjjjjjqO",
-  "OJJjjjjjjjjjqO",
-  "OJjjjjjqqqqqqO",
-  "OJjjjjjqJJJjkO",
-  "OJjjjjjqjjjjkO",
-  "OJjjjjjqqqqqkO",
-  "OqqqqqqqqqqqkO",
+  "OLKKJJJJJJJJlO",
+  "OLKJJJJJJJJJlO",
+  "OLKJJJJJJJJwlO",
+  "OLKJJJJJJJJwlO",
+  "OLKJJJJJJJJzlO",
+  "OKKJJJJJJJJJlO",
+  "OKKJJJJJJJJJlO",
+  "OKJJJJJlllllkO",
+  "OKJJJJJlJJJJkO",
+  "OKJJJJJlJJJJkO",
+  "OKJJJJJlllllkO",
+  "OkllllllllllkO",
 ];
 
 interface Limb {
@@ -169,35 +169,35 @@ interface Limb {
 }
 
 const LIT_ARM: Limb = {
-  head: ["..OJ", ".OLJ", "OLJj", "OLJj"],
-  middle: "OJjj",
+  head: ["..OK", ".OLK", "OLKJ", "OLKJ"],
+  middle: "OKJJ",
   middleLength: 3,
-  foot: ["OJjq", "OqqO", "O43O", "O32O", ".OO."],
+  foot: ["OKJl", "OllO", "OdcO", "OcbO", ".OO."],
 };
 
 const SHADED_ARM: Limb = {
-  head: ["jO..", "jqO.", "jjqO", "jjqO"],
-  middle: "jqqO",
+  head: ["JO..", "JlO.", "JJlO", "JJlO"],
+  middle: "JlkO",
   middleLength: 3,
-  foot: ["qqkO", "OkkO", "O32O", "O21O", ".OO."],
+  foot: ["lkjO", "OjjO", "OcbO", "ObaO", ".OO."],
 };
 
 const SIDE_ARM: Limb = {
-  head: [".kkk.", "OLJjO", "OLJjO", "OJJjO"],
-  middle: "OJjqO",
+  head: [".JJJ.", "OLKJO", "OLKJO", "OKKJO"],
+  middle: "OKJlO",
   middleLength: 3,
-  foot: ["OJjqO", "OqqkO", "O432O", "O321O", ".OOO."],
+  foot: ["OKJlO", "OllkO", "OdcbO", "OcbaO", ".OOO."],
 };
 
-const LIT_LEG = { top: "O6665O", middle: "O8987O", hem: "O7776O" };
-const SHADED_LEG = { top: "O5555O", middle: "O7765O", hem: "O6655O" };
+const LIT_LEG = { top: "O6665O", middle: "O8776O", hem: "O7665O" };
+const SHADED_LEG = { top: "O5554O", middle: "O6654O", hem: "O5544O" };
 const NEAR_SIDE_LEG = LIT_LEG;
-const FAR_SIDE_LEG = { top: "O5555O", middle: "O6655O", hem: "O6555O" };
+const FAR_SIDE_LEG = { top: "O5544O", middle: "O5544O", hem: "O5444O" };
 
-const LIT_SHOE = ["OZZzzyO", "OZzzyyO", "OSSSSSO"];
-const SHADED_SHOE = ["OzzyxxO", "OzyyxxO", "OSSSSSO"];
-const NEAR_SIDE_SHOE = ["OZZzzyO.", "OZzzzyyO", "OSSSSSSO"];
-const FAR_SIDE_SHOE = ["OyyxxuO.", "OyxxxuuO", "OSSSSSSO"];
+const LIT_SHOE = ["OZZzzyO", "OZzyyxO", "OSSSSSO"];
+const SHADED_SHOE = ["OzzyyxO", "OyyxxuO", "OSSSSSO"];
+const NEAR_SIDE_SHOE = ["OZZzzyO.", "OZzzyyxO", "OSSSSSSO"];
+const FAR_SIDE_SHOE = ["OyyxxuO.", "OyxxuuuO", "OSSSSSSO"];
 
 interface Motion {
   bob: number;
@@ -285,7 +285,7 @@ function rightFacingBody(motion: Motion): Shape[] {
     ...leg(13 - stride, hip, AVATAR_FEET.y, NEAR_SIDE_LEG, NEAR_SIDE_SHOE, 0),
     sprite(9, torsoTop, SIDE_TORSO),
     ...swungLimb(SIDE_ARM, 13, torsoTop, armSwing),
-    sprite(5, top, SIDE_HEAD),
+    sprite(4, top, SIDE_HEAD),
   ];
 }
 

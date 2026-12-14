@@ -179,6 +179,19 @@ describe("hazeAt", () => {
     expect(hazeAt(hazy, { x: 20, y: 30 }, "plaster")).toBe(0);
   });
 
+  it("fades a shaft's haze from the window down to the floor when asked to", () => {
+    const fading = lit({
+      beams: sunlitWindow(window, {
+        ...sunlight,
+        sun: { sideways: 0, forwards: 1 },
+        airHaze: 0.4,
+        airFade: 0,
+      }),
+    });
+    expect(hazeAt(fading, { x: 55, y: 27 }, "plaster")).toBeGreaterThan(0.39);
+    expect(hazeAt(fading, { x: 55, y: 62 }, "plaster")).toBeLessThan(0.01);
+  });
+
   it("falls only on the ramps the shaft is limited to, so objects in it keep their colour", () => {
     const hazy = lit({
       beams: sunlitWindow(window, { ...sunlight, airHaze: 0.4, airRamps: ["plaster"] }),

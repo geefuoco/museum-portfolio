@@ -7,12 +7,10 @@ import {
   rampIndex,
   type RampName,
 } from "../core/palette";
-import { DETAIL_SCALE, type MaterialFrame } from "../core/raster";
+import type { MaterialFrame } from "../core/raster";
 
-export const WORLD_WIDTH = 320;
-export const WORLD_HEIGHT = 180;
-export const NATIVE_WIDTH = WORLD_WIDTH * DETAIL_SCALE;
-export const NATIVE_HEIGHT = WORLD_HEIGHT * DETAIL_SCALE;
+export const NATIVE_WIDTH = 640;
+export const NATIVE_HEIGHT = 360;
 export const MAX_LAMPS = 16;
 export const MAX_BEAMS = 12;
 export const WARM_LIGHT_SHADE = 2;

@@ -1,7 +1,19 @@
 import type { Point } from "./geometry";
-import type { RampName, Shade } from "./palette";
+import type { Shade } from "./palette";
 import { materialAt, type MaterialFrame, type Shape } from "./raster";
-import { pattern, pixel, rect, tones } from "./shapes";
+import {
+  OUTLINE,
+  cells,
+  lathe,
+  merge,
+  outlined,
+  paint,
+  ellipseCells,
+  shadeOf,
+  type Cells,
+  type LatheRow,
+} from "./sculpt";
+import { pixel, rect } from "./shapes";
 
 export interface Area {
   x: number;
@@ -15,174 +27,264 @@ export interface Enclosure {
   inFront: Shape[];
 }
 
-export const PEDESTAL_SIZE = { width: 21, height: 26 } as const;
-export const STANCHION_HEIGHT = 15;
+export const PEDESTAL_SIZE = { width: 43, height: 52 } as const;
+export const STANCHION_HEIGHT = 30;
 
-const OUTLINE: RampName = "wood";
-const OUTLINE_SHADE: Shade = 0;
-const OUTLINE_MATERIAL = { ramp: OUTLINE, shade: OUTLINE_SHADE } as const;
-const PAPER = { ...tones("marble", "mnpqw"), k: OUTLINE_MATERIAL } as const;
-const PEDESTAL_HALF = 10;
-const PEDESTAL_RISE = 11;
-const TOP_FACE_ROWS = 10;
-const ROPE_SAG = 5;
-const ROPE_DROP_FROM_FOOT = 11;
+const PEDESTAL_HALF = 21;
+const PEDESTAL_RISE = 24;
+const TOP_FACE_BASE = 13;
+const POST_SPREAD = 33;
+const BACK_FEET_BELOW = 6;
+const FRONT_FEET_BELOW = 36;
+const ROPE_BELOW_TOP = 9;
 
 function outline(x: number, y: number, width: number, height: number): Shape {
-  return rect(x, y, width, height, OUTLINE, OUTLINE_SHADE);
+  return rect(x, y, width, height, OUTLINE.ramp, OUTLINE.shade);
+}
+
+function wood(x: number, y: number, width: number, height: number, shade: Shade): Shape {
+  return rect(x, y, width, height, "wood", shade);
 }
 
 export function pedestalTop(at: Point): Point {
-  return { x: at.x, y: at.y - Math.ceil(TOP_FACE_ROWS / 2) };
+  return { x: at.x, y: at.y - PEDESTAL_RISE + TOP_FACE_BASE };
+}
+
+function plaque(centreX: number, top: number): Shape[] {
+  return [
+    rect(centreX - 9, top - 1, 19, 9, "ink", 6),
+    rect(centreX - 8, top, 17, 7, "brass", 4),
+    rect(centreX - 8, top, 17, 1, "brass", 7),
+    rect(centreX - 8, top, 1, 7, "brass", 6),
+    rect(centreX - 8, top + 6, 17, 1, "brass", 2),
+    rect(centreX + 8, top + 1, 1, 6, "brass", 3),
+    rect(centreX - 7, top + 1, 15, 5, "bone", 7),
+    rect(centreX - 7, top + 1, 15, 1, "bone", 8),
+    rect(centreX - 5, top + 2, 11, 1, "bone", 3),
+    rect(centreX - 3, top + 4, 7, 1, "bone", 4),
+  ];
 }
 
 export function pedestal(at: Point): Shape[] {
   const left = at.x - PEDESTAL_HALF;
   const top = at.y - PEDESTAL_RISE;
   const width = PEDESTAL_SIZE.width;
+  const right = left + width - 1;
   return [
-    outline(left, top, width, 14),
-    rect(left + 1, top + 1, width - 2, TOP_FACE_ROWS, "wood", 4),
-    rect(left + 2, top + 2, width - 4, TOP_FACE_ROWS - 3, "wood", 3),
-    rect(left + 2, top + 9, width - 4, 1, "wood", 3),
-    rect(left + 1, top + 11, width - 2, 1, "wood", 3),
-    rect(left + 1, top + 12, width - 2, 1, "wood", 2),
-    outline(left + 1, top + 14, width - 2, 9),
-    rect(left + 2, top + 14, width - 4, 8, "wood", 2),
-    rect(left + 2, top + 14, width - 4, 1, "wood", 1),
-    rect(left + 4, top + 16, width - 8, 5, "wood", 1),
-    rect(left + 5, top + 17, width - 10, 4, "wood", 2),
-    rect(left + 2, top + 15, 1, 6, "wood", 3),
-    rect(at.x - 3, top + 16, 7, 4, "brass", 1),
-    rect(at.x - 2, top + 17, 5, 2, "bone", 3),
-    rect(at.x - 2, top + 17, 5, 1, "bone", 4),
-    rect(at.x - 1, top + 18, 3, 1, "bone", 1),
-    outline(left, top + 22, width, 4),
-    rect(left + 1, top + 23, width - 2, 2, "wood", 2),
-    rect(left + 1, top + 23, width - 2, 1, "wood", 3),
+    outline(left, top, width, 24),
+    wood(left + 1, top + 1, width - 2, 18, 7),
+    wood(left + 2, top + 2, width - 4, 2, 6),
+    wood(left + 1, top + 1, width - 2, 1, 8),
+    wood(left + 1, top + 2, 1, 17, 8),
+    wood(right - 1, top + 2, 1, 17, 6),
+    wood(left + 1, top + 19, width - 2, 1, 8),
+    wood(left + 1, top + 20, width - 2, 2, 5),
+    wood(left + 1, top + 22, width - 2, 1, 4),
+    outline(left + 2, top + 24, width - 4, 22),
+    wood(left + 3, top + 24, width - 6, 21, 4),
+    wood(left + 3, top + 24, width - 6, 1, 1),
+    wood(left + 3, top + 25, width - 6, 1, 2),
+    wood(left + 3, top + 26, 1, 19, 5),
+    wood(right - 3, top + 26, 1, 19, 3),
+    wood(left + 6, top + 28, width - 12, 15, 2),
+    wood(left + 7, top + 29, width - 13, 14, 5),
+    wood(left + 7, top + 29, width - 14, 13, 3),
+    ...plaque(at.x, top + 31),
+    outline(left, top + 45, width, 7),
+    wood(left + 1, top + 46, width - 2, 5, 3),
+    wood(left + 1, top + 46, width - 2, 1, 5),
+    wood(left + 1, top + 50, width - 2, 1, 2),
   ];
 }
 
-const STANCHION = [
-  "  kk  ",
-  " kGgk ",
-  " kghk ",
-  "  Gh  ",
-  "  Gh  ",
-  "  gh  ",
-  "  gh  ",
-  "  gh  ",
-  "  gh  ",
-  "  gh  ",
-  "  gh  ",
-  " kGhk ",
-  "kGGghk",
-  "khhhak",
-  " kkkk ",
+const STANCHION_PROFILE: readonly LatheRow[] = [
+  { half: 1.5, bias: 1.5 },
+  { half: 2.5, bias: 1 },
+  { half: 3.5, bias: 0.5 },
+  { half: 3.5, bias: 0 },
+  { half: 3.5, bias: -0.5 },
+  { half: 2.5, bias: -1.5 },
+  { half: 1.5, bias: 0 },
+  { half: 2.5, bias: 0.5 },
+  { half: 2.5, bias: -1 },
+  ...Array.from({ length: 12 }, () => ({ half: 1.5 })),
+  { half: 2.5, bias: 0.5 },
+  { half: 3.5, bias: 0.5 },
+  { half: 4.5, bias: 0 },
+  { half: 6, bias: 0.5 },
+  { half: 6.5, bias: 0 },
+  { half: 6.5, bias: -1 },
+  { half: 6, bias: -2 },
 ];
 
-const STANCHION_LEGEND = { ...tones("brass", "akhgG"), k: OUTLINE_MATERIAL } as const;
-
 export function stanchion(foot: Point): Shape[] {
-  return [pattern(foot.x - 2, foot.y - STANCHION_HEIGHT + 1, STANCHION, STANCHION_LEGEND)];
+  const top = foot.y - STANCHION_PROFILE.length;
+  return outlined(lathe(foot.x + 0.5, top, STANCHION_PROFILE, "brass", 1, 8));
 }
 
+const ROPE_ROWS: readonly Shade[] = [6, 4, 2];
+
 export function rope(fromX: number, toX: number, y: number, sag: number): Shape[] {
-  const shapes: Shape[] = [];
+  const part = cells();
   const span = toX - fromX;
   for (let x = fromX; x <= toX; x += 1) {
     const t = span === 0 ? 0 : (x - fromX) / span;
     const drop = Math.round(sag * 4 * t * (1 - t));
-    shapes.push(
-      pixel(x, y + drop, "velvet", 3),
-      pixel(x, y + drop + 1, "velvet", 1),
-      pixel(x, y + drop + 2, OUTLINE, OUTLINE_SHADE),
-    );
+    const twist = (x - fromX) % 4 === 0 ? 1 : 0;
+    ROPE_ROWS.forEach((shade, row) => {
+      paint(part, x, y + drop + row, {
+        ramp: "velvet",
+        shade: shadeOf(shade + (row === 1 ? twist : 0)),
+      });
+    });
   }
-  return [
-    ...shapes,
-    pixel(fromX, y, "brass", 3),
-    pixel(fromX, y + 1, "brass", 1),
-    pixel(toX, y, "brass", 3),
-    pixel(toX, y + 1, "brass", 1),
-  ];
+  return outlined(part);
 }
 
 export function ropedEnclosure(at: Point): Enclosure {
-  const leftPost = at.x - 17;
-  const rightPost = at.x + 16;
-  const backFoot = at.y + 5;
-  const frontFoot = at.y + 21;
-  const row = (footY: number): Shape[] => [
-    ...rope(leftPost + 2, rightPost - 1, footY - ROPE_DROP_FROM_FOOT, ROPE_SAG),
+  const leftPost = at.x - POST_SPREAD;
+  const rightPost = at.x + POST_SPREAD;
+  const row = (footY: number, sag: number): Shape[] => [
+    ...rope(leftPost, rightPost, footY - STANCHION_HEIGHT + ROPE_BELOW_TOP, sag),
     ...stanchion({ x: leftPost, y: footY }),
     ...stanchion({ x: rightPost, y: footY }),
   ];
-  return { behind: row(backFoot), inFront: row(frontFoot) };
+  return {
+    behind: row(at.y + BACK_FEET_BELOW, 5),
+    inFront: row(at.y + FRONT_FEET_BELOW, 8),
+  };
+}
+
+export function enclosureFootY(at: Point): number {
+  return at.y + FRONT_FEET_BELOW;
+}
+
+export function pedestalFootY(at: Point): number {
+  return at.y - PEDESTAL_RISE + PEDESTAL_SIZE.height - 1;
+}
+
+const GRAIN: readonly (readonly [number, number, number])[] = [
+  [5, 2, 6],
+  [19, 6, 4],
+  [33, 3, 7],
+  [44, 9, 5],
+  [12, 10, 5],
+  [27, 11, 3],
+  [50, 2, 4],
+];
+
+export function floorBench(at: Point): Shape[] {
+  const width = 62;
+  const left = at.x - 31;
+  const top = at.y - 14;
+  const right = left + width - 1;
+  const grain = GRAIN.map(([x, y, length]) => wood(left + 6 + x * 0.9, top + 1 + y, length, 1, 5));
+  return [
+    outline(left + 1, top + 18, 7, 9),
+    outline(right - 7, top + 18, 7, 9),
+    wood(left + 2, top + 18, 5, 8, 3),
+    wood(left + 2, top + 18, 1, 8, 4),
+    wood(right - 6, top + 18, 5, 8, 2),
+    wood(right - 6, top + 18, 1, 8, 3),
+    wood(left + 2, top + 18, 5, 1, 1),
+    wood(right - 6, top + 18, 5, 1, 1),
+    outline(left, top, width, 19),
+    wood(left + 1, top + 1, width - 2, 12, 6),
+    wood(left + 1, top + 1, width - 2, 1, 7),
+    wood(left + 1, top + 5, width - 2, 1, 4),
+    wood(left + 1, top + 6, width - 2, 1, 7),
+    wood(left + 1, top + 9, width - 2, 1, 4),
+    wood(left + 1, top + 10, width - 2, 1, 7),
+    ...grain,
+    wood(left + 1, top + 1, 6, 12, 7),
+    wood(left + 1, top + 1, 6, 1, 8),
+    outline(left + 7, top + 1, 1, 12),
+    wood(right - 6, top + 1, 6, 12, 6),
+    wood(right - 6, top + 1, 6, 1, 8),
+    outline(right - 7, top + 1, 1, 12),
+    wood(left + 1, top + 13, width - 2, 1, 8),
+    wood(left + 1, top + 14, width - 2, 3, 4),
+    wood(left + 1, top + 17, width - 2, 1, 3),
+  ];
+}
+
+export function floorBenchFootY(at: Point): number {
+  return at.y + 12;
 }
 
 export function sideBench(at: Point): Shape[] {
-  const left = at.x - 5;
-  const top = at.y - 11;
+  const width = 22;
+  const left = at.x - 11;
+  const top = at.y - 22;
+  const right = left + width - 1;
+  const grain = [
+    [5, 10, 5],
+    [9, 24, 7],
+    [14, 14, 4],
+    [17, 30, 6],
+    [6, 34, 3],
+    [12, 5, 4],
+  ].map(([x = 0, y = 0, length = 0]) => wood(left + x, top + y, 1, length, 5));
   return [
-    outline(left, top, 11, 24),
-    rect(left + 1, top + 1, 9, 20, "wood", 3),
-    rect(left + 1, top + 1, 9, 1, "wood", 4),
-    rect(left + 1, top + 2, 1, 19, "wood", 4),
-    rect(left + 4, top + 2, 1, 19, "wood", 2),
-    rect(left + 5, top + 2, 1, 19, "wood", 4),
-    rect(left + 7, top + 2, 1, 19, "wood", 2),
-    rect(left + 8, top + 2, 1, 19, "wood", 4),
-    pixel(left + 2, top + 7, "wood", 2),
-    pixel(left + 6, top + 14, "wood", 2),
-    pixel(left + 9, top + 5, "wood", 2),
-    rect(left + 1, top + 21, 9, 1, "wood", 2),
-    rect(left + 1, top + 22, 9, 1, "wood", 1),
-    outline(left, top + 24, 3, 5),
-    outline(left + 8, top + 24, 3, 5),
-    outline(left + 3, top + 24, 5, 2),
-    rect(left + 1, top + 24, 1, 4, "wood", 1),
-    rect(left + 9, top + 24, 1, 4, "wood", 1),
-    rect(left + 2, top + 24, 7, 1, "wood", 0),
+    outline(left + 1, top + 50, 6, 8),
+    outline(right - 6, top + 50, 6, 8),
+    wood(left + 2, top + 50, 4, 7, 3),
+    wood(right - 5, top + 50, 4, 7, 2),
+    outline(left + 6, top + 52, width - 12, 3),
+    wood(left + 6, top + 53, width - 12, 1, 3),
+    outline(left, top, width, 51),
+    wood(left + 1, top + 1, width - 2, 46, 6),
+    wood(left + 1, top + 7, 1, 37, 7),
+    ...grain,
+    wood(left + 1, top + 1, width - 2, 5, 7),
+    wood(left + 1, top + 1, width - 2, 1, 8),
+    outline(left + 1, top + 6, width - 2, 1),
+    outline(left + 1, top + 42, width - 2, 1),
+    wood(left + 1, top + 43, width - 2, 4, 7),
+    wood(left + 1, top + 43, width - 2, 1, 8),
+    wood(left + 1, top + 47, width - 2, 3, 4),
+    wood(right - 1, top + 7, 1, 35, 5),
   ];
 }
 
-export function floorBench(at: Point): Shape[] {
-  const left = at.x - 15;
-  const width = 31;
-  return [
-    outline(left, at.y - 7, width, 11),
-    rect(left + 1, at.y - 6, width - 2, 6, "wood", 3),
-    rect(left + 1, at.y - 6, width - 2, 1, "wood", 4),
-    rect(left + 1, at.y - 3, width - 2, 1, "wood", 2),
-    rect(left + 1, at.y - 2, width - 2, 1, "wood", 4),
-    pixel(left + 8, at.y - 5, "wood", 2),
-    pixel(left + 21, at.y - 1, "wood", 2),
-    rect(left + 1, at.y, width - 2, 3, "wood", 2),
-    rect(left + 1, at.y, width - 2, 1, "wood", 1),
-    rect(left + 3, at.y + 1, width - 6, 1, "wood", 1),
-    outline(left, at.y + 4, 3, 3),
-    outline(left + width - 3, at.y + 4, 3, 3),
-    rect(left + 1, at.y + 4, 1, 2, "wood", 1),
-    rect(left + width - 2, at.y + 4, 1, 2, "wood", 1),
-  ];
+export function sideBenchFootY(at: Point): number {
+  return at.y + 35;
 }
+
+const SIGN_BASE: readonly LatheRow[] = [
+  { half: 1.5, bias: 0 },
+  { half: 3.5, bias: 1 },
+  { half: 5.5, bias: 0.5 },
+  { half: 6.5, bias: 0 },
+  { half: 6.5, bias: -1.5 },
+];
 
 export function signStand(foot: Point): Shape[] {
   const x = foot.x;
-  const top = foot.y - 16;
+  const top = foot.y - 32;
+  const post = lathe(
+    x + 0.5,
+    top + 16,
+    Array.from({ length: 11 }, () => ({ half: 1.5 })),
+    "stone",
+    2,
+    6,
+  );
+  const base = lathe(x + 0.5, foot.y - SIGN_BASE.length, SIGN_BASE, "stone", 1, 6);
   return [
-    outline(x - 5, top, 11, 9),
-    rect(x - 4, top + 1, 9, 7, "wood", 2),
-    rect(x - 3, top + 2, 7, 5, "marble", 3),
-    rect(x - 3, top + 2, 7, 1, "marble", 4),
-    rect(x - 2, top + 3, 4, 1, "stone", 3),
-    rect(x - 2, top + 5, 5, 1, "stone", 3),
-    outline(x - 1, top + 9, 3, 5),
-    rect(x, top + 9, 1, 4, "stone", 2),
-    outline(x - 4, top + 13, 9, 3),
-    rect(x - 3, top + 13, 7, 2, "stone", 2),
-    rect(x - 3, top + 13, 7, 1, "stone", 3),
+    ...outlined(merge(post, base)),
+    outline(x - 11, top, 23, 17),
+    wood(x - 10, top + 1, 21, 15, 4),
+    wood(x - 10, top + 1, 21, 1, 6),
+    wood(x - 10, top + 1, 1, 15, 5),
+    wood(x - 10, top + 15, 21, 1, 2),
+    outline(x - 8, top + 3, 17, 11),
+    rect(x - 7, top + 4, 15, 9, "marble", 7),
+    rect(x - 7, top + 4, 15, 1, "marble", 8),
+    rect(x - 5, top + 6, 10, 1, "stone", 4),
+    rect(x - 5, top + 8, 8, 1, "stone", 5),
+    rect(x - 5, top + 10, 5, 1, "stone", 5),
+    rect(x + 3, top + 10, 3, 1, "stone", 3),
   ];
 }
 
@@ -193,18 +295,16 @@ interface Frond {
 }
 
 const FRONDS: readonly Frond[] = [
-  { tip: { x: -7, y: -17 }, arch: 2, front: false },
-  { tip: { x: 8, y: -17 }, arch: 2, front: false },
-  { tip: { x: 0, y: -14 }, arch: 0, front: true },
-  { tip: { x: -13, y: -5 }, arch: 4, front: true },
-  { tip: { x: 13, y: -5 }, arch: 4, front: true },
-];
-
-const NEIGHBOURS: readonly (readonly [number, number])[] = [
-  [1, 0],
-  [-1, 0],
-  [0, 1],
-  [0, -1],
+  { tip: { x: -19, y: -28 }, arch: 4, front: false },
+  { tip: { x: 20, y: -27 }, arch: 4, front: false },
+  { tip: { x: -4, y: -36 }, arch: 1, front: false },
+  { tip: { x: 6, y: -35 }, arch: 1, front: false },
+  { tip: { x: -27, y: -5 }, arch: 13, front: true },
+  { tip: { x: 27, y: -4 }, arch: 13, front: true },
+  { tip: { x: -17, y: -16 }, arch: 10, front: true },
+  { tip: { x: 18, y: -15 }, arch: 10, front: true },
+  { tip: { x: -7, y: -27 }, arch: 4, front: true },
+  { tip: { x: 8, y: -26 }, arch: 4, front: true },
 ];
 
 function frondPoint(base: Point, shape: Frond, t: number): Point {
@@ -215,131 +315,183 @@ function frondPoint(base: Point, shape: Frond, t: number): Point {
 }
 
 function frond(base: Point, shape: Frond): Shape[] {
-  const fill = new Map<string, { x: number; y: number; shade: Shade }>();
-  const put = (x: number, y: number, shade: Shade): void => {
-    const key = `${x},${y}`;
-    const existing = fill.get(key);
-    if (!existing || shade < existing.shade) {
-      fill.set(key, { x, y, shade });
-    }
+  const part = cells();
+  const lift = shape.front ? 2 : 0;
+  const put = (x: number, y: number, shade: number): void => {
+    paint(part, Math.round(x), Math.round(y), { ramp: "foliage", shade: shadeOf(shade + lift) });
   };
-  const lift = shape.front ? 1 : 0;
   const steps = Math.ceil(Math.hypot(shape.tip.x, shape.tip.y));
-  for (let step = 2; step <= steps; step += 1) {
+  for (let step = 3; step <= steps; step += 1) {
     const t = step / steps;
     const here = frondPoint(base, shape, t);
-    const ahead = frondPoint(base, shape, Math.min(1, t + 0.05));
-    const behind = frondPoint(base, shape, t - 0.05);
+    const ahead = frondPoint(base, shape, Math.min(1, t + 0.04));
+    const behind = frondPoint(base, shape, t - 0.04);
     const length = Math.hypot(ahead.x - behind.x, ahead.y - behind.y);
-    const nx = -(ahead.y - behind.y) / length;
-    const ny = (ahead.x - behind.x) / length;
-    const reach = t < 0.3 || t > 0.88 ? 0 : step % 3 === 0 ? 2 : 1;
-    for (let side = -reach; side <= reach; side += 1) {
-      const shade = side === 0 ? 1 + lift : Math.abs(side) === 2 ? 3 + lift : 2 + lift;
-      put(Math.round(here.x + nx * side), Math.round(here.y + ny * side), shade as Shade);
-    }
-  }
-  const cells = [...fill.values()];
-  const outlineCells = new Map<string, Point>();
-  for (const cell of cells) {
-    for (const [ox, oy] of NEIGHBOURS) {
-      const key = `${cell.x + ox},${cell.y + oy}`;
-      if (!fill.has(key)) {
-        outlineCells.set(key, { x: cell.x + ox, y: cell.y + oy });
+    const along = { x: (ahead.x - behind.x) / length, y: (ahead.y - behind.y) / length };
+    const normal = { x: -along.y, y: along.x };
+    const width = (shape.front ? 4.5 : 3.5) * Math.sin(Math.PI * Math.min(1, t ** 0.8));
+    const notch = step % 2 === 0 ? 1.6 : 0;
+    for (const side of [-1, 1]) {
+      const upper = normal.y * side < 0 || (Math.abs(normal.y) < 0.3 && side < 0);
+      const reach = Math.max(0, width - notch);
+      for (let d = 0.5; d <= reach; d += 0.5) {
+        const x = here.x + (normal.x * side + along.x * 0.35) * d;
+        const y = here.y + (normal.y * side + along.y * 0.35) * d;
+        const edge = d > reach - 1 ? 1 : 0;
+        put(x, y, upper ? 4 + edge : 2 + edge);
       }
     }
   }
-  return [
-    ...[...outlineCells.values()].map((cell) => pixel(cell.x, cell.y, "foliage", 0)),
-    ...cells.map((cell) => pixel(cell.x, cell.y, "foliage", cell.shade)),
-  ];
+  for (let step = 3; step <= steps; step += 1) {
+    const here = frondPoint(base, shape, step / steps);
+    put(here.x, here.y, 1);
+  }
+  return outlined(part, { ramp: "foliage", shade: 0 });
 }
 
-const BARREL_LEGEND = {
-  ...tones("wood", "abcde"),
-  k: OUTLINE_MATERIAL,
-  s: { ramp: "hair", shade: 0 },
-  H: { ramp: "stone", shade: 0 },
-  h: { ramp: "stone", shade: 1 },
-} as const;
-
-const BARREL = [
-  " kkkkkkkkkk ",
-  "kdssssssssck",
-  "kdcssssssbck",
-  "kedcdcdccbbk",
-  "khHHHHHHHHHk",
-  "kedcddcdcbak",
-  "kedddcddcbak",
-  "kedcddcdcbak",
-  "khHHHHHHHHHk",
-  " kdcdcdcbak ",
-  "  kkkkkkkk  ",
+const BARREL_ROWS: readonly LatheRow[] = [
+  { half: 10.5, bias: 1 },
+  { half: 10.5, bias: 0.5 },
+  { half: 11, bias: 0 },
+  { half: 11, bias: 0, ramp: "stone" },
+  { half: 11.5, bias: -0.5, ramp: "stone" },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: -0.5 },
+  { half: 11.5, bias: 0, ramp: "stone" },
+  { half: 11, bias: -0.5, ramp: "stone" },
+  { half: 11, bias: -0.5 },
+  { half: 10.5, bias: -1 },
+  { half: 10.5, bias: -1.5 },
+  { half: 10, bias: -2 },
 ];
 
+function barrel(foot: Point): Cells {
+  const top = foot.y - BARREL_ROWS.length;
+  const centreX = foot.x;
+  const part = lathe(centreX, top, BARREL_ROWS, "wood", 2, 7);
+  for (const cell of part.values()) {
+    const staveEdge = (cell.x - centreX + 22) % 5 === 0;
+    if (cell.material.ramp === "wood" && staveEdge && cell.y > top) {
+      cell.material = { ramp: "wood", shade: shadeOf(cell.material.shade - 2) };
+    }
+  }
+  const soil = ellipseCells({ x: centreX, y: top + 1.5 }, 9, 2, (nx) => ({
+    ramp: "hair",
+    shade: shadeOf(1 + (nx < 0 ? 1 : 0)),
+  }));
+  return merge(part, soil);
+}
+
 export function barrelPlant(foot: Point): Shape[] {
-  const left = foot.x - 6;
-  const top = foot.y - BARREL.length + 1;
+  const top = foot.y - BARREL_ROWS.length;
   const base: Point = { x: foot.x, y: top + 1 };
   const back = FRONDS.filter((f) => !f.front);
   const front = FRONDS.filter((f) => f.front);
   return [
-    pattern(left, top, BARREL, BARREL_LEGEND),
     ...back.flatMap((f) => frond(base, f)),
-    ...front.flatMap((f) => frond(base, f)),
+    ...outlined(barrel(foot)),
+    ...front.flatMap((f) => frond({ x: base.x, y: base.y + 1 }, f)),
   ];
 }
+
+function paperSheet(left: number, top: number): Shape[] {
+  const shapes: Shape[] = [];
+  for (let row = 0; row < 13; row += 1) {
+    const shift = Math.floor(row / 5);
+    shapes.push(
+      pixel(left + shift - 1, top + row, OUTLINE.ramp, OUTLINE.shade),
+      rect(left + shift, top + row, 9, 1, "marble", row === 0 ? 8 : 7),
+      pixel(left + shift + 9, top + row, OUTLINE.ramp, OUTLINE.shade),
+    );
+    if (row % 2 === 0 && row > 1 && row < 12) {
+      shapes.push(rect(left + shift + 2, top + row, row % 4 === 0 ? 6 : 5, 1, "stone", 5));
+    }
+  }
+  shapes.push(
+    rect(left - 1, top - 1, 11, 1, OUTLINE.ramp, OUTLINE.shade),
+    rect(left + 1, top + 13, 11, 1, OUTLINE.ramp, OUTLINE.shade),
+    rect(left + 2, top + 13, 9, 1, "marble", 4),
+  );
+  return shapes;
+}
+
+function register(left: number, top: number): Shape[] {
+  return [
+    outline(left, top, 15, 11),
+    rect(left + 1, top + 1, 13, 4, "stone", 3),
+    rect(left + 1, top + 1, 13, 1, "stone", 5),
+    rect(left + 3, top + 2, 9, 2, "stone", 1),
+    rect(left + 4, top + 2, 4, 1, "teal", 3),
+    rect(left + 1, top + 5, 13, 5, "stone", 5),
+    rect(left + 1, top + 5, 13, 1, "stone", 6),
+    rect(left + 3, top + 7, 9, 1, "stone", 3),
+    pixel(left + 4, top + 7, "stone", 7),
+    pixel(left + 7, top + 7, "stone", 7),
+    pixel(left + 10, top + 7, "stone", 7),
+    rect(left + 1, top + 9, 13, 1, "stone", 2),
+  ];
+}
+
+function roundedSlab(
+  left: number,
+  top: number,
+  width: number,
+  insets: readonly number[],
+  shadeOfRow: (row: number) => Shade,
+): Shape[] {
+  return insets.flatMap((inset, row) => [
+    outline(left + inset, top + row, width - inset, 1),
+    wood(left + inset + 1, top + row, width - inset - 2, 1, shadeOfRow(row)),
+  ]);
+}
+
+const DESK_WIDTH = 57;
+const HUTCH_WIDTH = 26;
 
 export function receptionDesk(topLeft: Point): Shape[] {
   const x = topLeft.x;
   const y = topLeft.y;
-  const frontFace: Shape[] = [];
-  for (let row = 0; row < 9; row += 1) {
-    const inset = Math.min(3, Math.floor(row / 2));
-    const fy = y + 16 + row;
-    if (row === 8) {
-      frontFace.push(outline(x + inset, fy, 29 - inset, 1));
-      continue;
-    }
-    frontFace.push(
-      outline(x + inset, fy, 29 - inset, 1),
-      rect(x + inset + 1, fy, 27 - inset, 1, "wood", row === 0 ? 1 : 2),
-    );
-  }
+  const counterInsets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2];
+  const frontInsets = Array.from({ length: 20 }, () => 3);
+  const counterGrain = [
+    [30, 19, 7],
+    [14, 22, 9],
+    [44, 24, 6],
+  ].map(([gx = 0, gy = 0, length = 0]) => wood(x + gx, y + gy, length, 1, 6));
   return [
-    outline(x + 2, y, 12, 1),
-    outline(x + 1, y + 1, 13, 1),
-    outline(x, y + 2, 14, 14),
-    outline(x, y + 9, 29, 7),
-    rect(x + 2, y + 1, 11, 8, "wood", 3),
-    rect(x + 1, y + 2, 12, 12, "wood", 3),
-    rect(x + 2, y + 1, 11, 1, "wood", 4),
-    rect(x + 1, y + 2, 1, 12, "wood", 4),
-    outline(x + 7, y + 4, 6, 1),
-    rect(x + 7, y + 5, 6, 4, "wood", 1),
-    rect(x + 7, y + 5, 6, 1, "wood", 0),
-    rect(x + 7, y + 10, 21, 4, "wood", 3),
-    rect(x + 13, y + 10, 15, 1, "wood", 4),
-    rect(x + 1, y + 14, 27, 1, "wood", 2),
-    rect(x + 2, y + 15, 26, 1, "wood", 2),
-    pixel(x + 1, y + 15, OUTLINE, OUTLINE_SHADE),
-    ...frontFace,
-    rect(x + 6, y + 18, 20, 4, "wood", 1),
-    rect(x + 7, y + 19, 18, 2, "wood", 2),
-    pattern(
-      x + 2,
-      y + 3,
-      ["kkk   ", "kqqkk ", "kpqqqk", "kpnnqk", "kppqqk", "kpnnqk", "kppqqk", " kpnqk", "  kkkk"],
-      PAPER,
+    outline(x + 3, y, HUTCH_WIDTH - 3, 1),
+    ...roundedSlab(x, y + 1, HUTCH_WIDTH, [1, 0, 0, 0, 0, 0, 0], (row) => (row === 0 ? 8 : 7)),
+    outline(x, y + 8, HUTCH_WIDTH, 1),
+    ...roundedSlab(x, y + 9, HUTCH_WIDTH, [0, 0, 0, 0, 0, 0, 0], (row) =>
+      row === 0 ? 5 : row === 6 ? 2 : 3,
     ),
-    outline(x + 16, y + 7, 8, 7),
-    rect(x + 17, y + 8, 6, 2, "stone", 3),
-    rect(x + 18, y + 8, 3, 1, "stone", 4),
-    rect(x + 17, y + 10, 6, 3, "stone", 1),
-    rect(x + 17, y + 10, 6, 1, "stone", 2),
-    pixel(x + 18, y + 11, "stone", 3),
-    pixel(x + 20, y + 11, "stone", 3),
+    outline(x, y + 16, DESK_WIDTH, 1),
+    ...roundedSlab(x, y + 17, DESK_WIDTH, counterInsets, (row) =>
+      row === 0 ? 5 : row >= 9 ? 8 : 7,
+    ),
+    wood(x + 1, y + 17, HUTCH_WIDTH - 1, 1, 3),
+    ...counterGrain,
+    wood(x + 1, y + 18, 1, 8, 8),
+    ...roundedSlab(x, y + 28, DESK_WIDTH, frontInsets, (row) =>
+      row === 0 ? 2 : row === 19 ? 2 : 4,
+    ),
+    outline(x + 3, y + 48, DESK_WIDTH - 3, 1),
+    wood(x + 4, y + 29, 2, 18, 6),
+    wood(x + 6, y + 29, 1, 18, 5),
+    outline(x + 3, y + 27, DESK_WIDTH - 3, 1),
+    wood(x + 10, y + 31, 42, 14, 2),
+    wood(x + 11, y + 32, 41, 13, 5),
+    wood(x + 11, y + 32, 40, 12, 3),
+    ...paperSheet(x + 5, y + 3),
+    ...register(x + 37, y + 12),
   ];
+}
+
+export function receptionDeskFootY(topLeft: Point): number {
+  return topLeft.y + 48;
 }
 
 export function castShadow(frame: MaterialFrame, area: Area, depth = 1): void {
@@ -357,4 +509,19 @@ export function castShadow(frame: MaterialFrame, area: Area, depth = 1): void {
       frame.shades[index] = Math.max(0, material.shade - depth);
     }
   }
+}
+
+export function softShadow(frame: MaterialFrame, area: Area): void {
+  castShadow(frame, area, 1);
+  const inset = { x: Math.round(area.width / 6), y: Math.round(area.height / 5) };
+  castShadow(
+    frame,
+    {
+      x: area.x + inset.x,
+      y: area.y + inset.y,
+      width: area.width - inset.x * 2,
+      height: area.height - inset.y * 2,
+    },
+    1,
+  );
 }

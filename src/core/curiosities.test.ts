@@ -8,10 +8,10 @@ import {
 import type { RampName } from "./palette";
 import { createFrame, drawShapes, materialAt, type MaterialFrame } from "./raster";
 
-const BASE = { x: 20, y: 40 };
+const BASE = { x: 40, y: 60 };
 
 function render(kind: CuriosityKind): MaterialFrame {
-  const frame = createFrame(40, 44);
+  const frame = createFrame(80, 64);
   drawShapes(frame, curiosityShapes(kind), BASE);
   return frame;
 }
@@ -23,11 +23,12 @@ interface Box {
   bottom: number;
 }
 
-function drawnBox(frame: MaterialFrame): Box {
+function objectBox(frame: MaterialFrame): Box {
   const box = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
   for (let y = 0; y < frame.height; y += 1) {
     for (let x = 0; x < frame.width; x += 1) {
-      if (materialAt(frame, x, y)) {
+      const material = materialAt(frame, x, y);
+      if (material && material.ramp !== "glow" && material.ramp !== "wood") {
         box.left = Math.min(box.left, x - BASE.x);
         box.right = Math.max(box.right, x - BASE.x);
         box.top = Math.min(box.top, y - BASE.y);
@@ -51,15 +52,13 @@ function rampsIn(frame: MaterialFrame): Set<RampName> {
   return ramps;
 }
 
-function lowestInColumn(frame: MaterialFrame, x: number): ReturnType<typeof materialAt> {
-  for (let y = frame.height - 1; y >= 0; y -= 1) {
-    const material = materialAt(frame, x, y);
-    if (material) {
-      return material;
-    }
-  }
-  return undefined;
-}
+const REFERENCE_SIZES: Readonly<Record<CuriosityKind, { width: number; height: number }>> = {
+  crown: { width: 35, height: 31 },
+  crystal: { width: 36, height: 45 },
+  skull: { width: 44, height: 46 },
+  armillary: { width: 35, height: 43 },
+  amphora: { width: 30, height: 38 },
+};
 
 describe("curiosities", () => {
   it("names the five objects on the pedestals", () => {
@@ -68,33 +67,63 @@ describe("curiosities", () => {
     expect(isCuriosityKind("lamp")).toBe(false);
   });
 
-  it("stands each object on its base point, centred, at about the reference's size", () => {
-    expect(drawnBox(render("crown"))).toEqual({ left: -9, right: 9, top: -19, bottom: -1 });
-    expect(drawnBox(render("crystal"))).toEqual({ left: -10, right: 8, top: -21, bottom: -1 });
-    expect(drawnBox(render("skull"))).toEqual({ left: -12, right: 11, top: -20, bottom: -1 });
-    expect(drawnBox(render("armillary"))).toEqual({ left: -8, right: 8, top: -23, bottom: -1 });
-    expect(drawnBox(render("amphora"))).toEqual({ left: -6, right: 7, top: -19, bottom: -1 });
-  });
-
-  it("closes every object with a dark outline along its foot", () => {
+  it("draws each object within about 15% of its size in the reference", () => {
     for (const kind of CURIOSITY_KINDS) {
-      const foot = lowestInColumn(render(kind), BASE.x);
-      expect(foot?.shade).toBe(0);
+      const box = objectBox(render(kind));
+      const reference = REFERENCE_SIZES[kind];
+      expect(Math.abs(box.right - box.left + 1 - reference.width)).toBeLessThanOrEqual(
+        reference.width * 0.15,
+      );
+      expect(Math.abs(box.bottom - box.top + 1 - reference.height)).toBeLessThanOrEqual(
+        reference.height * 0.15,
+      );
     }
   });
 
-  it("draws each object in its own material", () => {
-    expect([...rampsIn(render("crown"))]).toEqual(expect.arrayContaining(["brass", "velvet"]));
-    expect([...rampsIn(render("crystal"))]).toEqual(expect.arrayContaining(["amethyst", "glow"]));
-    expect([...rampsIn(render("skull"))]).toEqual(expect.arrayContaining(["bone", "stone"]));
-    expect([...rampsIn(render("armillary"))]).toEqual(expect.arrayContaining(["brass"]));
-    expect([...rampsIn(render("amphora"))]).toEqual(expect.arrayContaining(["terracotta"]));
+  it("stands each object on its base point, roughly centred", () => {
+    for (const kind of CURIOSITY_KINDS) {
+      const box = objectBox(render(kind));
+      expect(box.bottom).toBeGreaterThanOrEqual(-2);
+      expect(box.bottom).toBeLessThanOrEqual(0);
+      expect(Math.abs(box.left + box.right)).toBeLessThanOrEqual(3);
+    }
   });
 
-  it("gives the crown a red gem at its centre and the amphora a painted band", () => {
-    expect(materialAt(render("crown"), BASE.x, BASE.y - 10)).toEqual({ ramp: "rose", shade: 4 });
+  it("draws each object in its own material with a dark ink outline", () => {
+    const expected: Record<CuriosityKind, RampName[]> = {
+      crown: ["brass", "velvet", "rose"],
+      crystal: ["amethyst", "glow"],
+      skull: ["bone", "stone"],
+      armillary: ["brass"],
+      amphora: ["terracotta"],
+    };
+    for (const kind of CURIOSITY_KINDS) {
+      expect([...rampsIn(render(kind))]).toEqual(expect.arrayContaining(expected[kind]));
+    }
+    for (const kind of ["crown", "skull", "armillary", "amphora"] as const) {
+      expect(rampsIn(render(kind)).has("ink")).toBe(true);
+    }
+  });
+
+  it("gives the crown a gem at the front of its band and sparkles above it", () => {
+    const crown = render("crown");
+    expect(materialAt(crown, BASE.x, BASE.y - 11)?.ramp).toBe("rose");
+    expect(rampsIn(crown).has("glow")).toBe(true);
+  });
+
+  it("paints a dark band around the amphora's belly", () => {
     const amphora = render("amphora");
-    expect(materialAt(amphora, BASE.x - 4, BASE.y - 11)).toEqual({ ramp: "terracotta", shade: 1 });
-    expect(materialAt(amphora, BASE.x - 3, BASE.y - 11)).toEqual({ ramp: "terracotta", shade: 3 });
+    const band = materialAt(amphora, BASE.x, BASE.y - 20);
+    const above = materialAt(amphora, BASE.x, BASE.y - 22);
+    expect(band?.ramp).toBe("terracotta");
+    expect(above?.ramp).toBe("terracotta");
+    expect(band?.shade ?? 8).toBeLessThan(above?.shade ?? 0);
+  });
+
+  it("shades round objects lighter on the left than the right", () => {
+    const amphora = render("amphora");
+    const left = materialAt(amphora, BASE.x - 7, BASE.y - 24)?.shade ?? 0;
+    const right = materialAt(amphora, BASE.x + 7, BASE.y - 24)?.shade ?? 8;
+    expect(left).toBeGreaterThan(right);
   });
 });

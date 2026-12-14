@@ -43,3 +43,39 @@ Tools: `brain/tools/crop.mjs <img> <out> x y w h scale` crops and enlarges; `bra
 - Ref arch has a heavier moulding with pilaster capitals; ours is simpler.
 - Ref floor seams are slightly softer; ref parquet reads lighter where sunlit.
 - Props tests (curiosities, furniture) fail from the props agent's in-progress work, not this area.
+
+# Iteration 3 (agent "room", 640x360, 9 shades)
+
+## Scope
+
+`src/core/architecture.ts` (+test); in `src/fixture-room.ts` only drawArchitecture, its call in fixtureRoomFrame, and the room constants.
+
+## Ref measurements at 640 (native = ref px / 2.1)
+
+- Rim: about 9-10 px from void to floor: darker outer edge, wood 4 band, light bevel (wood 6-7), 1 px dark inner line. Void ink 4. Chamfer 38 (matches).
+- Plaster 25-61 in the ref (ours 26-72), shadow band of ~3 px under the ceiling line. Wainscot 61-89 in the ref (28 rows; ours 72-102, 30 rows). Kept our wall height: the figures agent's paintings hang in it.
+- Wainscot rows: dark line, cap rail (light top, mid stripe), dark line, field with square inset panels (about 12x13, pitch 16, dark outline, lit top inner row), dark line, light bottom rail, dark bottom line.
+- Windows 41x29, touch the ceiling; frame ~3 px, 2x2 panes ~14x8 with 2 px mullion/transom, deep sill at the bottom.
+- Arch: block 274-366, top at y 8 (notch through the void, rim wraps it), beam at top, ring ~7 px with groove, keystone 14 wide y 12-24, spandrel inset lines, pilasters 14 wide, capitals 16 wide at y 45-51, inset panel on the shaft, base block 11 rows down to just past the floor line. Opening 288-352, top at y 24.
+- Parquet: blocks of 32 px with 4 planks of 8 (7 face + 1 seam). The brief said 3 planks; the ref zoom shows 4 per block. Block seam darker than plank seams. Faces parquet 5-7, faint 1 px grain streaks.
+
+## Plan
+
+1. Convert to native coordinates and 9 shades, draw directly on the frame (drop the bridge for architecture).
+2. Redraw every element with the detail above. Then iterate visually (shots iter3-room-<n>).
+
+## Log
+- iter3-room-1: architecture converted to native 640 + 9 shades, drawn directly on the frame (`drawArchitecture(frame)`, constants passed without halving). New rim profile [3,4,4,4,4,4,4,6,7,0], 30-row wainscot with 12x13 inset panels at pitch 16, windows with frame/sill/2x2 panes, arch with beam, ring (bisection on an offset ellipse), keystone, spandrel insets, pilasters with capital/inset panel/base, parquet 32 px blocks of 4 planks. Tests rewritten at 640 (9 pass).
+- iter3-room-2..4: lighter window frame (7/8), mullions 8/6, frame 3 px (glass inset 5), softer sill; lighter pilaster panel; bigger trapezoid keystone overlapping the opening.
+- iter3-room-5: side-wall plaster now starts right under the chamfer (it left a 1 px parquet gap before); chamfer inner dark line is 2 px per row so it reads as a continuous staircase like the ref.
+- iter3-room-6: arch body lifted to wood 7 (ref samples #a3714e-#ab784d), ring/capital/base/keystone/pilaster panel one shade lighter.
+- iter3-room-7: side-wall wainscot phase = depth, so two wide sheared panels per side wall like the ref (was four narrow ones).
+- iter3-room-8 (latest): parquet planks get a light first row and a dark last row (bevelled look), two dark grain streaks, no light streaks. Floor face colours match ref samples (#a67244/#ae7a49).
+
+## Left / differs from ref (iteration 3)
+
+- Back wall still taller than the ref (plaster 26-72 vs ref 25-61; wainscot 30 rows vs 28). Not changed because the figures agent's paintings (y 28, ~46 tall) hang in it. Shrinking it means moving paintings first.
+- Arch ring outer edge is a little jagged; ref moulding has softer anti-aliased steps.
+- Ref plaster under the window shafts and the wainscot read warmer; that is lighting (haze), not this area.
+- Brief said 3 planks per block; ref zoom shows 4 per 32 px block, so 4 were kept.
+- Bridge helpers (`fiveShadeLayer`, `half`, `twice`) are still used by the other areas; not removed.

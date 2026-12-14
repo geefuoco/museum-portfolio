@@ -118,7 +118,10 @@ export function lifePainting(width: number, height: number, generations = 20, se
     previous = world;
     world = nextGeneration(world);
   }
-  const shapes: Shape[] = [{ kind: "rect", x: 0, y: 0, width, height, material: ink(1) }];
+  const shapes: Shape[] = [
+    { kind: "rect", x: 0, y: 0, width, height, material: ink(0) },
+    { kind: "rect", x: 1, y: 1, width: width - 2, height: height - 2, material: ink(3) },
+  ];
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const index = row * columns + column;
@@ -127,24 +130,37 @@ export function lifePainting(width: number, height: number, generations = 20, se
       const cell = world.cells[index];
       const fading = previous.cells[index];
       if (cell) {
-        shapes.push(cellSquare(x, y, cell, 2, 4));
+        shapes.push(cellSquare(x, y, cell, LIVE_CELL));
       } else if (fading) {
-        shapes.push(cellSquare(x, y, fading, 0, 1));
+        shapes.push(cellSquare(x, y, fading, FADING_CELL));
       } else {
-        shapes.push({ kind: "rect", x, y, width: 2, height: 2, material: ink(0) });
+        shapes.push({ kind: "rect", x, y, width: 2, height: 2, material: ink(2) });
       }
     }
   }
   return shapes;
 }
 
-function cellSquare(x: number, y: number, lineage: Lineage, body: Shade, lit: Shade): Shape {
+interface CellTones {
+  lit: Shade;
+  body: Shade;
+  shaded: Shade;
+}
+
+const LIVE_CELL: CellTones = { lit: 8, body: 5, shaded: 3 };
+const FADING_CELL: CellTones = { lit: 2, body: 1, shaded: 0 };
+
+function cellSquare(x: number, y: number, lineage: Lineage, tones: CellTones): Shape {
   return {
     kind: "pattern",
     x,
     y,
-    rows: ["lb", "bb"],
-    legend: { l: { ramp: lineage, shade: lit }, b: { ramp: lineage, shade: body } },
+    rows: ["lb", "bs"],
+    legend: {
+      l: { ramp: lineage, shade: tones.lit },
+      b: { ramp: lineage, shade: tones.body },
+      s: { ramp: lineage, shade: tones.shaded },
+    },
   };
 }
 
@@ -154,26 +170,30 @@ function ink(shade: Shade): Material {
 
 export const POTION = [
   "....oooo....",
-  "...occcco...",
-  "...occcco...",
-  "....oggo....",
-  "....oggo....",
-  "...ogbbgo...",
-  "..obhbbbbo..",
-  ".obhhbbbbso.",
-  ".obhbbbbbso.",
-  ".obbbbbbsso.",
-  "..osbbbsso..",
+  "...occcko...",
+  "...okkkko...",
+  "....owgo....",
+  "....owgo....",
+  "...owlbgo...",
+  "..olhbbbso..",
+  ".olhhlbbbso.",
+  ".olhlbbbbso.",
+  ".obbbbbbsno.",
+  "..osbbbsno..",
   "...oooooo...",
 ];
 
 const POTION_ROLES: Readonly<Record<string, Material>> = {
   o: { ramp: "ink", shade: 0 },
-  c: { ramp: "wood", shade: 3 },
-  g: { ramp: "marble", shade: 4 },
-  b: { ramp: "rose", shade: 2 },
-  s: { ramp: "rose", shade: 1 },
-  h: { ramp: "rose", shade: 4 },
+  c: { ramp: "wood", shade: 6 },
+  k: { ramp: "wood", shade: 4 },
+  w: { ramp: "marble", shade: 8 },
+  g: { ramp: "marble", shade: 5 },
+  h: { ramp: "rose", shade: 8 },
+  l: { ramp: "rose", shade: 6 },
+  b: { ramp: "rose", shade: 4 },
+  s: { ramp: "rose", shade: 2 },
+  n: { ramp: "rose", shade: 1 },
 };
 
 const GUIDE: Material = { ramp: "rose", shade: 0 };
@@ -211,35 +231,68 @@ export function lessonSprite(scale: number, drawnColumns: number): Shape[] {
 
 function blankCanvas(width: number, height: number): Shape[] {
   return [
-    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "marble", shade: 1 } },
+    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "marble", shade: 2 } },
     {
       kind: "rect",
       x: 1,
       y: 1,
       width: width - 2,
       height: height - 2,
-      material: { ramp: "marble", shade: 2 },
+      material: { ramp: "marble", shade: 5 },
+    },
+    {
+      kind: "rect",
+      x: 1,
+      y: 1,
+      width: width - 2,
+      height: 1,
+      material: { ramp: "marble", shade: 7 },
     },
   ];
 }
 
 const ROLE_SWATCHES: readonly Material[] = [
   { ramp: "ink", shade: 0 },
-  { ramp: "rose", shade: 2 },
-  { ramp: "rose", shade: 1 },
   { ramp: "rose", shade: 4 },
+  { ramp: "rose", shade: 2 },
+  { ramp: "rose", shade: 8 },
 ];
+
+const SWATCH = 4;
 
 export function tutorPainting(width: number, height: number): Shape[] {
   const scale = Math.max(1, Math.floor((height - 2) / POTION.length));
-  const spriteSize = POTION.length * scale;
-  const canvasSize = spriteSize + 2;
-  const margin = scale;
-  const canvasLeft = margin;
+  const canvasSize = POTION.length * scale + 2;
+  const canvasLeft = 1;
   const canvasTop = Math.floor((height - canvasSize) / 2);
+  const panelLeft = canvasLeft + canvasSize + 2;
+  const panelWidth = width - panelLeft - 1;
   const shapes: Shape[] = [
-    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "cloth", shade: 0 } },
-    { kind: "rect", x: 0, y: 0, width, height: scale, material: { ramp: "cloth", shade: 2 } },
+    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "cloth", shade: 1 } },
+    {
+      kind: "rect",
+      x: panelLeft - 1,
+      y: 0,
+      width: 1,
+      height,
+      material: { ramp: "cloth", shade: 0 },
+    },
+    {
+      kind: "rect",
+      x: panelLeft,
+      y: 1,
+      width: panelWidth,
+      height: 2,
+      material: { ramp: "cloth", shade: 4 },
+    },
+    {
+      kind: "rect",
+      x: panelLeft + 1,
+      y: 1,
+      width: 1,
+      height: 1,
+      material: { ramp: "teal", shade: 7 },
+    },
     ...blankCanvas(canvasSize, canvasSize).map((shape) =>
       offsetShape(shape, { x: canvasLeft, y: canvasTop }),
     ),
@@ -247,52 +300,71 @@ export function tutorPainting(width: number, height: number): Shape[] {
       offsetShape(shape, { x: canvasLeft + 1, y: canvasTop + 1 }),
     ),
   ];
-  const panelLeft = canvasLeft + canvasSize + margin + 1;
-  const panelWidth = width - panelLeft - margin;
-  const swatch = scale + 2;
-  const labelLeft = panelLeft + swatch + scale;
+  const labelLeft = panelLeft + SWATCH + 1;
   ROLE_SWATCHES.forEach((material, index) => {
-    const y = canvasTop + index * (swatch + 1);
+    const y = 4 + index * (SWATCH + 1);
     shapes.push(
       {
         kind: "rect",
         x: panelLeft,
         y,
-        width: swatch,
-        height: swatch,
-        material: { ramp: "marble", shade: 1 },
+        width: SWATCH,
+        height: SWATCH,
+        material: { ramp: "marble", shade: 3 },
       },
-      { kind: "rect", x: panelLeft + 1, y: y + 1, width: swatch - 2, height: swatch - 2, material },
+      { kind: "rect", x: panelLeft + 1, y: y + 1, width: SWATCH - 2, height: SWATCH - 2, material },
       {
         kind: "rect",
         x: labelLeft,
         y: y + 1,
-        width: Math.max(1, panelLeft + panelWidth - labelLeft - ((index * 3) % 5)),
+        width: Math.max(1, panelLeft + panelWidth - labelLeft - (index % 2)),
+        height: 1,
+        material: { ramp: "cloth", shade: 6 },
+      },
+      {
+        kind: "rect",
+        x: labelLeft,
+        y: y + 2,
+        width: Math.max(1, panelLeft + panelWidth - labelLeft - 1 - ((index + 1) % 2)),
         height: 1,
         material: { ramp: "cloth", shade: 3 },
       },
     );
   });
-  const steps = 4;
-  const stepWidth = Math.floor((panelWidth + 1) / steps) - 1;
-  const stepsTop = canvasTop + canvasSize - 2;
-  const swatchesEnd = canvasTop + ROLE_SWATCHES.length * (swatch + 1);
-  for (let step = 0; step < steps && stepsTop >= swatchesEnd; step += 1) {
-    shapes.push({
+  const progressTop = height - 3;
+  const done = Math.ceil(panelWidth / 2);
+  shapes.push(
+    {
       kind: "rect",
-      x: panelLeft + step * (stepWidth + 1),
-      y: stepsTop,
-      width: stepWidth,
+      x: panelLeft,
+      y: progressTop,
+      width: panelWidth,
       height: 2,
-      material: step < steps / 2 ? { ramp: "teal", shade: 3 } : { ramp: "cloth", shade: 2 },
-    });
-  }
+      material: { ramp: "cloth", shade: 3 },
+    },
+    {
+      kind: "rect",
+      x: panelLeft,
+      y: progressTop,
+      width: done,
+      height: 2,
+      material: { ramp: "teal", shade: 5 },
+    },
+    {
+      kind: "rect",
+      x: panelLeft,
+      y: progressTop,
+      width: done,
+      height: 1,
+      material: { ramp: "teal", shade: 7 },
+    },
+  );
   shapes.push({
     kind: "pattern",
     x: canvasLeft + 1 + 7 * scale,
     y: canvasTop + 1 + 6 * scale,
-    rows: ["o..", "owo", "oo."],
-    legend: { o: { ramp: "ink", shade: 0 }, w: { ramp: "marble", shade: 4 } },
+    rows: ["o...", "owo.", "owwo", "oo.."],
+    legend: { o: { ramp: "ink", shade: 0 }, w: { ramp: "marble", shade: 8 } },
   });
   return shapes;
 }
@@ -302,7 +374,7 @@ export function easelCanvas(width: number, height: number): Shape[] {
   const left = Math.floor((width - spriteWidth) / 2);
   const top = Math.floor((height - POTION.length) / 2);
   return [
-    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "marble", shade: 2 } },
+    { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "marble", shade: 4 } },
     ...lessonSprite(1, 12).map((shape) => offsetShape(shape, { x: left, y: top })),
   ];
 }
@@ -313,9 +385,9 @@ export function petriDish(width: number, height: number): Shape[] {
     world = nextGeneration(world);
   }
   const shapes: Shape[] = [
-    { kind: "ellipse", x: 0, y: 0, width, height, material: { ramp: "marble", shade: 2 } },
+    { kind: "ellipse", x: 0, y: 0, width, height, material: { ramp: "marble", shade: 4 } },
     { kind: "ellipse", x: 1, y: 1, width: width - 2, height: height - 2, material: ink(0) },
-    { kind: "line", x0: 4, y0: 3, x1: 8, y1: 1, material: { ramp: "marble", shade: 4 } },
+    { kind: "line", x0: 4, y0: 3, x1: 8, y1: 1, material: { ramp: "marble", shade: 8 } },
   ];
   const radiusX = width / 2 - 2;
   const radiusY = height / 2 - 2;
@@ -325,7 +397,7 @@ export function petriDish(width: number, height: number): Shape[] {
     const nx = (x + 1 - width / 2) / radiusX;
     const ny = (y + 1 - height / 2) / radiusY;
     if (cell && nx * nx + ny * ny <= 1) {
-      shapes.push(cellSquare(x, y, cell, 3, 4));
+      shapes.push(cellSquare(x, y, cell, LIVE_CELL));
     }
   });
   return shapes;

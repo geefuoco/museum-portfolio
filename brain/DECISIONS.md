@@ -20,3 +20,5 @@ Appended. Each entry: date, decision, why, who decided.
 - **The world is drawn at 640x360, and light and dither run on that grid.** User approved. The old 320x180 world + 2x detail layer split goes away once every drawing function is converted.
 - **Ramps have 9 shades.** User approved "about 8"; 9 was chosen because the old shade s maps exactly to 2s (old colours kept at even shades, in-betweens interpolated), so old art converts without colour change. Neutral shade is 4. Lighting strengths are in shade units, so they doubled.
 - **Temporary bridge while converting:** `overlayFiveShadeWorld` (draw a 320x180, 5-shade layer and composite it onto the 640 frame) and `ninefoldShades` (double shades of shapes already at 640, used for the Avatar) in `src/core/raster.ts`. Delete both, plus `half`/`twice`/`fiveShadeLayer`/`shadow` in `src/fixture-room.ts`, once nothing uses them. Orchestrator.
+- **Bridge removed; one pixel size everywhere.** The detail-layer exception in ADR 0001 is gone. Orchestrator.
+- **Prop outlines use `ink` 5, not `wood` 0**, because haze lights `wood` and washed outlines out in the shafts. Props agent.

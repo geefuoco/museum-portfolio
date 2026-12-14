@@ -1,4 +1,4 @@
-import type { Shade } from "./palette";
+import type { RampName, Shade } from "./palette";
 import type { Rect } from "./geometry";
 import type { Shape } from "./raster";
 import { pattern, pixel, rect, tones } from "./shapes";
@@ -14,71 +14,66 @@ export interface GalleryLayout {
   bottomDoor: { left: number; right: number };
 }
 
-export const PARQUET_BLOCK = 16;
-export const PARQUET_PLANK = 4;
-const PARQUET_ORIGIN = { x: 0, y: 8 } as const;
-const PARQUET_SEAM: Shade = 1;
-const PARQUET_FACE: Shade = 3;
-const PARQUET_DARK_FACE: Shade = 2;
-const DARK_PLANKS_OUT_OF_TEN = 3;
-const PANEL_PITCH = 8;
-const VOID_SHADE: Shade = 2;
+export const PARQUET_BLOCK = 32;
+export const PARQUET_PLANK = 8;
+const PARQUET_ORIGIN = { x: 0, y: 6 } as const;
+const BLOCK_SEAM: Shade = 1;
+const PLANK_SEAM: Shade = 2;
+const PLANK_FACES: readonly Shade[] = [5, 6, 6, 6, 6, 6, 7, 7, 5, 6];
+const VOID_SHADE: Shade = 4;
 
-const RIM_PROFILE: readonly Shade[] = [0, 2, 2, 4, 0];
+const RIM_PROFILE: readonly Shade[] = [3, 4, 4, 4, 4, 4, 4, 6, 7, 0];
 export const RIM_WIDTH = RIM_PROFILE.length;
 
-const WAINSCOT: readonly string[] = [
-  "00000000",
-  "33333333",
-  "22222222",
-  "11111111",
-  "22222222",
-  "21111112",
-  "21222232",
-  "21222232",
-  "21222232",
-  "21222232",
-  "21333332",
-  "22222222",
-  "33333333",
-  "22222222",
-  "00000000",
+const PLASTER: Shade = 4;
+const CEILING_SHADOW: readonly Shade[] = [2, 3, 3];
+const SIDE_PLASTER: Shade = 3;
+
+const PANEL_PITCH = 16;
+const PANEL = { left: 2, width: 12, top: 8, height: 13 } as const;
+const WAINSCOT_FIELD: Shade = 5;
+const WAINSCOT_ABOVE_PANELS: readonly Shade[] = [1, 7, 5, 6, 4, 1, 3, 5];
+const WAINSCOT_BELOW_PANELS: readonly Shade[] = [5, 5, 2, 7, 6, 6, 5, 4, 1];
+
+const KEYSTONE: readonly string[] = [
+  "11111111111111",
+  "18888888888871",
+  "18777777777761",
+  "18755555555761",
+  "18757777778761",
+  " 185777777861 ",
+  " 185777777861 ",
+  " 185888888861 ",
+  " 187777777761 ",
+  " 187777777661 ",
+  "  1877777761  ",
+  "  1877777661  ",
+  "  1877776661  ",
+  "  1666666661  ",
+  "  1111111111  ",
 ];
+const ARCH_BLOCK_ABOVE_ROOM = 8;
+const ARCH_CAPITAL_BELOW_WALL_TOP = 19;
+const ARCH_OPENING_RISE = 21;
+const ARCH_RING: readonly Shade[] = [5, 8, 8, 5, 6, 8, 3];
+const ARCH_INSET_FROM_RING = 3;
+const ARCH_INSET_FROM_EDGE = 3;
+const PILASTER_WIDTH = 14;
+const PILASTER_BASE_PAST_FLOOR = 2;
+const CAPITAL: readonly Shade[] = [1, 8, 7, 7, 6, 4, 1];
+const BASE: readonly Shade[] = [1, 8, 7, 7, 7, 7, 7, 7, 6, 5, 1];
+const ARCH_BODY: Shade = 7;
 
 function shade(value: number): Shade {
-  return Math.max(0, Math.min(4, value)) as Shade;
+  return Math.max(0, Math.min(8, value)) as Shade;
 }
 
-function plankHash(blockX: number, blockY: number, plank: number, salt: number): number {
-  const hash =
-    Math.imul(blockX + 101, 73856093) ^
-    Math.imul(blockY + 37, 19349663) ^
-    Math.imul(plank + 7 + salt * 13, 83492791);
-  return Math.imul(hash ^ (hash >>> 13), 1274126177) >>> 8;
-}
-
-function plankTone(blockX: number, blockY: number, plank: number): Shade {
-  return plankHash(blockX, blockY, plank, 0) % 10 < DARK_PLANKS_OUT_OF_TEN
-    ? PARQUET_DARK_FACE
-    : PARQUET_FACE;
-}
-
-function grain(
-  area: Rect,
-  blockX: number,
-  blockY: number,
-  plank: number,
-  face: Rect,
-  across: boolean,
-): Shape[] {
-  const roll = plankHash(blockX, blockY, plank, 1);
-  const length = across ? face.width : face.height;
-  const streak = 3 + ((roll >>> 4) % 4);
-  const along = (roll >>> 8) % (length - streak);
-  const side = 1;
-  return across
-    ? clip(area, face.x + along, face.y + side, streak, 1, PARQUET_DARK_FACE)
-    : clip(area, face.x + side, face.y + along, 1, streak, PARQUET_DARK_FACE);
+function hash(a: number, b: number, c: number, salt: number): number {
+  const mixed =
+    Math.imul(a + 101, 73856093) ^
+    Math.imul(b + 37, 19349663) ^
+    Math.imul(c + 7 + salt * 13, 83492791);
+  return Math.imul(mixed ^ (mixed >>> 13), 1274126177) >>> 8;
 }
 
 function clip(
@@ -88,6 +83,7 @@ function clip(
   width: number,
   height: number,
   tone: Shade,
+  ramp: RampName = "parquet",
 ): Shape[] {
   const left = Math.max(area.x, x);
   const top = Math.max(area.y, y);
@@ -96,7 +92,37 @@ function clip(
   if (right <= left || bottom <= top) {
     return [];
   }
-  return [rect(left, top, right - left, bottom - top, "parquet", tone)];
+  return [rect(left, top, right - left, bottom - top, ramp, tone)];
+}
+
+function along(face: Rect, across: boolean, start: number, offset: number, length: number): Rect {
+  return across
+    ? { x: face.x + start, y: face.y + offset, width: length, height: 1 }
+    : { x: face.x + offset, y: face.y + start, width: 1, height: length };
+}
+
+function plank(area: Rect, face: Rect, across: boolean, seed: readonly number[]): Shape[] {
+  const [blockX = 0, blockY = 0, index = 0] = seed;
+  const tone = PLANK_FACES[hash(blockX, blockY, index, 0) % PLANK_FACES.length] ?? 6;
+  const length = across ? face.width : face.height;
+  const thickness = across ? face.height : face.width;
+  const shapes = [
+    ...clip(area, face.x, face.y, face.width, face.height, tone),
+    ...lay(area, along(face, across, 0, 0, length), shade(tone + 1)),
+    ...lay(area, along(face, across, 0, thickness - 1, length), shade(tone - 1)),
+  ];
+  for (let streak = 0; streak < 2; streak += 1) {
+    const roll = hash(blockX, blockY, index, streak + 1);
+    const size = 6 + (roll % 10);
+    const start = (roll >>> 5) % (length - size);
+    const offset = 2 + ((roll >>> 11) % (thickness - 4));
+    shapes.push(...lay(area, along(face, across, start, offset, size), shade(tone - 1)));
+  }
+  return shapes;
+}
+
+function lay(area: Rect, strip: Rect, tone: Shade): Shape[] {
+  return clip(area, strip.x, strip.y, strip.width, strip.height, tone);
 }
 
 export function parquet(area: Rect): Shape[] {
@@ -105,27 +131,31 @@ export function parquet(area: Rect): Shape[] {
   const lastX = Math.floor((area.x + area.width - 1 - PARQUET_ORIGIN.x) / PARQUET_BLOCK);
   const firstY = Math.floor((area.y - PARQUET_ORIGIN.y) / PARQUET_BLOCK);
   const lastY = Math.floor((area.y + area.height - 1 - PARQUET_ORIGIN.y) / PARQUET_BLOCK);
+  const inner = PARQUET_BLOCK - 1;
   for (let blockY = firstY; blockY <= lastY; blockY += 1) {
     for (let blockX = firstX; blockX <= lastX; blockX += 1) {
       const x = PARQUET_ORIGIN.x + blockX * PARQUET_BLOCK;
       const y = PARQUET_ORIGIN.y + blockY * PARQUET_BLOCK;
       const across = (blockX + blockY) % 2 === 0;
-      shapes.push(...clip(area, x, y, PARQUET_BLOCK, PARQUET_BLOCK, PARQUET_SEAM));
-      for (let plank = 0; plank < PARQUET_BLOCK / PARQUET_PLANK; plank += 1) {
-        const tone = plankTone(blockX, blockY, plank);
-        const offset = plank * PARQUET_PLANK;
+      shapes.push(...clip(area, x, y, PARQUET_BLOCK, PARQUET_BLOCK, BLOCK_SEAM));
+      for (let index = 0; index < PARQUET_BLOCK / PARQUET_PLANK; index += 1) {
+        const offset = index * PARQUET_PLANK;
         const face: Rect = across
-          ? { x, y: y + offset, width: PARQUET_BLOCK - 1, height: PARQUET_PLANK - 1 }
-          : { x: x + offset, y, width: PARQUET_PLANK - 1, height: PARQUET_BLOCK - 1 };
-        shapes.push(...clip(area, face.x, face.y, face.width, face.height, tone));
-        if (tone === PARQUET_FACE) {
-          shapes.push(...grain(area, blockX, blockY, plank, face, across));
+          ? { x, y: y + offset, width: inner, height: PARQUET_PLANK - 1 }
+          : { x: x + offset, y, width: PARQUET_PLANK - 1, height: inner };
+        shapes.push(...plank(area, face, across, [blockX, blockY, index]));
+        if (offset + PARQUET_PLANK < inner) {
+          const seam = across
+            ? { x, y: y + offset + PARQUET_PLANK - 1, width: inner, height: 1 }
+            : { x: x + offset + PARQUET_PLANK - 1, y, width: 1, height: inner };
+          shapes.push(...lay(area, seam, PLANK_SEAM));
         }
       }
     }
   }
   return shapes;
 }
+
 function mirrored(shape: Shape, layout: GalleryLayout): Shape {
   const axis = layout.room.left + layout.room.right - 1;
   switch (shape.kind) {
@@ -151,64 +181,112 @@ function bothSides(shapes: readonly Shape[], layout: GalleryLayout): Shape[] {
   return [...shapes, ...shapes.map((shape) => mirrored(shape, layout))];
 }
 
-function wainscotColumn(
-  x: number,
-  top: number,
-  rows: number,
-  phase: number,
-  darken: number,
-): Shape[] {
+function panelTone(row: number, phase: number): Shade {
+  const x = phase - PANEL.left;
+  const y = row - PANEL.top;
+  const right = PANEL.width - 1;
+  const bottom = PANEL.height - 1;
+  if (x < 0 || x > right) {
+    return WAINSCOT_FIELD;
+  }
+  if (x === 0 || x === right || y === 0 || y === bottom) {
+    return 2;
+  }
+  if (y === 1) {
+    return 7;
+  }
+  if (x === 1) {
+    return 6;
+  }
+  if (y === bottom - 1 || x === right - 1) {
+    return 4;
+  }
+  return WAINSCOT_FIELD;
+}
+
+function wainscotTone(row: number, rows: number, phase: number): Shade {
+  const fromBottom = rows - 1 - row;
+  const below = WAINSCOT_BELOW_PANELS.length;
+  if (fromBottom < below) {
+    return WAINSCOT_BELOW_PANELS[below - 1 - fromBottom] ?? WAINSCOT_FIELD;
+  }
+  const above = WAINSCOT_ABOVE_PANELS[row];
+  if (above !== undefined) {
+    return above;
+  }
+  return panelTone(row, ((phase % PANEL_PITCH) + PANEL_PITCH) % PANEL_PITCH);
+}
+
+function wainscotColumn(x: number, top: number, rows: number, phase: number, darken: number) {
   const shapes: Shape[] = [];
-  for (let row = 0; row < rows; row += 1) {
-    const line = WAINSCOT[Math.min(row, WAINSCOT.length - 1)] ?? "";
-    const tone = Number(line[phase % PANEL_PITCH]);
-    shapes.push(pixel(x, top + row, "wood", shade(row === 0 ? tone : tone - darken)));
+  let runStart = 0;
+  let runTone = wainscotTone(0, rows, phase);
+  for (let row = 1; row <= rows; row += 1) {
+    const tone = row < rows ? wainscotTone(row, rows, phase) : null;
+    if (tone !== runTone) {
+      const darkened = runTone <= 1 ? runTone : shade(runTone - darken);
+      shapes.push(rect(x, top + runStart, 1, row - runStart, "wood", darkened));
+      runStart = row;
+      runTone = tone ?? runTone;
+    }
   }
   return shapes;
+}
+
+function backWallSpan(layout: GalleryLayout): { left: number; right: number } {
+  const { room, sideWallDepth } = layout;
+  return {
+    left: room.left + RIM_WIDTH + sideWallDepth,
+    right: room.right - RIM_WIDTH - sideWallDepth,
+  };
 }
 
 function backWall(layout: GalleryLayout): Shape[] {
-  const { backWall: wall, room, sideWallDepth } = layout;
-  const left = room.left + RIM_WIDTH + sideWallDepth;
-  const right = room.right - RIM_WIDTH - sideWallDepth;
+  const { backWall: wall } = layout;
+  const { left, right } = backWallSpan(layout);
+  const width = right - left;
   const wainscotRows = wall.floorTop - wall.wainscotTop;
   const shapes: Shape[] = [
-    rect(left, wall.top, right - left, wall.wainscotTop - wall.top, "plaster", 2),
-    rect(left, wall.top, right - left, 1, "plaster", 1),
-    rect(left, wall.floorTop, right - left, 1, "parquet", 0),
+    rect(left, wall.top, width, wall.wainscotTop - wall.top, "plaster", PLASTER),
+    ...CEILING_SHADOW.map((tone, row) => rect(left, wall.top + row, width, 1, "plaster", tone)),
   ];
   for (let x = left; x < right; x += 1) {
-    shapes.push(...wainscotColumn(x, wall.wainscotTop, wainscotRows, x - left + 4, 0));
+    shapes.push(...wainscotColumn(x, wall.wainscotTop, wainscotRows, x - left + 7, 0));
   }
-  shapes.push(...bothSides([rect(left, wall.top, 1, wall.floorTop - wall.top, "wood", 0)], layout));
+  shapes.push(
+    ...bothSides(
+      [
+        rect(left, wall.top, 1, wall.wainscotTop - wall.top, "plaster", 2),
+        rect(left, wall.wainscotTop, 1, wainscotRows, "wood", 1),
+      ],
+      layout,
+    ),
+  );
   return shapes;
 }
 
+function underChamfer(layout: GalleryLayout, x: number): number {
+  const { room } = layout;
+  return room.top + (room.left + room.chamfer + RIM_WIDTH - x) + 1;
+}
+
 function sideWall(layout: GalleryLayout): Shape[] {
-  const { backWall: wall, room, sideWallDepth } = layout;
-  const corner = room.left + RIM_WIDTH + sideWallDepth;
+  const { backWall: wall, sideWallDepth, room } = layout;
+  const corner = backWallSpan(layout).left;
   const wainscotRows = wall.floorTop - wall.wainscotTop;
   const shapes: Shape[] = [];
   for (let depth = 1; depth <= sideWallDepth; depth += 1) {
     const x = corner - depth;
-    const plasterTop = wall.top + depth;
+    const plasterTop = Math.max(room.top + RIM_WIDTH, underChamfer(layout, x));
     const wainscotTop = wall.wainscotTop + depth;
-    const floorTop = wall.floorTop + depth;
     shapes.push(
-      rect(x, plasterTop, 1, wainscotTop - plasterTop, "plaster", 1),
-      ...wainscotColumn(x, wainscotTop, wainscotRows, depth + 3, 1),
-      pixel(x, floorTop, "parquet", 0),
+      rect(x, plasterTop, 1, wainscotTop - plasterTop, "plaster", SIDE_PLASTER),
+      pixel(x, plasterTop, "wood", 0),
+      pixel(x, plasterTop + 1, "plaster", 2),
+      ...wainscotColumn(x, wainscotTop, wainscotRows, depth + 1, 1),
     );
   }
   return bothSides(shapes, layout);
-}
-
-function rimBand(x: number, y: number, along: "x" | "y", length: number, inward: 1 | -1): Shape[] {
-  return RIM_PROFILE.map((tone, step) =>
-    along === "x"
-      ? rect(x, y + step * inward, length, 1, "wood", tone)
-      : rect(x + step * inward, y, 1, length, "wood", tone),
-  );
 }
 
 function rimTone(step: number): Shade {
@@ -216,241 +294,226 @@ function rimTone(step: number): Shade {
 }
 
 function voidAndRim(layout: GalleryLayout): Shape[] {
-  const { room, height, bottomDoor } = layout;
+  const { room, height, bottomDoor, arch } = layout;
   const half = Math.ceil((room.left + room.right) / 2);
   const stubLeft = bottomDoor.left - RIM_WIDTH;
-  const halfShapes: Shape[] = [
-    rect(0, 0, half, room.top, "ink", VOID_SHADE),
+  const notchLeft = arch.left - RIM_WIDTH;
+  const cornerX = room.left + room.chamfer;
+  const shapes: Shape[] = [
+    rect(0, 0, notchLeft, room.top, "ink", VOID_SHADE),
     rect(0, 0, room.left, height, "ink", VOID_SHADE),
     rect(0, room.bottom, stubLeft, height - room.bottom, "ink", VOID_SHADE),
+    rect(notchLeft, 0, half - notchLeft, room.top + RIM_WIDTH, "wood", rimTone(1)),
   ];
   for (let row = 0; row < room.chamfer; row += 1) {
-    const edge = room.left + room.chamfer - row;
-    halfShapes.push(rect(room.left, room.top + row, edge - room.left, 1, "ink", VOID_SHADE));
+    const edge = cornerX - row;
+    shapes.push(rect(room.left, room.top + row, edge - room.left, 1, "ink", VOID_SHADE));
     for (let step = 0; step < RIM_WIDTH + 1; step += 1) {
-      halfShapes.push(
-        pixel(edge + step, room.top + row, "wood", rimTone(step === 0 ? 0 : step - 1)),
-      );
+      shapes.push(pixel(edge + step, room.top + row, "wood", rimTone(step === 0 ? 0 : step - 1)));
     }
   }
-  const cornerX = room.left + room.chamfer;
+  RIM_PROFILE.forEach((tone, step) => {
+    const y = room.top + step;
+    const x = notchLeft + step;
+    shapes.push(
+      rect(cornerX + 1, y, x - cornerX - 1, 1, "wood", tone),
+      rect(x, 0, 1, y + 1, "wood", tone),
+      rect(
+        room.left + step,
+        room.top + room.chamfer,
+        1,
+        room.bottom - room.top - room.chamfer,
+        "wood",
+        tone,
+      ),
+      rect(room.left, room.bottom - 1 - step, stubLeft - room.left, 1, "wood", tone),
+      rect(stubLeft + step, room.bottom, 1, height - room.bottom, "wood", tone),
+    );
+  });
   const bottomInner = room.bottom - RIM_WIDTH;
-  halfShapes.push(
-    ...rimBand(cornerX + 1, room.top, "x", half - cornerX - 1, 1),
-    ...rimBand(room.left, room.top + room.chamfer, "y", room.bottom - room.top - room.chamfer, 1),
-    ...rimBand(room.left, room.bottom - 1, "x", stubLeft - room.left, -1),
-    ...rimBand(stubLeft, room.bottom, "y", height - room.bottom, 1),
-  );
   for (let dy = 0; dy < RIM_WIDTH; dy += 1) {
     for (let dx = 0; dx < RIM_WIDTH; dx += 1) {
-      halfShapes.push(
+      shapes.push(
         pixel(stubLeft + dx, bottomInner + dy, "wood", rimTone(Math.max(RIM_WIDTH - 1 - dy, dx))),
-      );
-    }
-  }
-  for (let dy = 0; dy < RIM_WIDTH; dy += 1) {
-    for (let dx = 0; dx < RIM_WIDTH; dx += 1) {
-      halfShapes.push(
         pixel(room.left + dx, room.bottom - 1 - dy, "wood", rimTone(Math.min(dx, dy))),
       );
     }
   }
-  return bothSides(halfShapes, layout);
+  return bothSides(shapes, layout);
 }
 
 function windowShapes(left: number, top: number, width: number, height: number): Shape[] {
   const right = left + width;
-  const sill = top + height;
-  const glassLeft = left + 3;
-  const glassRight = right - 2;
-  const glassTop = top + 2;
-  const glassBottom = sill - 3;
-  const mullionX = left + Math.floor(width / 2);
-  const mullionY = glassTop + Math.floor((glassBottom - glassTop) / 2);
+  const bottom = top + height;
+  const glassLeft = left + 5;
+  const glassRight = right - 5;
+  const glassTop = top + 3;
+  const glassBottom = bottom - 7;
   const glassWidth = glassRight - glassLeft;
-  return [
-    rect(left, top, width + 1, height + 1, "wood", 0),
-    rect(left + 1, top, width - 1, height, "wood", 3),
-    rect(left + 1, top, width - 1, 1, "wood", 4),
-    rect(glassLeft - 1, glassTop - 1, glassWidth + 2, glassBottom - glassTop + 2, "wood", 1),
-    rect(glassLeft, glassTop, glassWidth, glassBottom - glassTop, "glow", 4),
-    rect(glassLeft, mullionY + 1, glassWidth, glassBottom - mullionY - 1, "glow", 3),
-    rect(glassLeft, glassTop, 1, glassBottom - glassTop, "glow", 3),
-    rect(mullionX, glassTop, 1, glassBottom - glassTop, "wood", 3),
-    rect(glassLeft, mullionY, glassWidth, 1, "wood", 3),
-    rect(left, sill - 2, width + 1, 1, "wood", 4),
-    rect(left + 1, sill - 1, width - 1, 1, "wood", 2),
+  const glassHeight = glassBottom - glassTop;
+  const mullion = left + width / 2 - 1;
+  const transom = glassTop + Math.floor(glassHeight / 2) - 1;
+  const shapes: Shape[] = [
+    rect(left, top, width, height, "wood", 1),
+    rect(left + 1, top + 1, width - 2, height - 2, "wood", 7),
+    rect(left + 1, top + 1, width - 2, 1, "wood", 8),
+    rect(left + 1, top + 1, 1, height - 2, "wood", 8),
+    rect(right - 2, top + 2, 1, height - 3, "wood", 6),
+    rect(glassLeft - 1, glassTop - 1, glassWidth + 2, glassHeight + 1, "wood", 4),
   ];
+  const panes = [
+    { x: glassLeft, y: glassTop, width: mullion - glassLeft, height: transom - glassTop },
+    { x: mullion + 2, y: glassTop, width: glassRight - mullion - 2, height: transom - glassTop },
+    { x: glassLeft, y: transom + 2, width: mullion - glassLeft, height: glassBottom - transom - 2 },
+    {
+      x: mullion + 2,
+      y: transom + 2,
+      width: glassRight - mullion - 2,
+      height: glassBottom - transom - 2,
+    },
+  ];
+  for (const pane of panes) {
+    shapes.push(
+      rect(pane.x, pane.y, pane.width, pane.height, "glow", 8),
+      rect(pane.x, pane.y + pane.height - 2, pane.width, 2, "glow", 7),
+      rect(pane.x, pane.y, 1, pane.height, "glow", 7),
+      rect(pane.x, pane.y, pane.width, 1, "glow", 5),
+    );
+  }
+  shapes.push(
+    rect(mullion, glassTop, 1, glassHeight, "wood", 8),
+    rect(mullion + 1, glassTop, 1, glassHeight, "wood", 6),
+    rect(glassLeft, transom, glassWidth, 1, "wood", 8),
+    rect(glassLeft, transom + 1, glassWidth, 1, "wood", 6),
+    rect(left + 1, bottom - 6, width - 2, 1, "wood", 8),
+    rect(left + 1, bottom - 5, width - 2, 1, "wood", 7),
+    rect(left + 1, bottom - 4, width - 2, 1, "wood", 7),
+    rect(left + 1, bottom - 3, width - 2, 1, "wood", 6),
+    rect(left + 1, bottom - 2, width - 2, 1, "wood", 4),
+  );
+  return shapes;
 }
 
 function windows(layout: GalleryLayout): Shape[] {
   const { centres, top, width, height } = layout.windows;
-  return centres.flatMap((centre) => windowShapes(centre - width / 2, top, width, height));
+  return centres.flatMap((centre) =>
+    windowShapes(Math.round(centre - width / 2), top, width, height),
+  );
 }
 
-function archOpeningSpan(
-  centre: number,
-  halfWidth: number,
-  spring: number,
-  rise: number,
-  y: number,
-): { left: number; right: number } | null {
-  if (y >= spring) {
-    return { left: Math.round(centre - halfWidth), right: Math.round(centre + halfWidth) };
+function ringOffset(dx: number, dy: number, halfWidth: number, rise: number): number {
+  let low = -rise + 1;
+  let high = 60;
+  for (let step = 0; step < 24; step += 1) {
+    const mid = (low + high) / 2;
+    const reach = (dx / (halfWidth + mid)) ** 2 + (dy / (rise + mid)) ** 2;
+    if (reach > 1) {
+      low = mid;
+    } else {
+      high = mid;
+    }
   }
-  const t = (spring - y) / rise;
-  if (t > 1) {
-    return null;
-  }
-  const half = halfWidth * Math.sqrt(1 - t * t);
-  return { left: Math.round(centre - half), right: Math.round(centre + half) };
+  return (low + high) / 2;
 }
 
-const COLUMN_SHAFT: readonly Shade[] = [1, 3, 4, 3, 2];
-const KEYSTONE: readonly string[] = [
-  "1111111111",
-  "1444444431",
-  " 14444431 ",
-  " 14444331 ",
-  " 14443331 ",
-  "  133331  ",
-  "  111111  ",
-];
-
-function archColumn(x: number, capital: number, floorEnd: number, mirror: boolean): Shape[] {
-  const width = 7;
-  const shaft = mirror ? [...COLUMN_SHAFT].reverse() : COLUMN_SHAFT;
-  const shaftTop = capital + 4;
-  const baseTop = floorEnd - 3;
+function pilaster(x: number, spring: number, floorEnd: number): Shape[] {
+  const right = x + PILASTER_WIDTH;
+  const shaftTop = spring + CAPITAL.length;
+  const baseTop = floorEnd - BASE.length;
+  const panelLeft = x + 3;
+  const panelRight = right - 3;
+  const panelTop = shaftTop + 2;
+  const panelBottom = baseTop - 2;
   return [
-    rect(x, capital - 1, width, 1, "wood", 1),
-    rect(x, capital, width, 1, "wood", 4),
-    rect(x, capital + 1, width, 1, "wood", 3),
-    rect(x, capital + 2, width, 1, "wood", 2),
-    rect(x + 1, capital + 3, width - 2, 1, "wood", 1),
-    ...shaft.map((tone, step) => rect(x + 1 + step, shaftTop, 1, baseTop - shaftTop, "wood", tone)),
-    rect(x, baseTop, width, 1, "wood", 4),
-    rect(x, baseTop + 1, width, 1, "wood", 3),
-    rect(x, floorEnd - 1, width, 1, "wood", 1),
-    rect(x - 1, capital - 1, 1, 4, "wood", 1),
-    rect(x + width, capital - 1, 1, 4, "wood", 1),
-    rect(x - 1, baseTop, 1, 3, "wood", 1),
-    rect(x + width, baseTop, 1, 3, "wood", 1),
+    rect(x, shaftTop, PILASTER_WIDTH, baseTop - shaftTop, "wood", ARCH_BODY),
+    rect(x, shaftTop, 1, baseTop - shaftTop, "wood", 1),
+    rect(right - 1, shaftTop, 1, baseTop - shaftTop, "wood", 1),
+    rect(x + 1, shaftTop, 1, baseTop - shaftTop, "wood", 8),
+    rect(right - 2, shaftTop, 1, baseTop - shaftTop, "wood", 6),
+    rect(panelLeft, panelTop, panelRight - panelLeft, panelBottom - panelTop, "wood", 7),
+    rect(panelLeft, panelTop, panelRight - panelLeft, 1, "wood", 4),
+    rect(panelLeft, panelTop, 1, panelBottom - panelTop, "wood", 4),
+    rect(panelLeft + 1, panelBottom - 1, panelRight - panelLeft - 1, 1, "wood", 8),
+    rect(panelRight - 1, panelTop + 1, 1, panelBottom - panelTop - 1, "wood", 8),
+    rect(x, shaftTop, PILASTER_WIDTH, 1, "wood", 4),
+    ...CAPITAL.map((tone, row) => rect(x - 1, spring + row, PILASTER_WIDTH + 2, 1, "wood", tone)),
+    ...BASE.map((tone, row) => rect(x - 1, baseTop + row, PILASTER_WIDTH + 2, 1, "wood", tone)),
+    rect(x - 1, spring, 1, CAPITAL.length, "wood", 1),
+    rect(right, spring, 1, CAPITAL.length, "wood", 1),
+    rect(x - 1, baseTop, 1, BASE.length, "wood", 1),
+    rect(right, baseTop, 1, BASE.length, "wood", 1),
   ];
 }
 
 function archway(layout: GalleryLayout): Shape[] {
   const { arch, room, backWall: wall } = layout;
-  const left = arch.left;
-  const right = arch.right;
+  const { left, right } = arch;
   const width = right - left;
   const centre = (left + right) / 2;
-  const notchLeft = left - 4;
-  const notchRight = right + 4;
-  const columnWidth = 7;
-  const openingHalf = (width - columnWidth * 2) / 2;
-  const capital = wall.top + 10;
-  const spring = capital;
-  const rise = 11;
-  const ringHalf = openingHalf + 4;
-  const ringRise = rise + 4;
-  const floorEnd = wall.floorTop + 1;
-  const panelTop = 7;
+  const blockTop = room.top - ARCH_BLOCK_ABOVE_ROOM;
+  const spring = wall.top + ARCH_CAPITAL_BELOW_WALL_TOP;
+  const openingHalf = width / 2 - PILASTER_WIDTH;
+  const floorEnd = wall.floorTop + PILASTER_BASE_PAST_FLOOR;
+  const ringWidth = ARCH_RING.length;
+  const insetTop = blockTop + 4 + ARCH_INSET_FROM_EDGE;
+  const insetLeft = left + ARCH_INSET_FROM_EDGE;
+  const insetRight = right - 1 - ARCH_INSET_FROM_EDGE;
   const shapes: Shape[] = [
-    rect(notchLeft, 0, notchRight - notchLeft, room.top + RIM_WIDTH, "wood", 2),
-    rect(notchLeft, 0, 1, room.top + 1, "wood", 1),
-    rect(notchRight - 1, 0, 1, room.top + 1, "wood", 1),
-    rect(left, 0, width, floorEnd, "wood", 3),
-    rect(left - 1, 0, 1, floorEnd, "wood", 1),
-    rect(right, 0, 1, floorEnd, "wood", 1),
-    rect(left - 1, 3, width + 2, 1, "wood", 4),
-    rect(left - 1, 4, width + 2, 1, "wood", 2),
-    rect(left - 1, 5, width + 2, 1, "wood", 1),
-    rect(left + 1, panelTop, width - 2, 1, "wood", 2),
-    rect(left + 1, panelTop, 1, capital - panelTop, "wood", 2),
-    rect(right - 2, panelTop, 1, capital - panelTop, "wood", 2),
-    rect(left + 2, panelTop + 1, width - 4, 1, "wood", 4),
+    rect(left - 3, blockTop - 3, width + 6, 1, "wood", 6),
+    rect(left - 2, blockTop - 2, width + 4, 1, "wood", 7),
+    rect(left - 1, blockTop - 1, width + 2, 1, "wood", 0),
+    rect(left, blockTop, width, spring - blockTop, "wood", ARCH_BODY),
+    rect(left, blockTop, width, 1, "wood", 8),
+    rect(left, blockTop + 1, width, 1, "wood", 7),
+    rect(left, blockTop + 2, width, 1, "wood", 6),
+    rect(left, blockTop + 3, width, 1, "wood", 3),
+    rect(left - 1, blockTop, 1, spring - blockTop, "wood", 1),
+    rect(right, blockTop, 1, spring - blockTop, "wood", 1),
   ];
-  for (let y = panelTop; y < spring; y += 1) {
-    const ring = archOpeningSpan(centre, ringHalf, spring, ringRise, y);
-    if (ring === null) {
-      continue;
+  for (let y = blockTop + 4; y < spring; y += 1) {
+    const dy = spring - (y + 0.5);
+    let openLeft = Infinity;
+    let openRight = -Infinity;
+    for (let x = left; x < right; x += 1) {
+      const t = ringOffset(x + 0.5 - centre, dy, openingHalf, ARCH_OPENING_RISE);
+      if (t < -1) {
+        openLeft = Math.min(openLeft, x);
+        openRight = Math.max(openRight, x + 1);
+      } else if (t < 0) {
+        shapes.push(pixel(x, y, "wood", 1));
+      } else if (t < ringWidth) {
+        shapes.push(pixel(x, y, "wood", ARCH_RING[Math.floor(t)] ?? ARCH_BODY));
+      } else if (y >= insetTop && x >= insetLeft && x <= insetRight) {
+        const onArc =
+          t < ringWidth + ARCH_INSET_FROM_RING + 1 && t >= ringWidth + ARCH_INSET_FROM_RING;
+        const onEdge = y === insetTop || x === insetLeft || x === insetRight;
+        const besideArc =
+          t >= ringWidth + ARCH_INSET_FROM_RING + 1 && t < ringWidth + ARCH_INSET_FROM_RING + 2;
+        const besideEdge = y === insetTop + 1 || x === insetLeft + 1 || x === insetRight - 1;
+        if (onArc || onEdge) {
+          shapes.push(pixel(x, y, "wood", 5));
+        } else if (besideArc || besideEdge) {
+          shapes.push(pixel(x, y, "wood", 8));
+        }
+      }
     }
-    shapes.push(rect(ring.left, y, ring.right - ring.left, 1, "wood", 4));
-    const outer = archOpeningSpan(centre, ringHalf, spring, ringRise, y - 1);
-    shapes.push(
-      ...(outer === null
-        ? [rect(ring.left, y, ring.right - ring.left, 1, "wood", 1)]
-        : edgeSteps(outer, ring, y, 1)),
-      pixel(ring.left, y, "wood", 1),
-      pixel(ring.right - 1, y, "wood", 1),
-    );
-  }
-  for (let y = panelTop; y < spring; y += 1) {
-    const line = archOpeningSpan(centre, ringHalf - 2, spring, ringRise - 2, y);
-    if (line === null) {
-      continue;
+    if (openRight > openLeft) {
+      shapes.push(...parquet({ x: openLeft, y, width: openRight - openLeft, height: 1 }));
     }
-    const above = archOpeningSpan(centre, ringHalf - 2, spring, ringRise - 2, y - 1);
-    shapes.push(
-      pixel(line.left, y, "wood", 2),
-      pixel(line.right - 1, y, "wood", 2),
-      ...(above === null
-        ? [rect(line.left, y, line.right - line.left, 1, "wood", 2)]
-        : edgeSteps(above, line, y, 2)),
-    );
   }
-  const carving = (x: number, y: number, tone: Shade): Shape[] => [
-    pixel(x, y, "wood", tone),
-    pixel(left + right - 1 - x, y, "wood", tone),
-  ];
-  for (let step = 0; step < 5; step += 1) {
-    shapes.push(
-      ...carving(left + 3 + step, panelTop + 7 - step, 2),
-      ...carving(left + 3 + step, panelTop + 8 - step, 4),
-    );
-  }
+  const openingLeft = left + PILASTER_WIDTH;
+  const openingRight = right - PILASTER_WIDTH;
   shapes.push(
-    ...carving(left + 3, panelTop + 3, 2),
-    ...carving(left + 4, panelTop + 3, 2),
-    ...carving(left + 3, panelTop + 4, 4),
+    ...parquet({
+      x: openingLeft,
+      y: spring,
+      width: openingRight - openingLeft,
+      height: floorEnd - spring,
+    }),
+    pattern(Math.round(centre) - 7, blockTop + 4, KEYSTONE, tones("wood", "012345678")),
+    ...pilaster(left, spring, floorEnd),
+    ...pilaster(right - PILASTER_WIDTH, spring, floorEnd),
   );
-  for (let y = panelTop; y < floorEnd; y += 1) {
-    const span = archOpeningSpan(centre, openingHalf, spring, rise, y);
-    if (span === null) {
-      continue;
-    }
-    shapes.push(...parquet({ x: span.left, y, width: span.right - span.left, height: 1 }));
-    shapes.push(pixel(span.left - 1, y, "wood", 1), pixel(span.right, y, "wood", 1));
-    const above = archOpeningSpan(centre, openingHalf, spring, rise, y - 1);
-    shapes.push(
-      ...(above === null
-        ? [rect(span.left, y - 1, span.right - span.left, 1, "wood", 1)]
-        : edgeSteps(above, span, y - 1, 1)),
-    );
-  }
-  shapes.push(
-    rect(Math.round(centre) - 16, floorEnd - 1, 32, 1, "parquet", 0),
-    pattern(Math.round(centre) - 5, panelTop - 1, KEYSTONE, tones("wood", "01234")),
-    ...archColumn(left, capital, floorEnd, false),
-    ...archColumn(right - columnWidth, capital, floorEnd, true),
-  );
-  return shapes;
-}
-
-function edgeSteps(
-  above: { left: number; right: number },
-  span: { left: number; right: number },
-  y: number,
-  tone: Shade,
-): Shape[] {
-  const shapes: Shape[] = [];
-  for (let x = span.left; x < above.left; x += 1) {
-    shapes.push(pixel(x, y, "wood", tone));
-  }
-  for (let x = above.right; x < span.right; x += 1) {
-    shapes.push(pixel(x, y, "wood", tone));
-  }
   return shapes;
 }
 

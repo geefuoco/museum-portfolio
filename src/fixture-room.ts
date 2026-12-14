@@ -8,24 +8,21 @@ import { lifePainting, tutorPainting } from "./core/paintings";
 import { wallHanging, type Painting } from "./core/wall-hangings";
 import {
   barrelPlant,
-  castShadow,
+  enclosureFootY,
   floorBench,
+  floorBenchFootY,
   pedestal,
+  pedestalFootY,
   pedestalTop,
   receptionDesk,
+  receptionDeskFootY,
   ropedEnclosure,
   sideBench,
+  sideBenchFootY,
   signStand,
+  softShadow,
 } from "./core/furniture";
-import {
-  DETAIL_SCALE,
-  createFrame,
-  drawShapes,
-  ninefoldShades,
-  overlayFiveShadeWorld,
-  type MaterialFrame,
-  type Shape,
-} from "./core/raster";
+import { createFrame, drawShapes, type MaterialFrame, type Shape } from "./core/raster";
 
 export const FIXTURE_WIDTH = 640;
 export const FIXTURE_HEIGHT = 360;
@@ -35,10 +32,10 @@ export const WINDOW_TOP = 26;
 export const WINDOW_SIZE = { width: 40, height: 28 } as const;
 export const ARCH_SPAN = { left: 274, right: 366 } as const;
 export const BACK_WALL = { top: 26, wainscotTop: 72, floorTop: 102 } as const;
-const PAINTING_CANVAS = { width: 48, height: 32 } as const;
-const HUNG_PAINTINGS: readonly { at: Point; painting: Painting }[] = [
-  { at: { x: 136, y: 28 }, painting: (width, height) => lifePainting(width, height, 6, 93) },
-  { at: { x: 448, y: 28 }, painting: tutorPainting },
+const PAINTING_CANVAS = { width: 40, height: 26 } as const;
+const HUNG_PAINTINGS: readonly { betweenWindows: [number, number]; painting: Painting }[] = [
+  { betweenWindows: [0, 1], painting: (width, height) => lifePainting(width, height, 10, 8) },
+  { betweenWindows: [2, 3], painting: tutorPainting },
 ];
 export const ROOM_BOUNDS = { left: 18, right: 622, top: 16, bottom: 340, chamfer: 38 } as const;
 export const BOTTOM_DOOR = { left: 288, right: 352 } as const;
@@ -52,14 +49,6 @@ function belowWindow(window: number, offset: Point): Point {
   return { x: Math.round(centre) + offset.x, y: BACK_WALL.floorTop + offset.y };
 }
 
-function half(point: Point): Point {
-  return { x: point.x / 2, y: point.y / 2 };
-}
-
-function twice(point: Point): Point {
-  return { x: point.x * 2, y: point.y * 2 };
-}
-
 export const PEDESTALS: readonly { at: Point; holds: string }[] = [
   { at: belowWindow(0, { x: 0, y: 58 }), holds: "crown" },
   { at: belowWindow(1, { x: 0, y: 124 }), holds: "crystal" },
@@ -68,7 +57,7 @@ export const PEDESTALS: readonly { at: Point; holds: string }[] = [
   { at: belowWindow(3, { x: 0, y: 150 }), holds: "amphora" },
 ];
 export const PEDESTAL_TOPS: Readonly<Record<string, Point>> = Object.fromEntries(
-  PEDESTALS.map((stand) => [stand.holds, twice(pedestalTop(half(stand.at)))]),
+  PEDESTALS.map((stand) => [stand.holds, pedestalTop(stand.at)]),
 );
 export const ROPED_PEDESTALS: readonly string[] = ["crown", "crystal", "armillary", "amphora"];
 export const SIDE_BENCHES: readonly Point[] = [
@@ -94,7 +83,9 @@ const DAYLIGHT_SUN = {
   floorRamps: ["parquet"],
   warmth: 2,
   airWarmth: 1,
-  airHaze: 0.75,
+  airHaze: 0.8,
+  airFade: 0.15,
+  floorHaze: 0.3,
   airRamps: ["plaster", "wood", "parquet"],
 } as const;
 const DAYLIGHT_SPOTLIGHT_POOL = {
@@ -114,105 +105,81 @@ const DAYLIGHT_SPOTLIGHT_ON_DISPLAY = {
   lights: RAMP_NAMES.filter((ramp) => ramp !== "parquet"),
 } as const;
 
-function fiveShadeLayer(frame: MaterialFrame, draw: (world: MaterialFrame) => void): void {
-  const world = createFrame(FIXTURE_WIDTH / DETAIL_SCALE, FIXTURE_HEIGHT / DETAIL_SCALE);
-  draw(world);
-  overlayFiveShadeWorld(frame, world);
-}
-
-function drawArchitecture(world: MaterialFrame): void {
+function drawArchitecture(frame: MaterialFrame): void {
   drawShapes(
-    world,
+    frame,
     galleryArchitecture({
-      width: FIXTURE_WIDTH / 2,
-      height: FIXTURE_HEIGHT / 2,
-      room: {
-        left: ROOM_BOUNDS.left / 2,
-        right: ROOM_BOUNDS.right / 2,
-        top: ROOM_BOUNDS.top / 2,
-        bottom: ROOM_BOUNDS.bottom / 2,
-        chamfer: ROOM_BOUNDS.chamfer / 2,
-      },
-      backWall: {
-        top: BACK_WALL.top / 2,
-        wainscotTop: BACK_WALL.wainscotTop / 2,
-        floorTop: BACK_WALL.floorTop / 2,
-      },
-      sideWallDepth: SIDE_WALL_DEPTH / 2,
-      windows: {
-        centres: WINDOW_CENTRES.map((centre) => centre / 2),
-        top: WINDOW_TOP / 2,
-        width: WINDOW_SIZE.width / 2,
-        height: WINDOW_SIZE.height / 2,
-      },
-      arch: { left: ARCH_SPAN.left / 2, right: ARCH_SPAN.right / 2 },
-      bottomDoor: { left: BOTTOM_DOOR.left / 2, right: BOTTOM_DOOR.right / 2 },
+      width: FIXTURE_WIDTH,
+      height: FIXTURE_HEIGHT,
+      room: ROOM_BOUNDS,
+      backWall: BACK_WALL,
+      sideWallDepth: SIDE_WALL_DEPTH,
+      windows: { centres: WINDOW_CENTRES, top: WINDOW_TOP, ...WINDOW_SIZE },
+      arch: ARCH_SPAN,
+      bottomDoor: BOTTOM_DOOR,
     }),
   );
 }
 
-function drawHangings(world: MaterialFrame): void {
-  const canvas = { width: PAINTING_CANVAS.width / 2, height: PAINTING_CANVAS.height / 2 };
-  for (const { at, painting } of HUNG_PAINTINGS) {
-    drawShapes(world, wallHanging(painting, canvas).shapes, half(at));
+function drawHangings(frame: MaterialFrame): void {
+  for (const { betweenWindows, painting } of HUNG_PAINTINGS) {
+    const hanging = wallHanging(painting, PAINTING_CANVAS);
+    const [left, right] = betweenWindows.map((window) => belowWindow(window, { x: 0, y: 0 }).x);
+    const centreX = ((left ?? 0) + (right ?? 0)) / 2;
+    const plasterHeight = BACK_WALL.wainscotTop - BACK_WALL.top;
+    drawShapes(frame, hanging.shapes, {
+      x: Math.round(centreX - hanging.width / 2),
+      y: BACK_WALL.top + Math.floor((plasterHeight - hanging.height) / 2),
+    });
   }
-}
-
-function shadow(frame: MaterialFrame, x: number, y: number, width: number, height: number): void {
-  castShadow(frame, { x: x * 2, y: y * 2, width: width * 2, height: height * 2 }, 2);
 }
 
 function drawShadows(frame: MaterialFrame): void {
-  for (const at of SIDE_BENCHES.map(half)) {
-    shadow(frame, at.x - 6, at.y + 9, 15, 9);
+  for (const at of SIDE_BENCHES) {
+    softShadow(frame, { x: at.x - 13, y: at.y + 26, width: 28, height: 16 });
   }
-  for (const at of FLOOR_BENCHES.map(half)) {
-    shadow(frame, at.x - 16, at.y + 1, 34, 7);
+  for (const at of FLOOR_BENCHES) {
+    softShadow(frame, { x: at.x - 33, y: at.y + 4, width: 68, height: 14 });
   }
-  for (const foot of SIGN_STANDS.map(half)) {
-    shadow(frame, foot.x - 5, foot.y - 3, 12, 5);
+  for (const foot of SIGN_STANDS) {
+    softShadow(frame, { x: foot.x - 10, y: foot.y - 5, width: 22, height: 9 });
   }
-  const plant = half(BARREL_PLANT);
-  shadow(frame, plant.x - 7, plant.y - 3, 16, 6);
-  const desk = half(RECEPTION_DESK);
-  shadow(frame, desk.x - 1, desk.y + 20, 33, 8);
-  for (const at of PEDESTALS.map((stand) => half(stand.at))) {
-    shadow(frame, at.x - 12, at.y + 9, 27, 9);
+  softShadow(frame, { x: BARREL_PLANT.x - 14, y: BARREL_PLANT.y - 6, width: 30, height: 11 });
+  softShadow(frame, { x: RECEPTION_DESK.x - 2, y: RECEPTION_DESK.y + 40, width: 64, height: 14 });
+  for (const { at } of PEDESTALS) {
+    softShadow(frame, { x: at.x - 25, y: at.y + 18, width: 52, height: 16 });
   }
 }
 
-function drawFurniture(world: MaterialFrame): void {
-  const desk = half(RECEPTION_DESK);
-  const plant = half(BARREL_PLANT);
+function drawFurniture(frame: MaterialFrame): void {
   const pieces: { footY: number; shapes: Shape[] }[] = [
-    ...SIDE_BENCHES.map(half).map((at) => ({ footY: at.y + 16, shapes: sideBench(at) })),
-    ...FLOOR_BENCHES.map(half).map((at) => ({ footY: at.y + 5, shapes: floorBench(at) })),
-    ...SIGN_STANDS.map(half).map((foot) => ({ footY: foot.y, shapes: signStand(foot) })),
-    { footY: plant.y, shapes: barrelPlant(plant) },
-    { footY: desk.y + 24, shapes: receptionDesk(desk) },
-    ...PEDESTALS.map(({ at: native, holds }) => {
-      const at = half(native);
+    ...SIDE_BENCHES.map((at) => ({ footY: sideBenchFootY(at), shapes: sideBench(at) })),
+    ...FLOOR_BENCHES.map((at) => ({ footY: floorBenchFootY(at), shapes: floorBench(at) })),
+    ...SIGN_STANDS.map((foot) => ({ footY: foot.y, shapes: signStand(foot) })),
+    { footY: BARREL_PLANT.y, shapes: barrelPlant(BARREL_PLANT) },
+    { footY: receptionDeskFootY(RECEPTION_DESK), shapes: receptionDesk(RECEPTION_DESK) },
+    ...PEDESTALS.map(({ at, holds }) => {
       if (!ROPED_PEDESTALS.includes(holds)) {
-        return { footY: at.y + 14, shapes: pedestal(at) };
+        return { footY: pedestalFootY(at), shapes: pedestal(at) };
       }
       const enclosure = ropedEnclosure(at);
       return {
-        footY: at.y + 21,
+        footY: enclosureFootY(at),
         shapes: [...enclosure.behind, ...pedestal(at), ...enclosure.inFront],
       };
     }),
   ];
   pieces.sort((a, b) => a.footY - b.footY);
   for (const piece of pieces) {
-    drawShapes(world, piece.shapes);
+    drawShapes(frame, piece.shapes);
   }
 }
 
-function drawCuriosities(world: MaterialFrame): void {
+function drawCuriosities(frame: MaterialFrame): void {
   for (const stand of PEDESTALS) {
     const top = PEDESTAL_TOPS[stand.holds];
     if (top && isCuriosityKind(stand.holds)) {
-      drawShapes(world, curiosityShapes(stand.holds), half(top));
+      drawShapes(frame, curiosityShapes(stand.holds), top);
     }
   }
 }
@@ -222,16 +189,16 @@ function drawAvatar(frame: MaterialFrame): void {
     x: AVATAR_STANDS_AT.x - AVATAR_FEET.x,
     y: AVATAR_STANDS_AT.y - AVATAR_FEET.y,
   };
-  drawShapes(frame, ninefoldShades(avatarShapes({ facing: "down", walkPhase: null })), topLeft);
+  drawShapes(frame, avatarShapes({ facing: "down", walkPhase: null }), topLeft);
 }
 
 export function fixtureRoomFrame(): MaterialFrame {
   const frame = createFrame(FIXTURE_WIDTH, FIXTURE_HEIGHT);
-  fiveShadeLayer(frame, drawArchitecture);
-  fiveShadeLayer(frame, drawHangings);
+  drawArchitecture(frame);
+  drawHangings(frame);
   drawShadows(frame);
-  fiveShadeLayer(frame, drawFurniture);
-  fiveShadeLayer(frame, drawCuriosities);
+  drawFurniture(frame);
+  drawCuriosities(frame);
   drawAvatar(frame);
   return frame;
 }

@@ -51,3 +51,41 @@ Left / differs from ref:
 - Haze still pales objects in shafts (armillary most); ref objects stay saturated.
 - Ref curiosities are about 20-30% larger (skull, armillary, crown); ours stay smaller to keep open floor.
 - Desk shape is boxy vs the ref's curved L counter; plant fern less feathery.
+
+# Iteration 3 (640x360, 9 shades)
+
+Owner: agent "props". Same files as iteration 2, plus a new helper module `src/core/sculpt.ts` (outlined pixel masks, lathe/sphere shading, polygons) used by furniture and curiosities.
+
+## Measurements from the ref at 640 scale (1 native = 2.1 ref px)
+
+- Pedestal 43 wide, 52 tall: top face about 18 rows, lip 4, body 21 with recessed panel and framed plaque (about 17x7), base 6.
+- Stanchion 30 tall: ball 7 wide, post 3 wide, foot 13 wide (incl. outline). Posts 66 apart; back feet 30 below the pedestal top, front feet 60 below. Rope 3 rows, attaches just below the ball, front sag about 7.
+- Crown about 25x20 on a 34x14 cushion; crystal cluster about 36x44; skull about 44x34 on a rod; armillary about 34x42 incl. stand; amphora about 28x38.
+- Floor bench about 62x26; side bench about 22x58; sign card about 22x16 on a post; barrel about 22x18 with a fern about 46x36; desk about 58x50.
+
+## Plan
+
+Skip a literal 2x conversion and write each piece directly at 640 with 9 shades (it would be thrown away in step 2). Draw directly on the frame in `fixtureRoomFrame` (no `fiveShadeLayer` for props). Pedestal anchor `at` keeps the same meaning (lighting reads it). Then iterate visually.
+
+## Log
+
+### 2026-12-13, iteration 3 session 1
+
+- New `src/core/sculpt.ts`: pixel cell maps with an automatic 1px outline (`outlined`), `lathe` (round objects shaded across their width, per-row bias), `ellipseCells`, `polygonCells`, `rounded`/`lit` (light from upper-left front), `star`. Furniture and curiosities are now drawn at 640 with 9 shades directly on the frame. `half`, `twice`, `fiveShadeLayer` removed from fixture-room.ts (props were the last users). `shadow()` replaced by `softShadow` (two nested `castShadow` ellipses, depth 1 each).
+- Outline is now `ink` 5 (not `wood` 0): the haze lights `wood`, which washed object outlines in the shafts. Skull holes/mouth and crown interior use `hair` for the same reason.
+- `iter3-props-1`: first native pass. Stanchion feet read as cones, armillary mush (hazed outlines), fern a solid bush.
+- `iter3-props-2`: ink outlines, stanchion with ball, collar, post, small dome and flat disc foot. Armillary readable.
+- `iter3-props-3`: narrower crown points so the dark interior shows, bigger skull openings.
+- `iter3-props-4`: fern rebuilt as tapered leaves with notched edges, light upper side, dark midrib. Reads as a fern now.
+- `iter3-props-5`: crystal cluster narrowed (side crystals lean 22-24 degrees) and armillary pointer shortened to match ref sizes. Tests rewritten (furniture, curiosities, new sculpt test): sizes checked against ref measurements within 15%, worked pixel positions for pedestal/stanchion/enclosure.
+- `iter3-props-6`: reception desk rebuilt: rounded hutch at back left with a leaning paper, counter top with grain and a rounded front-left corner, front face with a curved-side highlight and recessed panel, register on the right.
+- `iter3-props-7`/`-8`: fern fronds arch up and droop at the tips; centre frond removed. All 133 unit tests pass, lint/tsc clean for my files.
+
+Left / differs from ref (end of session 1):
+
+- Crown reads smaller and flatter than the ref's; the dark interior between points barely shows.
+- Skull openings read as a row of beads; ref has irregular, larger openings and a more sculpted cranium.
+- Armillary is still busy where rings cross; ref shows fewer, cleaner rings.
+- Amphora painted band is low contrast at 2x screen scale; handles could rise higher from the rim.
+- Desk is still more boxy than the ref's curved L counter; fern leaflets less separated than the ref.
+- Lighting (not props): haze still pales the curiosities in the shafts, checker dither at band edges on pedestal tops.

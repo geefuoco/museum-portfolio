@@ -74,6 +74,7 @@ export interface Sunlight {
   warmth?: number;
   airWarmth?: number;
   airHaze?: number;
+  airFade?: number;
   floorHaze?: number;
 }
 
@@ -141,6 +142,7 @@ export function sunlitWindow(window: WallWindow, sunlight: Sunlight): Beam[] {
       ...(sunlight.airRamps === undefined ? {} : { lights: sunlight.airRamps }),
       ...optional("warmth", sunlight.airWarmth ?? sunlight.warmth),
       ...optional("haze", sunlight.airHaze),
+      ...optional("fadeStart", sunlight.airFade),
     },
     {
       ...sunlitFloorPatch(window, sunlight.sun),

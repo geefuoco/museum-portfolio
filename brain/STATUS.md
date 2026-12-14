@@ -2,19 +2,25 @@
 
 Updated 2026-12-13.
 
-## Current: iteration 3, redraw at 640x360 with 9-shade ramps
+## Last finished: iteration 3, 640x360 with 9-shade ramps
 
-Foundation committed (see DECISIONS.md, iteration 3). Everything still renders through the bridge, so the app looks like iteration 2. Next: agents convert their areas to native 640 coordinates and 9 shades, drawing directly on the frame instead of through `fiveShadeLayer`, then redraw with reference-level detail.
+Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typecheck, lint, 131 unit tests, 4 e2e (snapshot updated). The temporary five-shade bridge is deleted; everything draws natively at 640x360.
 
-| Area                 | Files                                                                   | State                     |
-| -------------------- | ----------------------------------------------------------------------- | ------------------------- |
-| Foundation           | palette, raster bridge, renderer grid, fixture constants                | done (iter3-foundation-1) |
-| Room                 | architecture.ts, drawArchitecture                                       | pending                   |
-| Props                | furniture.ts, curiosities.ts, drawShadows/drawFurniture/drawCuriosities | pending                   |
-| Paintings and Avatar | paintings.ts, wall-hangings.ts, avatar.ts, drawHangings, drawAvatar     | pending                   |
-| Lighting tune        | lighting block of fixture-room.ts, lighting.ts, renderer                | pending, after the others |
+- Room (`visual/areas/room.md`): 32px parquet blocks of 4 planks, 10px rim with bevel, panelled wainscot, framed windows, moulded arch with keystone and capitals.
+- Props (`visual/areas/props.md`): new `src/core/sculpt.ts` helpers (auto outline, round shading, polygons, sparkles); every prop and curiosity redrawn at ref size; prop outlines use `ink` 5 so haze on `wood` does not wash them out.
+- Figures (`visual/areas/figures.md`): gilt frames with bevel and plaque, crisper Exhibit paintings centred between window pairs, Avatar redrawn in 9 shades.
+- Lighting: shafts now fade from the window down (`airFade`), floor patches get a little haze (`floorHaze`).
 
-## Last finished: iteration 2 of the Museum visuals, branch `stylized-pixel-renderer`
+## Next: iteration 4 candidates (not started)
+
+1. Back wall is taller than the ref (plaster 26-72 vs about 25-61); shrinking it means moving the paintings with it.
+2. Crown looks small and flat; skull openings read as beads; armillary busy where rings cross; amphora band low contrast.
+3. Desk is boxier than the ref's curved L counter; fern leaflets less separated.
+4. Avatar is 46px tall vs about 37px for the ref characters.
+5. Arch ring outer edge is stair-stepped.
+6. Sunlit floor patches read as hard rectangles; consider softer edges or panes.
+
+## Earlier: iteration 2 of the Museum visuals, branch `stylized-pixel-renderer`
 
 Committed. Final shot: `shots/iter2-integrate-5.png` (side-by-side via `tools/shoot.sh`). All checks green: typecheck, lint, format, 116 unit tests, 4 e2e (snapshot updated).
 

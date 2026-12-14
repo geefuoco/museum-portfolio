@@ -23,8 +23,6 @@ export interface MaterialFrame {
 
 const NOTHING_DRAWN = 0;
 
-export const DETAIL_SCALE = 2;
-
 export function createFrame(width: number, height: number): MaterialFrame {
   return {
     width,
@@ -32,46 +30,6 @@ export function createFrame(width: number, height: number): MaterialFrame {
     ramps: new Uint8Array(width * height),
     shades: new Uint8Array(width * height),
   };
-}
-
-export function enlargeFrame(world: MaterialFrame, factor: number): MaterialFrame {
-  const detail = createFrame(world.width * factor, world.height * factor);
-  for (let y = 0; y < detail.height; y += 1) {
-    for (let x = 0; x < detail.width; x += 1) {
-      const from = Math.floor(y / factor) * world.width + Math.floor(x / factor);
-      const to = y * detail.width + x;
-      detail.ramps[to] = world.ramps[from] ?? NOTHING_DRAWN;
-      detail.shades[to] = world.shades[from] ?? 0;
-    }
-  }
-  return detail;
-}
-
-export function overlayFiveShadeWorld(detail: MaterialFrame, world: MaterialFrame): void {
-  const enlarged = enlargeFrame(world, DETAIL_SCALE);
-  for (let index = 0; index < enlarged.ramps.length; index += 1) {
-    const ramp = enlarged.ramps[index] ?? NOTHING_DRAWN;
-    if (ramp !== NOTHING_DRAWN) {
-      detail.ramps[index] = ramp;
-      detail.shades[index] = (enlarged.shades[index] ?? 0) * 2;
-    }
-  }
-}
-
-function ninefold(material: Material): Material {
-  return { ramp: material.ramp, shade: (material.shade * 2) as Shade };
-}
-
-export function ninefoldShades(shapes: readonly Shape[]): Shape[] {
-  return shapes.map((shape) => {
-    if (shape.kind === "pattern") {
-      const legend = Object.fromEntries(
-        Object.entries(shape.legend).map(([key, material]) => [key, ninefold(material)]),
-      );
-      return { ...shape, legend };
-    }
-    return { ...shape, material: ninefold(shape.material) };
-  });
 }
 
 export function materialAt(frame: MaterialFrame, x: number, y: number): Material | undefined {
