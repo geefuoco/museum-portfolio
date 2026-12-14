@@ -15,10 +15,10 @@ export const NATIVE_WIDTH = WORLD_WIDTH * DETAIL_SCALE;
 export const NATIVE_HEIGHT = WORLD_HEIGHT * DETAIL_SCALE;
 export const MAX_LAMPS = 16;
 export const MAX_BEAMS = 12;
-export const WARM_LIGHT_SHADE = 1;
+export const WARM_LIGHT_SHADE = 2;
 export const WARM_TINT_BANDS = 6;
 export const BAND_EDGE_DITHER_WIDTH = 0.5;
-export const HAZE_LIGHT_SHADE = 3;
+export const HAZE_LIGHT_SHADE = 6;
 export const HAZE_STEPS = 8;
 
 export class WebGLUnavailableError extends Error {
@@ -63,7 +63,6 @@ const float bayer4x4[16] = float[16](
 
 uniform usampler2D materialFrame;
 uniform sampler2D palette;
-const int DETAIL_SCALE = ${DETAIL_SCALE};
 uniform ivec2 nativeSize;
 uniform vec2 viewportOrigin;
 uniform float pixelScale;
@@ -210,10 +209,9 @@ void main() {
     return;
   }
 
-  ivec2 worldPixel = nativePixel / DETAIL_SCALE;
-  vec2 worldPixelCentre = vec2(worldPixel) + 0.5;
-  float threshold = ditherThreshold(worldPixel);
-  vec3 addedLight = addedLightAt(worldPixelCentre, ramp);
+  vec2 nativePixelCentre = vec2(nativePixel) + 0.5;
+  float threshold = ditherThreshold(nativePixel);
+  vec3 addedLight = addedLightAt(nativePixelCentre, ramp);
   float litShade = ditheredBand(float(baseShade) + ambient + addedLight.x, threshold);
   int shade = clamp(int(litShade), DEEPEST_SHADE, BRIGHTEST_SHADE);
   float tintBand = clamp(ditheredBand(addedLight.y, threshold), 0.0, WARM_TINT_BANDS) / WARM_TINT_BANDS;

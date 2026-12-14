@@ -2,6 +2,18 @@
 
 Updated 2026-12-13.
 
+## Current: iteration 3, redraw at 640x360 with 9-shade ramps
+
+Foundation committed (see DECISIONS.md, iteration 3). Everything still renders through the bridge, so the app looks like iteration 2. Next: agents convert their areas to native 640 coordinates and 9 shades, drawing directly on the frame instead of through `fiveShadeLayer`, then redraw with reference-level detail.
+
+| Area                 | Files                                                                   | State                     |
+| -------------------- | ----------------------------------------------------------------------- | ------------------------- |
+| Foundation           | palette, raster bridge, renderer grid, fixture constants                | done (iter3-foundation-1) |
+| Room                 | architecture.ts, drawArchitecture                                       | pending                   |
+| Props                | furniture.ts, curiosities.ts, drawShadows/drawFurniture/drawCuriosities | pending                   |
+| Paintings and Avatar | paintings.ts, wall-hangings.ts, avatar.ts, drawHangings, drawAvatar     | pending                   |
+| Lighting tune        | lighting block of fixture-room.ts, lighting.ts, renderer                | pending, after the others |
+
 ## Last finished: iteration 2 of the Museum visuals, branch `stylized-pixel-renderer`
 
 Committed. Final shot: `shots/iter2-integrate-5.png` (side-by-side via `tools/shoot.sh`). All checks green: typecheck, lint, format, 116 unit tests, 4 e2e (snapshot updated).

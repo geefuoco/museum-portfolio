@@ -13,3 +13,10 @@ Appended. Each entry: date, decision, why, who decided.
 - **Sun direction is near straight behind the back wall** (`sideways` about 0), so shafts are vertical, widening with distance. Orchestrating agent, from the physics argument in `visual/diagnosis.md`.
 - **Haze only falls on the ramps a light is limited to.** Air shafts haze plaster, wood and parquet, not the objects, so objects in the light keep their colour like the reference. Slightly less physical than haze over everything; chosen for readability. Orchestrator.
 - **`brain/` is excluded from eslint.** It holds tooling scripts, not app code. Orchestrator.
+
+## 2026-12-13 (iteration 3)
+
+- **Why iteration 2 still looked way off: resolution and shade count.** Zooming the reference shows its smallest details (crown points, gem, outlines) are about 2 reference px, so its effective canvas is about 640x360, not 320x180. It also uses soft in-object gradients our 5-shade ramps cannot express. User asked whether resolution was the constraint; it was.
+- **The world is drawn at 640x360, and light and dither run on that grid.** User approved. The old 320x180 world + 2x detail layer split goes away once every drawing function is converted.
+- **Ramps have 9 shades.** User approved "about 8"; 9 was chosen because the old shade s maps exactly to 2s (old colours kept at even shades, in-betweens interpolated), so old art converts without colour change. Neutral shade is 4. Lighting strengths are in shade units, so they doubled.
+- **Temporary bridge while converting:** `overlayFiveShadeWorld` (draw a 320x180, 5-shade layer and composite it onto the 640 frame) and `ninefoldShades` (double shades of shapes already at 640, used for the Avatar) in `src/core/raster.ts`. Delete both, plus `half`/`twice`/`fiveShadeLayer`/`shadow` in `src/fixture-room.ts`, once nothing uses them. Orchestrator.

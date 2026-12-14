@@ -5,6 +5,8 @@ import {
   drawShapes,
   enlargeFrame,
   materialAt,
+  overlayFiveShadeWorld,
+  ninefoldShades,
   type MaterialFrame,
   type Shape,
 } from "./raster";
@@ -126,5 +128,30 @@ describe("drawing shapes", () => {
     const detail = enlargeFrame(world, 2);
     expect(picture(detail)).toEqual(["..vv", "..vv"]);
     expect(materialAt(detail, 3, 1)).toEqual(velvet);
+  });
+
+  it("overlays a five-shade world layer onto a detail frame, doubling its shades and keeping what it leaves undrawn", () => {
+    const detail = createFrame(4, 2);
+    drawShapes(detail, [{ kind: "rect", x: 0, y: 0, width: 4, height: 2, material: stone }]);
+    const world = createFrame(2, 1);
+    drawShapes(world, [{ kind: "pixel", x: 1, y: 0, material: { ramp: "velvet", shade: 3 } }]);
+    overlayFiveShadeWorld(detail, world);
+    expect(materialAt(detail, 0, 0)).toEqual(stone);
+    expect(materialAt(detail, 2, 0)).toEqual({ ramp: "velvet", shade: 6 });
+    expect(materialAt(detail, 3, 1)).toEqual({ ramp: "velvet", shade: 6 });
+  });
+
+  it("moves five-shade shapes onto the nine-shade ramps, patterns included", () => {
+    const frame = createFrame(3, 1);
+    drawShapes(
+      frame,
+      ninefoldShades([
+        { kind: "pixel", x: 0, y: 0, material: { ramp: "stone", shade: 4 } },
+        { kind: "pattern", x: 1, y: 0, rows: ["ab"], legend: { a: velvet, b: stone } },
+      ]),
+    );
+    expect(materialAt(frame, 0, 0)).toEqual({ ramp: "stone", shade: 8 });
+    expect(materialAt(frame, 1, 0)).toEqual({ ramp: "velvet", shade: 6 });
+    expect(materialAt(frame, 2, 0)).toEqual({ ramp: "stone", shade: 4 });
   });
 });

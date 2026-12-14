@@ -4,11 +4,11 @@ export interface Rgb {
   b: number;
 }
 
-export const SHADES_PER_RAMP = 5;
+export const SHADES_PER_RAMP = 9;
 
-export type Shade = 0 | 1 | 2 | 3 | 4;
+export type Shade = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
-export const NEUTRAL_SHADE: Shade = 2;
+export const NEUTRAL_SHADE: Shade = 4;
 
 export const RAMP_NAMES = [
   "ink",
@@ -45,8 +45,20 @@ function hex(value: string): Rgb {
   return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
 }
 
-function ramp(...shades: [string, string, string, string, string]): readonly Rgb[] {
-  return shades.map(hex);
+function between(dark: Rgb, light: Rgb): Rgb {
+  return {
+    r: Math.round((dark.r + light.r) / 2),
+    g: Math.round((dark.g + light.g) / 2),
+    b: Math.round((dark.b + light.b) / 2),
+  };
+}
+
+function ramp(...keys: [string, string, string, string, string]): readonly Rgb[] {
+  const colours = keys.map(hex);
+  return colours.flatMap((colour, index) => {
+    const next = colours[index + 1];
+    return next ? [colour, between(colour, next)] : [colour];
+  });
 }
 
 export const LAMPLIGHT_RAMPS: Readonly<Record<RampName, readonly Rgb[]>> = {

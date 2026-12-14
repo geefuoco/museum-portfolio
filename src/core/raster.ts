@@ -47,6 +47,33 @@ export function enlargeFrame(world: MaterialFrame, factor: number): MaterialFram
   return detail;
 }
 
+export function overlayFiveShadeWorld(detail: MaterialFrame, world: MaterialFrame): void {
+  const enlarged = enlargeFrame(world, DETAIL_SCALE);
+  for (let index = 0; index < enlarged.ramps.length; index += 1) {
+    const ramp = enlarged.ramps[index] ?? NOTHING_DRAWN;
+    if (ramp !== NOTHING_DRAWN) {
+      detail.ramps[index] = ramp;
+      detail.shades[index] = (enlarged.shades[index] ?? 0) * 2;
+    }
+  }
+}
+
+function ninefold(material: Material): Material {
+  return { ramp: material.ramp, shade: (material.shade * 2) as Shade };
+}
+
+export function ninefoldShades(shapes: readonly Shape[]): Shape[] {
+  return shapes.map((shape) => {
+    if (shape.kind === "pattern") {
+      const legend = Object.fromEntries(
+        Object.entries(shape.legend).map(([key, material]) => [key, ninefold(material)]),
+      );
+      return { ...shape, legend };
+    }
+    return { ...shape, material: ninefold(shape.material) };
+  });
+}
+
 export function materialAt(frame: MaterialFrame, x: number, y: number): Material | undefined {
   if (!isInside(frame, x, y)) {
     return undefined;
