@@ -28,3 +28,4 @@ Newest at the bottom. Date, who, what.
 - orchestrator: trimmed docs/art-direction.md to the target look and reference workflow; moved the drawing rules to context/rendering-today.md as non-binding.
 - orchestrator: started iteration 4 (see STATUS.md plan).
 - orchestrator: built tools/compare.mjs. Iter3 measures: colour matches ref, but floor/wainscot ~2x busier and shafts too cream. Written to visual/measurements.md. This overturns the colour hypothesis in iteration-3-review.md.
+- orchestrator: launched iteration 4 agents light (shafts, pools, palette, renderer), props (chunkier props, Avatar size), room (calmer texture, back wall, paintings placement). Uncommitted work during this step is theirs; notes in visual/areas/{lighting,props,room}.md.
