@@ -25,3 +25,4 @@ Newest at the bottom. Date, who, what.
 - user: iteration 3 is "still way, way off". Usage likely to run out this session; asked that everything be tracked in brain.
 - orchestrator: wrote `visual/iteration-3-review.md` (why it is still off, how to start iteration 4) and pointed STATUS.md at it.
 - orchestrator: removed docs/adr at the user's request; kept useful facts in context/former-adrs.md; removed ADR references across docs, CLAUDE.md, spec.md and eslint message.
+- orchestrator: trimmed docs/art-direction.md to the target look and reference workflow; moved the drawing rules to context/rendering-today.md as non-binding.

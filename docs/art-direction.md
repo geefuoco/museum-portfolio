@@ -1,15 +1,13 @@
 # Art direction
 
-The Museum ships no image assets for its world. Everything a Visitor sees in the Museum is drawn by the engine, in code, at a low native resolution and scaled up with hard square pixels. Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the code is written to match them. A reference is never copied into the build.
-
-Exhibit paintings, screenshots and videos are the exception: they are Exhibit data, not world art.
+Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the Museum is made to match them.
 
 ## The workflow
 
 1. Write the world brief and generate several style explorations.
 2. Pick one and **lock** it as `STYLE-REF`. Attach it to every later prompt.
 3. Generate the Rooms, lighting environments, Avatar, props and paintings, each with `STYLE-REF` attached. Lock the best result in each group and attach it too when generating anything related to it.
-4. Read the locked set into code: the colour ramps, the shape of each object, the light bands. Code is the shipped art; the references are the spec it is checked against.
+4. Match the Museum to the locked set: the references are the spec it is checked against.
 
 `STYLE-REF` is locked: `references/STYLE-REF.jpeg`. Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
 
@@ -18,7 +16,7 @@ Exhibit paintings, screenshots and videos are the exception: they are Exhibit da
 - A reference is locked only if it fits the world brief and still reads at 640×360.
 - Every generation after `STYLE-REF` attaches `STYLE-REF`, plus the locked reference of the thing it relates to (the Avatar sheet for Avatar poses, a Room for its lighting variants).
 - A locked reference is replaced, never edited around. If a new one replaces it, everything generated from the old one is checked again.
-- When a reference and the code disagree, the reference wins unless it would break the native resolution or the colour ramps.
+- When a reference and the Museum disagree, the reference wins, except that light stays physically consistent.
 
 ## Step 0: World brief
 
@@ -98,11 +96,6 @@ One per Exhibit.
 
 - `…A forgotten corner behind a curtain: a small brass plaque set into a foundation stone, faint light catching it, a hint of a secret.`
 
-## Step 3: Reading the references into code
+## Step 3: Matching the references
 
-- **Native resolution.** Everything is drawn into one 640×360 frame, which matches the reference, where one native pixel is about two reference pixels. The frame is scaled to the screen by a whole number, never smoothed.
-- **Colour ramps.** The palette is a set of named ramps (stone, plaster, wood, brass, velvet, skin, ...), each nine shades from deep shadow to highlight (five key colours with an interpolated shade between each pair). Ramps stay warm: shadows lean red-brown, highlights lean cream and yellow, so lighting stays in the world's colours. Every pixel is a ramp and a shade; nothing outside the ramps is ever drawn. The ramps in `src/core/palette.ts` are sampled from `STYLE-REF`.
-- **Shapes.** Each prop, Room part and the Avatar is a function that returns a list of shapes (rectangles, ellipses, lines, pixels) at native pixel size, each with a ramp and a shade. The shapes are copied from the locked reference by eye; the image itself is never imported.
-- **Lighting.** Shades are authored for neutral light. Lighting moves each pixel up or down its ramp: an ambient level for the Room, lamps (elliptical pools with a position, radii and strength) and sunlight (one sun direction per Room; each window gives a shaft in the air and a patch of panes on the floor where the sun lands, both widening and softening with distance). The shaft is drawn as haze: a dithered mix toward the light colour, so it reads as translucent light rather than a hard band. Light is physically consistent: the reference sets the look, not the physics. Lamps and beams can be limited to some ramps, so light brightens the floor and walls but not the objects in it, and lit floor and plaster also warm toward the light colour. The result is cut into bands, and band edges are dithered with a 4×4 Bayer pattern. Day, dusk and night are lighting data, not separate art. The band count and the dither look come from `LIGHT-REF`.
-- **Avatar.** Built from parts (head, hair, torso, arms, legs, shoes), drawn per facing, animated by a walk phase using the swing and bob read off the key poses.
-- **Checking.** A Playwright screenshot of a fixture Room is compared by eye with its locked reference when the look changes, and kept as the regression baseline.
+The locked references set the target look: materials, palette, shapes, outlines and mood. Light should be physically consistent (one sun direction, light that lands where it would), even where a reference is not. How the Museum draws this is open; current state and decisions are in `brain/`.
