@@ -22,3 +22,4 @@ Appended. Each entry: date, decision, why, who decided.
 - **Temporary bridge while converting:** `overlayFiveShadeWorld` (draw a 320x180, 5-shade layer and composite it onto the 640 frame) and `ninefoldShades` (double shades of shapes already at 640, used for the Avatar) in `src/core/raster.ts`. Delete both, plus `half`/`twice`/`fiveShadeLayer`/`shadow` in `src/fixture-room.ts`, once nothing uses them. Orchestrator.
 - **Bridge removed; one pixel size everywhere.** The detail-layer exception in ADR 0001 is gone. Orchestrator.
 - **Prop outlines use `ink` 5, not `wood` 0**, because haze lights `wood` and washed outlines out in the shafts. Props agent.
+- **Open, for the user:** keep the Museum fully code-drawn (ADR 0001), or allow hand-made or generated pixel-art sprites to match STYLE-REF more closely. Not decided. See `visual/iteration-3-review.md`.

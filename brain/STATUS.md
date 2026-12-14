@@ -11,14 +11,11 @@ Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typechec
 - Figures (`visual/areas/figures.md`): gilt frames with bevel and plaque, crisper Exhibit paintings centred between window pairs, Avatar redrawn in 9 shades.
 - Lighting: shafts now fade from the window down (`airFade`), floor patches get a little haze (`floorHaze`).
 
-## Next: iteration 4 candidates (not started)
+## User verdict: still "way, way off" (2026-12-13)
 
-1. Back wall is taller than the ref (plaster 26-72 vs about 25-61); shrinking it means moving the paintings with it.
-2. Crown looks small and flat; skull openings read as beads; armillary busy where rings cross; amphora band low contrast.
-3. Desk is boxier than the ref's curved L counter; fern leaflets less separated.
-4. Avatar is 46px tall vs about 37px for the ref characters.
-5. Arch ring outer edge is stair-stepped.
-6. Sunlit floor patches read as hard rectangles; consider softer edges or panes.
+Read `visual/iteration-3-review.md` FIRST. It explains the likely reasons (global colour and value, timid light, prop scale, painterly reference vs procedural drawing, no objective measure) and how to start iteration 4: ask the user what reads most off, build an objective comparison tool, give one owner global colour and value, make the light bold, and raise the code-drawn vs sprites question.
+
+Smaller per-area gaps noted at the end of iteration 3: back wall taller than the ref; crown small and flat; skull holes read as beads; armillary busy; desk boxy; Avatar 46px vs about 37px; arch ring stair-stepped; sunlit floor patches are hard rectangles.
 
 ## Earlier: iteration 2 of the Museum visuals, branch `stylized-pixel-renderer`
 

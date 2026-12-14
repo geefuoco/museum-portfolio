@@ -4,7 +4,7 @@ Working memory for agents on this repo, so work survives interrupted sessions. C
 
 ## Resume here
 
-1. Read `STATUS.md`. It says what is in flight, what is done and what to do next.
+1. Read `STATUS.md`. It says what is in flight, what is done and what to do next. If it points at a review file, read that next.
 2. Read `DECISIONS.md` before changing direction. Do not re-litigate a decision there without a new reason from the user.
 3. For visual work, read `visual/diagnosis.md`, then the latest notes in `visual/areas/`.
 4. Append to `LOG.md` as you work (newest at the bottom, dated). Update `STATUS.md` whenever a step starts or finishes, not only at the end.
