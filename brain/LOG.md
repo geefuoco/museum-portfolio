@@ -26,3 +26,5 @@ Newest at the bottom. Date, who, what.
 - orchestrator: wrote `visual/iteration-3-review.md` (why it is still off, how to start iteration 4) and pointed STATUS.md at it.
 - orchestrator: removed docs/adr at the user's request; kept useful facts in context/former-adrs.md; removed ADR references across docs, CLAUDE.md, spec.md and eslint message.
 - orchestrator: trimmed docs/art-direction.md to the target look and reference workflow; moved the drawing rules to context/rendering-today.md as non-binding.
+- orchestrator: started iteration 4 (see STATUS.md plan).
+- orchestrator: built tools/compare.mjs. Iter3 measures: colour matches ref, but floor/wainscot ~2x busier and shafts too cream. Written to visual/measurements.md. This overturns the colour hypothesis in iteration-3-review.md.

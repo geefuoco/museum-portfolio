@@ -11,6 +11,18 @@ Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typechec
 - Figures (`visual/areas/figures.md`): gilt frames with bevel and plaque, crisper Exhibit paintings centred between window pairs, Avatar redrawn in 9 shades.
 - Lighting: shafts now fade from the window down (`airFade`), floor patches get a little haze (`floorHaze`).
 
+## Current: iteration 4 (started 2026-12-13)
+
+User: "start the next iteration, get as far as you can". Orchestrator proceeds without asking what reads most off (user is low on usage). Still code-drawn (sprites question open), but the old drawing rules are no longer binding (ADRs removed), so colours outside the ramps and smooth light are allowed.
+
+Plan:
+
+1. `tools/compare.mjs`: region colour/value/saturation difference vs STYLE-REF (objective score). Orchestrator.
+2. Agents in parallel: "colour-light" (palette, lighting, renderer, fixture lighting: global colour, contrast, bold golden shafts and pools), "props" (bigger, chunkier props, thicker outlines, crown/skull/armillary/desk/fern fixes, Avatar size), "room" (back wall height to ref, floor seam contrast, vignette, arch ring).
+3. Integrate, measure with compare.mjs, commit.
+
+State: step 1 done (`tools/compare.mjs`, results in `visual/measurements.md`: colour matches, texture is ~2x too busy, shafts too cream). Step 2 agents launched with those targets.
+
 ## User verdict: still "way, way off" (2026-12-13)
 
 Read `visual/iteration-3-review.md` FIRST. It explains the likely reasons (global colour and value, timid light, prop scale, painterly reference vs procedural drawing, no objective measure) and how to start iteration 4: ask the user what reads most off, build an objective comparison tool, give one owner global colour and value, make the light bold, and raise the code-drawn vs sprites question.
