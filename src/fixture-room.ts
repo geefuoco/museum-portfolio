@@ -227,15 +227,11 @@ function drawAvatar(frame: MaterialFrame): void {
 
 export function fixtureRoomFrame(): MaterialFrame {
   const frame = createFrame(FIXTURE_WIDTH, FIXTURE_HEIGHT);
-  fiveShadeLayer(frame, (world) => {
-    drawArchitecture(world);
-    drawHangings(world);
-  });
+  fiveShadeLayer(frame, drawArchitecture);
+  fiveShadeLayer(frame, drawHangings);
   drawShadows(frame);
-  fiveShadeLayer(frame, (world) => {
-    drawFurniture(world);
-    drawCuriosities(world);
-  });
+  fiveShadeLayer(frame, drawFurniture);
+  fiveShadeLayer(frame, drawCuriosities);
   drawAvatar(frame);
   return frame;
 }
