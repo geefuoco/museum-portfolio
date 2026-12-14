@@ -17,3 +17,14 @@ User verdict on 2026-12-13 after iteration 3 (commit c3e9f2d, shot `shots/iter3-
 3. **One owner for global colour and value** (palette ramps for parquet, wood, plaster, glow; overall contrast; vignette) before any more per-area detail work.
 4. **Make the light bold**: brighter golden shafts and saturated pools, still physically placed.
 5. **Open question for the user (one-way door):** keep everything code-drawn, or allow hand-made or generated pixel-art sprites for props and characters. If matching the reference closely is the goal, sprites may be the only realistic route. Do not decide this without the user.
+
+## Better tools (proposed 2026-12-14, awaiting the user's go-ahead)
+
+The user doubts code cannot reach the reference's detail. Agreed: the limit is the authoring method (agents placing rects and ellipses by eye from tiny crops), not code. Proposed, in order:
+
+1. **Trace tool**: crop each object from STYLE-REF (or a close-up reference), downsample to 640x360 scale, quantize each pixel to the nearest ramp and shade, emit a `pattern` shape (rows plus legend) into TypeScript. Agents then only clean up. Lighting still works since every pixel keeps ramp and shade. Needs a dev image library (`sharp` or `pngjs`).
+2. **Per-object score**: compare each rendered prop to its reference crop (for example SSIM) so every change is measured.
+3. **Close-up references**: generated props and Avatar sheets with STYLE-REF attached (see `docs/art-direction.md`), or pixel-art generators (PixelLab, Retro Diffusion) that output true pixel grids, as trace input.
+4. **Hand-made sprites** (Aseprite or LibreSprite plus a PNG-to-ramp importer): only if the user picks the sprites branch of the open decision.
+
+Recommended next: 1 and 2, starting with the crown, skull and desk.
