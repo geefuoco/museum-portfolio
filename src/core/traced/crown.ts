@@ -1,0 +1,75 @@
+import type { Material } from "../palette";
+import type { Shape } from "../raster";
+
+const LEGEND: Readonly<Record<string, Material>> = {
+  a: { ramp: "brass", shade: 4 },
+  b: { ramp: "brass", shade: 5 },
+  c: { ramp: "brass", shade: 3 },
+  d: { ramp: "brass", shade: 8 },
+  e: { ramp: "hair", shade: 8 },
+  f: { ramp: "brass", shade: 7 },
+  g: { ramp: "brass", shade: 2 },
+  h: { ramp: "brass", shade: 6 },
+  i: { ramp: "brass", shade: 1 },
+  j: { ramp: "hair", shade: 7 },
+  k: { ramp: "hair", shade: 6 },
+  l: { ramp: "hair", shade: 5 },
+  m: { ramp: "velvet", shade: 8 },
+  n: { ramp: "velvet", shade: 2 },
+  o: { ramp: "velvet", shade: 3 },
+  p: { ramp: "rose", shade: 8 },
+  q: { ramp: "velvet", shade: 4 },
+  r: { ramp: "velvet", shade: 5 },
+  s: { ramp: "velvet", shade: 1 },
+  t: { ramp: "velvet", shade: 7 },
+  u: { ramp: "velvet", shade: 6 },
+  v: { ramp: "hair", shade: 4 },
+};
+
+const ROWS: readonly string[] = [
+  "..........................................",
+  "..........................................",
+  "..........................................",
+  "..........................................",
+  "..........................................",
+  "..........................................",
+  "....................aa....................",
+  "....................bc....................",
+  "...................adc....................",
+  "..............ca...abcc...ac..............",
+  ".............acca..acac..aca....e.........",
+  ".........a...aacecacccccecaac..aee........",
+  "........ade.cccccaccccccecaccccfac........",
+  "........cageecccccccbgcceecccgcbac........",
+  "........cacgeccggggbdcgggggcggaceaa.......",
+  "........ccbcgceeggchfbggggccgaaceee.......",
+  "........ccbbcgeggiffhfbgggcgabageee.......",
+  ".......aegbhfcggibdfhfhcgggcfbageee.......",
+  ".......jjgahfbcgaffffhhbggcfhbaikkj.......",
+  ".......lliabhffbfffaebhffbfhbbckkkj.......",
+  "......lllkababhfffbmmehhhhbaabgnonjb......",
+  "....bclnnkcbcchhhfempmahhhbcabjnookeak....",
+  "...jcknookcababhhfempmahhhacbajnqqolkje...",
+  "...elnorqocaabhhhhbmmehhhhbbacjoqqolkee...",
+  "...esortrocaaabhhhfbchhhbbaaaajorroslee...",
+  "...esortrojaabbbbhhffhhhbaaaackottonlee...",
+  "...esoruurojcafffbbbbbbbbffaekotttrnlee...",
+  "...jsorturonkjeabfffhfhbaeeknottttrnlee...",
+  "...jsoruuuroonnkkjeeeegjlnnnoqttttrnlee...",
+  "...jsoruuurrrronnnnnnnnnnooqrrutttrnlee...",
+  "...jsoqrrruuurrqqoooooooqqrruuutturnlee...",
+  "...jsoqttttttttrrrrrrtrrrruttttmmtqnlee...",
+  "...jvnottttttrttttttttttttttttttttoklee...",
+  "...jjeoooooooorrrrrrrrrrrrqoooooooeejee...",
+  "...eaaknnnnnnooooooooooooooooonnnnjbage...",
+  "...chcvssssssnnnnnnnnnnnnnnnnsssssvabge...",
+  "...abgllvvvvssssssssssssssssssvllllcbgj...",
+  "..........................................",
+  "..........................................",
+];
+
+export const TRACED_CROWN_SIZE = { width: 42, height: 39 } as const;
+
+export function tracedCrown(): Shape {
+  return { kind: "pattern", x: 0, y: 0, rows: ROWS, legend: LEGEND };
+}

@@ -20,7 +20,7 @@ Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typechec
 
 ## Next after iteration 4: switch props to traced art
 
-User approved the trace and score tools (built, see README). Plan: once the props agent finishes, wire `src/core/traced/crown.ts` in place of the hand-drawn crown, score before/after with `tools/score.mjs`, then trace skull, armillary, amphora, crystal, desk, fern, benches, stanchions the same way. Ref boxes are in reference px (1344x756).
+User approved the trace and score tools (built, see README). Crown done and committed: SSIM 0.42 -> 0.84 (see LOG). Next: trace skull, armillary, amphora, crystal, desk, fern, benches, stanchions the same way (one at a time: trace, tighten polygon from the preview, wire bottom-centre at its anchor, score, delete the hand-drawn code, rewrite tests from the traced rows). Known gaps: traced art has no ink outline (the crown is exempted from the ink-outline test); the tracer could add one. Lit references bake light in; avoid `glow` (unlit) in --keep. Ref boxes are in reference px (1344x756).
 
 ## Done: iteration 4 (committed 2026-12-14, shot iter4-integrate-1, coarse diff 7)
 

@@ -1,6 +1,7 @@
 import type { Point } from "./geometry";
-import type { Material, RampName } from "./palette";
-import type { Shape } from "./raster";
+import type { Material } from "./palette";
+import { offsetShape, type Shape } from "./raster";
+import { TRACED_CROWN_SIZE, tracedCrown } from "./traced/crown";
 import {
   cells,
   ellipseCells,
@@ -11,7 +12,6 @@ import {
   outlined,
   paint,
   polygonCells,
-  rounded,
   shadeOf,
   star,
   type Cells,
@@ -44,65 +44,6 @@ function only(part: Cells, keep: (x: number, y: number) => boolean): Cells {
   return kept;
 }
 
-function cushion(): Shape[] {
-  const pillow = cells();
-  const centre = { x: 0, y: -10 };
-  for (let y = -19; y <= -2; y += 1) {
-    for (let x = -18; x <= 17; x += 1) {
-      const nx = (x + 0.5 - centre.x) / 17.5;
-      const ny = (y + 0.5 - centre.y) / 8.6;
-      if (nx ** 4 + ny ** 4 > 1) {
-        continue;
-      }
-      const light = lit(nx * 0.6, Math.min(0, ny) * 0.7);
-      const top = ny < 0.25;
-      const shade = top ? (light > 0.82 ? 7 : light > 0.62 ? 6 : 5) : ny > 0.75 ? 2 : 3;
-      paint(pillow, x, y, { ramp: "velvet", shade });
-    }
-  }
-  const tassel = (x: number): Cells =>
-    lathe(
-      x + 0.5,
-      -5,
-      [{ half: 1.5, bias: 1 }, { half: 1.5 }, { half: 2 }, { half: 2, bias: -1 }],
-      "brass",
-      3,
-      8,
-    );
-  return [...outlined(pillow), ...outlined(tassel(-16)), ...outlined(tassel(15))];
-}
-
-const CROWN_HALF = 12;
-const FRONT_EDGE: readonly Point[] = [
-  { x: -12, y: 16 },
-  { x: -6, y: 7 },
-  { x: 0, y: 13.5 },
-  { x: 6, y: 7 },
-  { x: 12, y: 16 },
-];
-const BACK_EDGE: readonly Point[] = [
-  { x: -12, y: 16 },
-  { x: -9, y: 14 },
-  { x: -5.5, y: 18.5 },
-  { x: -2.5, y: 15.5 },
-  { x: 0, y: 21 },
-  { x: 2.5, y: 15.5 },
-  { x: 5.5, y: 18.5 },
-  { x: 9, y: 14 },
-  { x: 12, y: 16 },
-];
-
-function profile(edge: readonly Point[], x: number): number {
-  for (let index = 1; index < edge.length; index += 1) {
-    const a = edge[index - 1];
-    const b = edge[index];
-    if (a && b && x <= b.x) {
-      return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
-    }
-  }
-  return edge[edge.length - 1]?.y ?? 0;
-}
-
 function gold(light: number): Material {
   const shade =
     light > 0.92
@@ -119,82 +60,12 @@ function gold(light: number): Material {
   return { ramp: "brass", shade: shade as Material["shade"] };
 }
 
-function crownBottom(x: number): number {
-  return -10 + Math.round(1 - (x / CROWN_HALF) ** 2);
-}
-
-function crownTips(edge: readonly Point[], peaks: readonly number[]): Cells {
-  const part = cells();
-  for (const index of peaks) {
-    const peak = edge[index];
-    if (!peak) {
-      continue;
-    }
-    const centre = { x: peak.x + 0.5, y: crownBottom(peak.x) - peak.y - 0.5 };
-    const tip = ellipseCells(centre, 1.5, 1.5, (nx, ny) => gold(lit(nx, ny) + 0.15));
-    for (const cell of tip.values()) {
-      paint(part, cell.x, cell.y, cell.material);
-    }
-  }
-  return part;
-}
-
-function crownBack(): Cells {
-  const part = cells();
-  for (let x = -CROWN_HALF; x <= CROWN_HALF; x += 1) {
-    const bottom = crownBottom(x);
-    const backTop = bottom - Math.round(profile(BACK_EDGE, x));
-    const frontTop = bottom - Math.round(profile(FRONT_EDGE, x));
-    for (let y = backTop; y < frontTop; y += 1) {
-      const band = y - backTop;
-      paint(
-        part,
-        x,
-        y,
-        band < 1 ? gold(0.4) : { ramp: "hair", shade: band === 1 ? 2 : y > frontTop - 3 ? 3 : 4 },
-      );
-    }
-  }
-  return merge(part, crownTips(BACK_EDGE, [2, 4, 6]));
-}
-
-function crownFront(): Cells {
-  const part = cells();
-  for (let x = -CROWN_HALF; x <= CROWN_HALF; x += 1) {
-    const u = x / (CROWN_HALF + 0.5);
-    const bottom = crownBottom(x);
-    const top = bottom - Math.round(profile(FRONT_EDGE, x));
-    for (let y = top; y <= bottom; y += 1) {
-      const fromBottom = bottom - y;
-      const rim = y === top ? 0.25 : fromBottom === 0 ? -0.3 : fromBottom === 1 ? 0.2 : 0;
-      paint(part, x, y, gold(lit(u * 0.95, -0.1) + rim));
-    }
-  }
-  for (const side of [-8, 7]) {
-    const y = crownBottom(side) - 6;
-    for (const [dx, dy, shade] of [
-      [0, 0, 4],
-      [1, 0, 2],
-      [0, 1, 2],
-      [1, 1, 1],
-    ] as const) {
-      paint(part, side + dx, y + dy, { ramp: "rose", shade });
-    }
-  }
-  return merge(part, crownTips(FRONT_EDGE, [0, 2, 4]));
-}
-
-function gem(centre: Point, ramp: RampName): Shape[] {
-  const part = ellipseCells(centre, 2, 3, (nx, ny) => rounded(ramp, 3, 8, nx, ny));
-  return outlined(part, { ramp: "velvet", shade: 1 });
-}
-
 function crown(): Shape[] {
   return [
-    ...cushion(),
-    ...outlined(crownBack()),
-    ...outlined(crownFront()),
-    ...gem({ x: 0.5, y: crownBottom(0) - 5.5 }, "rose"),
+    offsetShape(tracedCrown(), {
+      x: -Math.floor(TRACED_CROWN_SIZE.width / 2),
+      y: -TRACED_CROWN_SIZE.height + 2,
+    }),
     ...star(-8, -34, 2),
     ...star(9, -36, 2),
   ];

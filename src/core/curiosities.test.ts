@@ -100,22 +100,22 @@ describe("curiosities", () => {
     for (const kind of CURIOSITY_KINDS) {
       expect([...rampsIn(render(kind))]).toEqual(expect.arrayContaining(expected[kind]));
     }
-    for (const kind of ["crown", "skull", "armillary", "amphora"] as const) {
+    for (const kind of ["skull", "armillary", "amphora"] as const) {
       expect(rampsIn(render(kind)).has("ink")).toBe(true);
     }
   });
 
-  it("gives the crown a gem at the front of its band and sparkles above it", () => {
+  it("traces the crown from the reference: a rose gem at the front of its band, sparkles above it", () => {
     const crown = render("crown");
-    expect(materialAt(crown, BASE.x, BASE.y - 14)?.ramp).toBe("rose");
+    expect(materialAt(crown, BASE.x - 1, BASE.y - 16)?.ramp).toBe("rose");
     expect(rampsIn(crown).has("glow")).toBe(true);
   });
 
-  it("shows the dark inside of the crown through the notches between its three front points", () => {
+  it("raises the crown's tallest point at its centre and shows its dark inside between the points", () => {
     const crown = render("crown");
-    expect(materialAt(crown, BASE.x - 6, BASE.y - 20)?.ramp).toBe("hair");
-    expect(materialAt(crown, BASE.x + 6, BASE.y - 20)?.ramp).toBe("hair");
-    expect(materialAt(crown, BASE.x, BASE.y - 24)?.ramp).toBe("brass");
+    expect(materialAt(crown, BASE.x - 1, BASE.y - 31)?.ramp).toBe("brass");
+    expect(materialAt(crown, BASE.x - 1, BASE.y - 32)).toBeUndefined();
+    expect(materialAt(crown, BASE.x - 5, BASE.y - 26)?.ramp).toBe("hair");
   });
 
   it("opens the skull's jaw on a dark mouth under a row of teeth, with a dark eye socket", () => {
