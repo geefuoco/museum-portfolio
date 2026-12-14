@@ -80,3 +80,29 @@ Tools: `brain/tools/crop.mjs <img> <out> x y w h scale` crops and enlarges; `bra
 - Ref plaster under the window shafts and the wainscot read warmer; that is lighting (haze), not this area.
 - Brief said 3 planks per block; ref zoom shows 4 per 32 px block, so 4 were kept.
 - Bridge helpers (`fiveShadeLayer`, `half`, `twice`) are still used by the other areas; not removed.
+
+# Iteration 4 (agent "room")
+
+## Ref facts (640 native)
+
+- Plaster 26-60, wainscot 61-88 (28 rows), floor from 89. Wainscot rows sampled at ref x 345/360: light cap top (wood 7), mid cap (5), dark line (2), field (4), raised panels lighter than the field (5-6) with a soft outline (3), light bottom rail (7), dark bottom line (1).
+- Vignette: ref floor is darker at the room edges (left 40 px column L 0.363 vs 0.43 centre; bottom 20 px row 0.365 vs 0.45).
+
+## Log
+
+- iter4-room-0: start. openFloor busyness 11/5.8, contrast 0.117/0.075; wainscot 6.9/2.7, 0.153/0.091. Coarse 10.
+- iter4-room-1: BACK_WALL {26, 61, 89}; 28-row wainscot [3,7,6,5,4,2,4,4] + 13-row panels (outline 3, face 5, lit top row 6, field 4) + [4,3,7,6,5,5,1]; parquet without plank bevel rows, plank seam 4, block seam 2, faces mostly 6, one short grain streak on half the planks; edge shadow: parquet blocks within 24 px of the left/right/bottom rim one shade darker (block-aligned, so no visible step); arch ring anti-aliased by 4 subsamples per pixel. Paintings: canvas 36x26 (height 26 keeps the tutor potion at 2x), gilt frame border 3 (2 bevel rings, no beads), hung 1 px under the ceiling between window pairs, plaque lands on the wainscot cap rail. Numbers: wainscot 2.3/2.7, 0.101/0.091; openFloor 7/5.8, 0.102/0.075. Coarse 8.
+- iter4-room-2: plank seam 3 (planks read better), Life painting seed (20 gens, seed 47) so cells stay alive on the 12x8 grid. openFloor 7.4/5.8, 0.101/0.075; floorRight 4.6/4.9, 0.086/0.078 (pure floor at target; openFloor gap is mostly the spotlight pool). Coarse 7.
+
+## Painting placement (why)
+
+Ref plaster band is plain, but the two Exhibit paintings must stay on the back wall. Between window pairs, top-aligned with the windows, reads as a regular window-painting-window rhythm and leaves the plaster above the wainscot clear. Flanking the arch leaves only 40 px (too small); hanging over the wainscot breaks the ref's clean cap rail. The plaque sits on the cap rail like a museum label.
+- iter4-room-3: more plank tone variation like the ref ([6,6,5,6,7,6,5,6,6,4]); numbers unchanged within noise.
+- iter4-room-4 (latest): darkest plank face back to 5 so grain (face-1) never matches the plank seam. Tests updated (architecture: new wall rows, raised panels, edge shadow; wall-hangings: 3 px frame worked example). Final: wainscot busyness 2.3/2.7, contrast 0.098/0.091, rgb 154,112,74 vs 153,109,69; openFloor 7.2/5.8, 0.098/0.075 (1.24x, 1.31x), rgb 171,122,75 vs 166,115,67; floorRight 4.6/4.9, 0.085/0.078. Coarse 10 -> 7.
+
+## Left (iteration 4)
+
+- openFloor contrast 1.31x ref: pure floor (floorRight) already matches, so the rest is the spotlight pool (lighting).
+- Plaster region numbers stay off because our paintings sit in it (by design) and plaster colour is lighting haze.
+- Ref spandrels have lighter triangular inset panels; ref plank faces show a faint light left edge. Not done.
+- Vignette is one shade on the outer block column/row; ref left edge is a little darker still (L 0.363 vs ours 0.392).
