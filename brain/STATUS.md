@@ -11,6 +11,13 @@ Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typechec
 - Figures (`visual/areas/figures.md`): gilt frames with bevel and plaque, crisper Exhibit paintings centred between window pairs, Avatar redrawn in 9 shades.
 - Lighting: shafts now fade from the window down (`airFade`), floor patches get a little haze (`floorHaze`).
 
+## Open questions for the user (asked 2026-12-14, unanswered)
+
+1. What specifically reads as "way off" (an annotated screenshot or a sentence per area)? Guesses have missed twice.
+2. How do they view it (local dev, preview, GitHub Pages from main which lacks this branch) and at what window size?
+3. Can they generate close-up locked references (PROPS-REF sheet, AVATAR-REF sheet, LIGHT-REF) per `docs/art-direction.md`?
+4. Code-drawn only, or allow pixel-art sprite images for props and characters?
+
 ## Current: iteration 4 (started 2026-12-13)
 
 User: "start the next iteration, get as far as you can". Orchestrator proceeds without asking what reads most off (user is low on usage). Still code-drawn (sprites question open), but the old drawing rules are no longer binding (ADRs removed), so colours outside the ramps and smooth light are allowed.
