@@ -65,6 +65,19 @@ describe("sunlitFloorPatch with the sun straight behind the wall", () => {
       endSoftness: 8.75,
     });
   });
+
+  it("blurs its edges by the sun's own blur when given, keeping the spread for its width", () => {
+    expect(sunlitFloorPatch(window, { ...overhead, blur: 0.125 })).toMatchObject({
+      topLeft: 40.25,
+      bottomRight: 73.25,
+      edgeSoftness: 2.875,
+      endSoftness: 4.625,
+    });
+    expect(sunShaft(window, { ...overhead, blur: 0.125 })).toMatchObject({
+      edgeSoftness: 0.5,
+      endSoftness: 2.875,
+    });
+  });
 });
 
 describe("sunShaft", () => {
@@ -111,6 +124,30 @@ describe("lightAt", () => {
     expect(lightAt(sunlitRoom, { x: 61.25, y: 71 }, "parquet")).toBe(0);
   });
 
+  it("blurs a mullion shadow by the penumbra, so a 2px mullion under an 8px penumbra leaves a quarter shadow", () => {
+    const blurred = lit({
+      beams: [
+        {
+          top: 0,
+          bottom: 10,
+          topLeft: 0,
+          topRight: 40,
+          bottomLeft: 0,
+          bottomRight: 40,
+          strength: 1,
+          fadeStart: 1,
+          edgeSoftness: 4,
+          endSoftness: 4,
+          panes: { columns: 2, rows: 1, mullion: 2 },
+        },
+      ],
+    });
+    expect(lightAt(blurred, { x: 20, y: 5 }, "parquet")).toBeCloseTo(0.75);
+    expect(lightAt(blurred, { x: 22.5, y: 5 }, "parquet")).toBeCloseTo(0.75);
+    expect(lightAt(blurred, { x: 24, y: 5 }, "parquet")).toBeCloseTo(0.875);
+    expect(lightAt(blurred, { x: 25, y: 5 }, "parquet")).toBeCloseTo(1);
+  });
+
   it("keeps the far end of the patch at full strength and stops beyond it", () => {
     expect(lightAt(sunlitRoom, { x: 66.25, y: 77.5 }, "parquet")).toBeCloseTo(2);
     expect(lightAt(sunlitRoom, { x: 66.25, y: 79 }, "parquet")).toBe(0);
@@ -134,6 +171,12 @@ describe("lightAt", () => {
     const [shaft, patch] = sunlitWindow(window, { ...sunlight, warmth: 2, airWarmth: 1 });
     expect(shaft?.warmth).toBe(1);
     expect(patch?.warmth).toBe(2);
+  });
+
+  it("fades the floor patch toward its far end from the floor fade on", () => {
+    const fading = lit({ beams: sunlitWindow(window, { ...sunlight, floorFade: 0.5 }) });
+    expect(lightAt(fading, { x: 61.25, y: 67.5 }, "parquet")).toBeCloseTo(2);
+    expect(lightAt(fading, { x: 66.25, y: 74.5 }, "parquet")).toBeCloseTo(1);
   });
 
   it("is the ambient where no light reaches", () => {

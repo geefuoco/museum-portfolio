@@ -13,8 +13,8 @@ export interface WallHanging {
   shapes: Shape[];
 }
 
-export const FRAME_BORDER = 4;
-const PLAQUE = { width: 14, height: 5, gap: 2 } as const;
+export const FRAME_BORDER = 3;
+const PLAQUE = { width: 14, height: 5, gap: 3 } as const;
 
 interface Bevel {
   lit: Shade;
@@ -22,9 +22,8 @@ interface Bevel {
 }
 
 const GILT_RINGS: readonly Bevel[] = [
-  { lit: 8, shaded: 3 },
-  { lit: 6, shaded: 4 },
-  { lit: 1, shaded: 5 },
+  { lit: 8, shaded: 4 },
+  { lit: 2, shaded: 6 },
 ];
 
 function ring(inset: number, width: number, height: number, bevel: Bevel): Shape[] {
@@ -38,36 +37,12 @@ function ring(inset: number, width: number, height: number, bevel: Bevel): Shape
 }
 
 function giltFrame(width: number, height: number): Shape[] {
-  const right = width - 1;
-  const bottom = height - 1;
-  const middle = Math.floor(width / 2);
   return [
     rect(1, height, width, 1, "plaster", 2),
     rect(width, 1, 1, height, "plaster", 3),
     rect(0, 0, width, height, "wood", 0),
     ...GILT_RINGS.flatMap((bevel, index) => ring(index + 1, width, height, bevel)),
-    pixel(1, 1, "brass", 8),
-    pixel(2, 2, "brass", 8),
-    pixel(right - 2, 2, "brass", 7),
-    pixel(2, bottom - 2, "brass", 6),
-    pixel(right - 2, bottom - 2, "brass", 3),
-    rect(middle - 2, 1, 4, 1, "brass", 8),
-    rect(middle - 1, 2, 2, 1, "brass", 7),
-    ...beads(width, height),
   ];
-}
-
-const BEAD_PITCH = 4;
-
-function beads(width: number, height: number): Shape[] {
-  const shapes: Shape[] = [];
-  for (let x = 5; x < width - 5; x += BEAD_PITCH) {
-    shapes.push(pixel(x, 2, "brass", 8), pixel(x + 1, height - 3, "brass", 6));
-  }
-  for (let y = 5; y < height - 5; y += BEAD_PITCH) {
-    shapes.push(pixel(2, y, "brass", 8), pixel(width - 3, y + 1, "brass", 6));
-  }
-  return shapes;
 }
 
 function plaque(centreX: number, top: number): Shape[] {

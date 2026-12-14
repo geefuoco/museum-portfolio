@@ -97,6 +97,7 @@ Tools: `brain/tools/crop.mjs <img> <out> x y w h scale` crops and enlarges; `bra
 ## Painting placement (why)
 
 Ref plaster band is plain, but the two Exhibit paintings must stay on the back wall. Between window pairs, top-aligned with the windows, reads as a regular window-painting-window rhythm and leaves the plaster above the wainscot clear. Flanking the arch leaves only 40 px (too small); hanging over the wainscot breaks the ref's clean cap rail. The plaque sits on the cap rail like a museum label.
+
 - iter4-room-3: more plank tone variation like the ref ([6,6,5,6,7,6,5,6,6,4]); numbers unchanged within noise.
 - iter4-room-4 (latest): darkest plank face back to 5 so grain (face-1) never matches the plank seam. Tests updated (architecture: new wall rows, raised panels, edge shadow; wall-hangings: 3 px frame worked example). Final: wainscot busyness 2.3/2.7, contrast 0.098/0.091, rgb 154,112,74 vs 153,109,69; openFloor 7.2/5.8, 0.098/0.075 (1.24x, 1.31x), rgb 171,122,75 vs 166,115,67; floorRight 4.6/4.9, 0.085/0.078. Coarse 10 -> 7.
 

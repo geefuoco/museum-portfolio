@@ -11,7 +11,7 @@ import { createFrame, drawShapes, materialAt, type MaterialFrame } from "./raste
 
 const FACINGS: Facing[] = ["down", "up", "left", "right"];
 const PHASES = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
-const HEAD_BOTTOM_ROW = 22;
+const HEAD_BOTTOM_ROW = 25;
 
 function render(pose: AvatarPose): MaterialFrame {
   const frame = createFrame(AVATAR_SIZE.width, AVATAR_SIZE.height);
@@ -135,30 +135,31 @@ describe("avatar box", () => {
 describe("avatar look", () => {
   it("is a chibi with a big brown-haired head over a blue hoodie, denim trousers and white shoes", () => {
     const rows = picture(render(idle("down")));
-    expect(rows[4]).toContain("h");
-    expect(rows[18]).toContain("s");
-    expect(rows[30]).toContain("j");
+    expect(rows[10]).toContain("h");
+    expect(rows[19]).toContain("s");
+    expect(rows[32]).toContain("j");
     expect(rows[42]).toContain("c");
     expect(rows[46]).toContain("m");
     expect(rows[48]).toContain("i");
   });
 
-  it("stands about two and a half heads tall, the chin closing the head at row 22", () => {
+  it("stands 42 rows tall like the reference boy, about 2.2 heads, the chin closing the head at row 25", () => {
     const rows = picture(render(idle("down")));
-    expect(rows[HEAD_BOTTOM_ROW]).toBe("..........iiiiiiiiiiii..........");
+    expect(rows[HEAD_BOTTOM_ROW]).toBe("...........iiiiiiiiii...........");
     expect(rows[HEAD_BOTTOM_ROW + 1]).toContain("j");
-    const headRows = HEAD_BOTTOM_ROW - 3 + 1;
-    const figureRows = AVATAR_FEET.y - 3 + 1;
-    expect(figureRows / headRows).toBeGreaterThan(2.2);
-    expect(figureRows / headRows).toBeLessThan(2.6);
+    const headRows = HEAD_BOTTOM_ROW - 7 + 1;
+    const figureRows = AVATAR_FEET.y - 7 + 1;
+    expect(figureRows).toBe(42);
+    expect(figureRows / headRows).toBeGreaterThan(2.1);
+    expect(figureRows / headRows).toBeLessThan(2.4);
   });
 
   it("tops the hair with outlined tufts and blushes on both cheeks", () => {
     const frame = render(idle("down"));
-    expect(picture(frame)[3]).toBe("............ii.iii.ii...........");
-    expect(picture(frame)[4]).toBe(".........iihhhihhhihhhii........");
-    for (const x of [9, 10, 21, 22]) {
-      expect(materialAt(frame, x, 17)).toEqual({ ramp: "rose", shade: 7 });
+    expect(picture(frame)[7]).toBe(".............ii.ii.ii...........");
+    expect(picture(frame)[8]).toBe("..........iihhihhhhhhii.........");
+    for (const x of [10, 11, 20, 21]) {
+      expect(materialAt(frame, x, 20)).toEqual({ ramp: "rose", shade: 7 });
     }
   });
 
@@ -167,7 +168,7 @@ describe("avatar look", () => {
     expect(eyeHighlights(idle("right"))).toBe(1);
     expect(eyeHighlights(idle("left"))).toBe(1);
     expect(eyeHighlights(idle("up"))).toBe(0);
-    expect(materialAt(render(idle("down")), 11, 14)).toEqual({ ramp: "marble", shade: 8 });
+    expect(materialAt(render(idle("down")), 12, 17)).toEqual({ ramp: "marble", shade: 8 });
   });
 
   it("shows the back of the head as hair with only the ears and nape in skin", () => {
@@ -177,16 +178,16 @@ describe("avatar look", () => {
   });
 
   it("models the hoodie with a lit, a mid and a shaded blue, and hangs two drawstrings", () => {
-    const chest = materialsIn(render(idle("down")), 26, 26);
+    const chest = materialsIn(render(idle("down")), 28, 28);
     expect(chest.has("jacket7")).toBe(true);
     expect(chest.has("jacket5")).toBe(true);
     expect(chest.has("jacket3")).toBe(true);
     const frame = render(idle("down"));
-    for (const y of [26, 27]) {
+    for (const y of [29, 30]) {
       expect(materialAt(frame, 13, y)).toEqual({ ramp: "marble", shade: 8 });
       expect(materialAt(frame, 18, y)).toEqual({ ramp: "marble", shade: 8 });
     }
-    expect(materialAt(frame, 13, 28)).toEqual({ ramp: "marble", shade: 7 });
+    expect(materialAt(frame, 13, 31)).toEqual({ ramp: "marble", shade: 7 });
   });
 
   it("faces left as the exact mirror of facing right", () => {
@@ -208,12 +209,12 @@ describe("avatar look", () => {
 describe("avatar walk", () => {
   it("rises up to two pixels at the passing poses and sits back at contact", () => {
     for (const facing of FACINGS) {
-      expect(topRow(render(idle(facing)))).toBe(3);
-      expect(topRow(render(walk(facing, 0)))).toBe(3);
-      expect(topRow(render(walk(facing, 0.125)))).toBe(2);
-      expect(topRow(render(walk(facing, 0.25)))).toBe(1);
-      expect(topRow(render(walk(facing, 0.5)))).toBe(3);
-      expect(topRow(render(walk(facing, 0.75)))).toBe(1);
+      expect(topRow(render(idle(facing)))).toBe(7);
+      expect(topRow(render(walk(facing, 0)))).toBe(7);
+      expect(topRow(render(walk(facing, 0.125)))).toBe(6);
+      expect(topRow(render(walk(facing, 0.25)))).toBe(5);
+      expect(topRow(render(walk(facing, 0.5)))).toBe(7);
+      expect(topRow(render(walk(facing, 0.75)))).toBe(5);
     }
   });
 
@@ -244,12 +245,12 @@ describe("avatar walk", () => {
 
   it("swings each arm opposite to the leg on its side", () => {
     const contact = render(walk("down", 0));
-    expect(lowestSkinRow(contact, 0, 16)).toBe(36);
-    expect(lowestSkinRow(contact, 16, 32)).toBe(32);
+    expect(lowestSkinRow(contact, 0, 16)).toBe(39);
+    expect(lowestSkinRow(contact, 16, 32)).toBe(35);
 
     const still = render(idle("down"));
-    expect(lowestSkinRow(still, 0, 16)).toBe(34);
-    expect(lowestSkinRow(still, 16, 32)).toBe(34);
+    expect(lowestSkinRow(still, 0, 16)).toBe(37);
+    expect(lowestSkinRow(still, 16, 32)).toBe(37);
   });
 
   it("spreads the legs apart at contact and brings them together when passing, seen from the side", () => {
@@ -264,7 +265,7 @@ describe("avatar walk", () => {
       const frame = render(pose);
       const columns: number[] = [];
       for (let x = 0; x < frame.width; x += 1) {
-        if (materialAt(frame, x, 33)?.ramp === "skin") {
+        if (materialAt(frame, x, 36)?.ramp === "skin") {
           columns.push(x);
         }
       }

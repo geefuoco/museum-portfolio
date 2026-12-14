@@ -139,7 +139,9 @@ describe("small furniture", () => {
   it("grows a green fern out of a banded wooden barrel", () => {
     const frame = render(barrelPlant({ x: 60, y: 100 }));
     expect(materialAt(frame, 57, 91)?.ramp).toBe("wood");
-    expect(materialAt(frame, 57, 88)?.ramp).toBe("stone");
+    expect(materialAt(frame, 57, 86)?.ramp).toBe("stone");
+    expect(materialAt(frame, 57, 95)?.ramp).toBe("stone");
+    expect(materialAt(frame, 57, 81)?.ramp).toBe("hair");
     const foliageRows = new Set<number>();
     for (let y = 0; y < 84; y += 1) {
       for (let x = 20; x < 100; x += 1) {
@@ -156,6 +158,15 @@ describe("small furniture", () => {
     expect(materialAt(frame, 27, 29)?.ramp).toBe("marble");
     expect(materialAt(frame, 60, 37)?.ramp).toBe("stone");
     expect(materialAt(frame, 48, 60)?.ramp).toBe("wood");
+  });
+
+  it("shapes the reception desk as an L with cut corners and a dark hutch face in the inner corner", () => {
+    const frame = render(receptionDesk({ x: 10, y: 10 }));
+    expect(materialAt(frame, 10, 10)).toBeUndefined();
+    expect(materialAt(frame, 50, 15)).toBeUndefined();
+    expect(materialAt(frame, 13, 20)?.ramp).toBe("wood");
+    expect(materialAt(frame, 32, 24)).toEqual({ ramp: "wood", shade: 3 });
+    expect(materialAt(frame, 40, 35)).toEqual({ ramp: "wood", shade: 7 });
   });
 });
 

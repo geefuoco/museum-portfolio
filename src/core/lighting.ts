@@ -63,6 +63,7 @@ export interface SunDirection {
   sideways: number;
   forwards: number;
   spread?: number;
+  blur?: number;
 }
 
 export interface Sunlight {
@@ -76,6 +77,7 @@ export interface Sunlight {
   airHaze?: number;
   airFade?: number;
   floorHaze?: number;
+  floorFade?: number;
 }
 
 export const UNLIT_RAMPS: readonly RampName[] = ["glow"];
@@ -97,6 +99,7 @@ export function sunlitFloorPatch(window: WallWindow, sun: SunDirection): Beam {
   const sillHeight = window.floorLine - window.sill;
   const topHeight = window.floorLine - window.top;
   const spread = sun.spread ?? 0;
+  const blur = sun.blur ?? spread;
   return {
     top: window.floorLine + sun.forwards * sillHeight,
     bottom: window.floorLine + sun.forwards * topHeight,
@@ -106,8 +109,8 @@ export function sunlitFloorPatch(window: WallWindow, sun: SunDirection): Beam {
     bottomRight: window.right + (sun.sideways + spread) * topHeight,
     strength: 0,
     fadeStart: NO_FADE,
-    edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + spread * sillHeight,
-    endSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + spread * topHeight,
+    edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + blur * sillHeight,
+    endSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + blur * topHeight,
     sourceWidth: window.right - window.left,
     panes: window.panes,
   };
@@ -115,6 +118,7 @@ export function sunlitFloorPatch(window: WallWindow, sun: SunDirection): Beam {
 
 export function sunShaft(window: WallWindow, sun: SunDirection): Beam {
   const patch = sunlitFloorPatch(window, sun);
+  const blur = sun.blur ?? sun.spread ?? 0;
   return {
     top: window.sill,
     bottom: patch.top,
@@ -126,7 +130,7 @@ export function sunShaft(window: WallWindow, sun: SunDirection): Beam {
     fadeStart: NO_FADE,
     edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS,
     sourceWidth: window.right - window.left,
-    endSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + (sun.spread ?? 0) * (window.floorLine - window.sill),
+    endSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + blur * (window.floorLine - window.sill),
   };
 }
 
@@ -150,6 +154,7 @@ export function sunlitWindow(window: WallWindow, sunlight: Sunlight): Beam[] {
       lights: sunlight.floorRamps,
       ...optional("warmth", sunlight.warmth),
       ...optional("haze", sunlight.floorHaze),
+      ...optional("fadeStart", sunlight.floorFade),
     },
   ];
 }
@@ -200,6 +205,7 @@ function beamShapeAt(beam: Beam, point: Point): number {
   const panes = beam.panes
     ? mullionLight(
         beam.panes,
+        softness,
         point.x - left,
         right - left,
         point.y - beam.top,
@@ -221,27 +227,37 @@ function distanceToInnerLine(offset: number, span: number, count: number): numbe
   return Math.abs(offset - nearest * paneSpan);
 }
 
+const HALF_PIXEL = 0.5;
+
+function blurredMullionShadow(mullion: number, softness: number, distance: number): number {
+  const penumbra = Math.max(HALF_PIXEL, softness);
+  const halfMullion = mullion / 2;
+  const depth = Math.min(1, mullion / (2 * penumbra));
+  const fullyLit = smoothstep(Math.abs(penumbra - halfMullion), penumbra + halfMullion, distance);
+  return 1 - depth * (1 - fullyLit);
+}
+
 function mullionLight(
   panes: Panes,
+  penumbra: number,
   across: number,
   width: number,
   along: number,
   length: number,
 ): number {
-  const halfMullion = panes.mullion / 2;
   const columnLight =
     panes.columns > 1
-      ? smoothstep(
-          halfMullion - 0.5,
-          halfMullion + 0.5,
+      ? blurredMullionShadow(
+          panes.mullion,
+          penumbra,
           distanceToInnerLine(across, width, panes.columns),
         )
       : 1;
   const rowLight =
     panes.rows > 1
-      ? smoothstep(
-          halfMullion - 0.5,
-          halfMullion + 0.5,
+      ? blurredMullionShadow(
+          panes.mullion,
+          penumbra,
           distanceToInnerLine(along, length, panes.rows),
         )
       : 1;

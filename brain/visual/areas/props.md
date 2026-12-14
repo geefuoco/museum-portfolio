@@ -89,3 +89,32 @@ Left / differs from ref (end of session 1):
 - Amphora painted band is low contrast at 2x screen scale; handles could rise higher from the rim.
 - Desk is still more boxy than the ref's curved L counter; fern leaflets less separated than the ref.
 - Lighting (not props): haze still pales the curiosities in the shafts, checker dither at band edges on pedestal tops.
+
+# Iteration 4
+
+Owner: agent "props". Same files as iteration 3, plus `src/core/avatar.ts` and its test.
+
+## Ref measurements (native px, from 8x crops of STYLE-REF)
+
+- Crown 24 wide, 21 tall: front face is a W (corner points at the sides 16 above the bottom, V notches 7-8.5, centre point 14), back rim zigzag (centre tip 21, side tips 18.5) with a broad dark-brown interior between. Oval rose gem 6 above the bottom. Cushion about 34 wide, 18 tall, crown bottom 8 rows above the cushion bottom.
+- Avatar-like boy (blue hoodie): about 42 tall, head about 20 wide x 19.5 tall. The brief's "about 37" did not hold up; ours is 46 (within 10%), head 24 wide is the bigger mismatch.
+- Skull 44x41 incl. open jaw; armillary sphere 33x30 plus stand, total about 37x42; amphora 30x40; desk 54x48; fern 46x35 over a 24x20 barrel.
+
+## Log
+
+- `iter4-props-1`: crown rebuilt from two profiles (W front face, zigzag back rim, dark interior), cushion 36x18 in four reds, rose gem plus two small side gems. Gold still reads pale under the on-display spotlight (lighting, not props).
+
+Scratch tool: `$TMPDIR/p/pair.mjs <shot> <ref> <out> x y w h scale` crops the same native region from ref (smooth) and shot side by side (needs a `node_modules` symlink next to it).
+
+- `iter4-props-2`: skull redrawn from ref-traced polygons (tall rounded cranium, 5 dark openings incl. big orbit and antorbital, wide dark mouth wedge, 2px teeth every 3px top and bottom, lifted 3px on a longer rod 8px left of centre). Armillary: rings now have constant pixel thickness (old ring was 11px wide at the sides of the flat ellipse), meridian 31x33, bold horizon ring 37 wide, two thin diagonal rings outlined in brass 1, diamond pointer tip, stem plus wide disc base. Amphora 30x39: wide rim with dark mouth, short neck, belly band of ring motifs in 4-shade-darker lines, thicker loop handles.
+- `iter4-props-3`: reception desk rebuilt as an L-shaped top (polygon with chamfered back-left and front-left corners, light rim), dark hutch face in the inner corner, front face with bevel row and recessed panel in 4 tones, larger leaning paper on a grey stand, register. Fern: 7 broad fronds (2 back-up, centre, 2 sideways, 2 drooping) with a flat top/bottom two-tone fill and a notch every 3rd step so leaflets separate; barrel 24x20 tapering, two iron bands.
+- `iter4-props-4`: Avatar scaled to the ref boy: 42 rows tall (was 46), head 22x19 (was 24x20), torso 14 wide, same 32x52 box and feet at (16, 48) so the walk contract and fixture anchor hold. Done by dropping two interior columns from every head/torso sprite and one hair row, TOP_ROW 3 -> 7. Tests still to update.
+- `iter4-props-5`/`-6`: tests updated (avatar rows for the 42-row figure; new worked-example tests for the crown notches, skull mouth/teeth/orbit, armillary background gaps and 37-wide horizon ring, desk L shape). Crown interior lifted to hair 2-4 (read as black at 1x). Stanchion foot is now a flat disc (post 13 rows, foot 13 wide) instead of a bell; same 28-row height.
+
+Left / differs from ref (end of iteration 4 props):
+
+- Gold and terracotta still read paler than the ref under the on-display spotlight and shaft haze (lighting scope).
+- Amphora lower body still a little conical; ref belly is rounder and its foot smaller.
+- Avatar is a straight front view with a helmet-like hair cap; the ref boy has fluffier hair poking past the head and a 3/4 pose. Hair could get volume next.
+- Fern leaflets separate but edges are blocky; desk paper does not lean as much as the ref's.
+- Pedestal and benches not revisited this iteration.

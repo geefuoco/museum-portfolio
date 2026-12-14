@@ -31,10 +31,11 @@ export const WINDOW_CENTRES: readonly number[] = [110, 214, 424, 528];
 export const WINDOW_TOP = 26;
 export const WINDOW_SIZE = { width: 40, height: 28 } as const;
 export const ARCH_SPAN = { left: 274, right: 366 } as const;
-export const BACK_WALL = { top: 26, wainscotTop: 72, floorTop: 102 } as const;
-const PAINTING_CANVAS = { width: 40, height: 26 } as const;
+export const BACK_WALL = { top: 26, wainscotTop: 61, floorTop: 89 } as const;
+const PAINTING_CANVAS = { width: 36, height: 26 } as const;
+const PAINTING_BELOW_CEILING = 1;
 const HUNG_PAINTINGS: readonly { betweenWindows: [number, number]; painting: Painting }[] = [
-  { betweenWindows: [0, 1], painting: (width, height) => lifePainting(width, height, 10, 8) },
+  { betweenWindows: [0, 1], painting: (width, height) => lifePainting(width, height, 20, 47) },
   { betweenWindows: [2, 3], painting: tutorPainting },
 ];
 export const ROOM_BOUNDS = { left: 18, right: 622, top: 16, bottom: 340, chamfer: 38 } as const;
@@ -77,30 +78,31 @@ const DAYLIGHT_AMBIENT = 0;
 const DAYLIGHT_WARMTH = { strength: 0.65, ramps: ["parquet", "plaster"] } as const;
 const WINDOW_PANES = { columns: 2, rows: 2, mullion: 3 } as const;
 const DAYLIGHT_SUN = {
-  sun: { sideways: 0, forwards: 1, spread: 0.3 },
-  floorStrength: 6,
+  sun: { sideways: 0, forwards: 1, spread: 0.4, blur: 0.06 },
+  floorStrength: 0.6,
   airStrength: 0,
   floorRamps: ["parquet"],
   warmth: 2,
   airWarmth: 1,
-  airHaze: 0.8,
-  airFade: 0.15,
-  floorHaze: 0.3,
+  airHaze: 0.48,
+  airFade: 1,
+  floorFade: 0.2,
+  floorHaze: 0.5,
   airRamps: ["plaster", "wood", "parquet"],
 } as const;
 const DAYLIGHT_SPOTLIGHT_POOL = {
-  belowCentre: 24,
-  radius: 48,
-  squash: 0.45,
-  strength: 3,
-  rim: 0.3,
-  ring: 2.5,
-  warmth: 3,
+  belowCentre: 20,
+  radius: 50,
+  squash: 0.55,
+  strength: 1.5,
+  rim: 0.35,
+  warmth: 5,
+  haze: 0.2,
   lights: ["parquet"],
 } as const;
 const DAYLIGHT_SPOTLIGHT_ON_DISPLAY = {
   radius: 32,
-  strength: 2,
+  strength: 1.5,
   rim: 0.5,
   lights: RAMP_NAMES.filter((ramp) => ramp !== "parquet"),
 } as const;
@@ -126,10 +128,9 @@ function drawHangings(frame: MaterialFrame): void {
     const hanging = wallHanging(painting, PAINTING_CANVAS);
     const [left, right] = betweenWindows.map((window) => belowWindow(window, { x: 0, y: 0 }).x);
     const centreX = ((left ?? 0) + (right ?? 0)) / 2;
-    const plasterHeight = BACK_WALL.wainscotTop - BACK_WALL.top;
     drawShapes(frame, hanging.shapes, {
       x: Math.round(centreX - hanging.width / 2),
-      y: BACK_WALL.top + Math.floor((plasterHeight - hanging.height) / 2),
+      y: BACK_WALL.top + PAINTING_BELOW_CEILING,
     });
   }
 }

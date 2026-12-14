@@ -17,9 +17,11 @@ export interface GalleryLayout {
 export const PARQUET_BLOCK = 32;
 export const PARQUET_PLANK = 8;
 const PARQUET_ORIGIN = { x: 0, y: 6 } as const;
-const BLOCK_SEAM: Shade = 1;
-const PLANK_SEAM: Shade = 2;
-const PLANK_FACES: readonly Shade[] = [5, 6, 6, 6, 6, 6, 7, 7, 5, 6];
+const BLOCK_SEAM: Shade = 2;
+const PLANK_SEAM: Shade = 3;
+const PLANK_FACES: readonly Shade[] = [6, 6, 5, 6, 7, 6, 5, 6, 6, 5];
+const GRAIN_CHANCE = 2;
+const EDGE_SHADOW_REACH = 24;
 const VOID_SHADE: Shade = 4;
 
 const RIM_PROFILE: readonly Shade[] = [3, 4, 4, 4, 4, 4, 4, 6, 7, 0];
@@ -31,9 +33,12 @@ const SIDE_PLASTER: Shade = 3;
 
 const PANEL_PITCH = 16;
 const PANEL = { left: 2, width: 12, top: 8, height: 13 } as const;
-const WAINSCOT_FIELD: Shade = 5;
-const WAINSCOT_ABOVE_PANELS: readonly Shade[] = [1, 7, 5, 6, 4, 1, 3, 5];
-const WAINSCOT_BELOW_PANELS: readonly Shade[] = [5, 5, 2, 7, 6, 6, 5, 4, 1];
+const WAINSCOT_FIELD: Shade = 4;
+const PANEL_OUTLINE: Shade = 3;
+const PANEL_FACE: Shade = 5;
+const PANEL_LIT_EDGE: Shade = 6;
+const WAINSCOT_ABOVE_PANELS: readonly Shade[] = [3, 7, 6, 5, 4, 2, 4, 4];
+const WAINSCOT_BELOW_PANELS: readonly Shade[] = [4, 3, 7, 6, 5, 5, 1];
 
 const KEYSTONE: readonly string[] = [
   "11111111111111",
@@ -57,6 +62,12 @@ const ARCH_CAPITAL_BELOW_WALL_TOP = 19;
 const ARCH_OPENING_RISE = 21;
 const ARCH_RING: readonly Shade[] = [5, 8, 8, 5, 6, 8, 3];
 const ARCH_INSET_FROM_RING = 3;
+const RING_SAMPLES: readonly (readonly [number, number])[] = [
+  [0.25, 0.25],
+  [0.75, 0.25],
+  [0.25, 0.75],
+  [0.75, 0.75],
+];
 const ARCH_INSET_FROM_EDGE = 3;
 const PILASTER_WIDTH = 14;
 const PILASTER_BASE_PAST_FLOOR = 2;
@@ -101,21 +112,25 @@ function along(face: Rect, across: boolean, start: number, offset: number, lengt
     : { x: face.x + offset, y: face.y + start, width: 1, height: length };
 }
 
-function plank(area: Rect, face: Rect, across: boolean, seed: readonly number[]): Shape[] {
+function plank(
+  area: Rect,
+  face: Rect,
+  across: boolean,
+  seed: readonly number[],
+  darken: number,
+): Shape[] {
   const [blockX = 0, blockY = 0, index = 0] = seed;
-  const tone = PLANK_FACES[hash(blockX, blockY, index, 0) % PLANK_FACES.length] ?? 6;
+  const tone = shade(
+    (PLANK_FACES[hash(blockX, blockY, index, 0) % PLANK_FACES.length] ?? 6) - darken,
+  );
   const length = across ? face.width : face.height;
   const thickness = across ? face.height : face.width;
-  const shapes = [
-    ...clip(area, face.x, face.y, face.width, face.height, tone),
-    ...lay(area, along(face, across, 0, 0, length), shade(tone + 1)),
-    ...lay(area, along(face, across, 0, thickness - 1, length), shade(tone - 1)),
-  ];
-  for (let streak = 0; streak < 2; streak += 1) {
-    const roll = hash(blockX, blockY, index, streak + 1);
-    const size = 6 + (roll % 10);
-    const start = (roll >>> 5) % (length - size);
-    const offset = 2 + ((roll >>> 11) % (thickness - 4));
+  const shapes = clip(area, face.x, face.y, face.width, face.height, tone);
+  const roll = hash(blockX, blockY, index, 1);
+  if (roll % GRAIN_CHANCE === 0) {
+    const size = 4 + ((roll >>> 3) % 8);
+    const start = (roll >>> 7) % (length - size);
+    const offset = 2 + ((roll >>> 13) % (thickness - 4));
     shapes.push(...lay(area, along(face, across, start, offset, size), shade(tone - 1)));
   }
   return shapes;
@@ -125,7 +140,7 @@ function lay(area: Rect, strip: Rect, tone: Shade): Shape[] {
   return clip(area, strip.x, strip.y, strip.width, strip.height, tone);
 }
 
-export function parquet(area: Rect): Shape[] {
+export function parquet(area: Rect, darkenBlock: (block: Rect) => number = () => 0): Shape[] {
   const shapes: Shape[] = [];
   const firstX = Math.floor((area.x - PARQUET_ORIGIN.x) / PARQUET_BLOCK);
   const lastX = Math.floor((area.x + area.width - 1 - PARQUET_ORIGIN.x) / PARQUET_BLOCK);
@@ -137,18 +152,19 @@ export function parquet(area: Rect): Shape[] {
       const x = PARQUET_ORIGIN.x + blockX * PARQUET_BLOCK;
       const y = PARQUET_ORIGIN.y + blockY * PARQUET_BLOCK;
       const across = (blockX + blockY) % 2 === 0;
-      shapes.push(...clip(area, x, y, PARQUET_BLOCK, PARQUET_BLOCK, BLOCK_SEAM));
+      const darken = darkenBlock({ x, y, width: PARQUET_BLOCK, height: PARQUET_BLOCK });
+      shapes.push(...clip(area, x, y, PARQUET_BLOCK, PARQUET_BLOCK, shade(BLOCK_SEAM - darken)));
       for (let index = 0; index < PARQUET_BLOCK / PARQUET_PLANK; index += 1) {
         const offset = index * PARQUET_PLANK;
         const face: Rect = across
           ? { x, y: y + offset, width: inner, height: PARQUET_PLANK - 1 }
           : { x: x + offset, y, width: PARQUET_PLANK - 1, height: inner };
-        shapes.push(...plank(area, face, across, [blockX, blockY, index]));
+        shapes.push(...plank(area, face, across, [blockX, blockY, index], darken));
         if (offset + PARQUET_PLANK < inner) {
           const seam = across
             ? { x, y: y + offset + PARQUET_PLANK - 1, width: inner, height: 1 }
             : { x: x + offset + PARQUET_PLANK - 1, y, width: 1, height: inner };
-          shapes.push(...lay(area, seam, PLANK_SEAM));
+          shapes.push(...lay(area, seam, shade(PLANK_SEAM - darken)));
         }
       }
     }
@@ -190,18 +206,9 @@ function panelTone(row: number, phase: number): Shade {
     return WAINSCOT_FIELD;
   }
   if (x === 0 || x === right || y === 0 || y === bottom) {
-    return 2;
+    return PANEL_OUTLINE;
   }
-  if (y === 1) {
-    return 7;
-  }
-  if (x === 1) {
-    return 6;
-  }
-  if (y === bottom - 1 || x === right - 1) {
-    return 4;
-  }
-  return WAINSCOT_FIELD;
+  return y === 1 ? PANEL_LIT_EDGE : PANEL_FACE;
 }
 
 function wainscotTone(row: number, rows: number, phase: number): Shade {
@@ -416,6 +423,29 @@ function ringOffset(dx: number, dy: number, halfWidth: number, rise: number): nu
   return (low + high) / 2;
 }
 
+function ringToneAt(t: number): number {
+  if (t < 0) {
+    return 1;
+  }
+  return ARCH_RING[Math.floor(t)] ?? ARCH_BODY;
+}
+
+function smoothRingTone(
+  x: number,
+  y: number,
+  centre: number,
+  spring: number,
+  halfWidth: number,
+): Shade {
+  let total = 0;
+  for (const [sx, sy] of RING_SAMPLES) {
+    total += ringToneAt(
+      ringOffset(x + sx - centre, spring - (y + sy), halfWidth, ARCH_OPENING_RISE),
+    );
+  }
+  return shade(Math.round(total / RING_SAMPLES.length));
+}
+
 function pilaster(x: number, spring: number, floorEnd: number): Shape[] {
   const right = x + PILASTER_WIDTH;
   const shaftTop = spring + CAPITAL.length;
@@ -479,10 +509,8 @@ function archway(layout: GalleryLayout): Shape[] {
       if (t < -1) {
         openLeft = Math.min(openLeft, x);
         openRight = Math.max(openRight, x + 1);
-      } else if (t < 0) {
-        shapes.push(pixel(x, y, "wood", 1));
-      } else if (t < ringWidth) {
-        shapes.push(pixel(x, y, "wood", ARCH_RING[Math.floor(t)] ?? ARCH_BODY));
+      } else if (t < ringWidth + 1) {
+        shapes.push(pixel(x, y, "wood", smoothRingTone(x, y, centre, spring, openingHalf)));
       } else if (y >= insetTop && x >= insetLeft && x <= insetRight) {
         const onArc =
           t < ringWidth + ARCH_INSET_FROM_RING + 1 && t >= ringWidth + ARCH_INSET_FROM_RING;
@@ -517,9 +545,18 @@ function archway(layout: GalleryLayout): Shape[] {
   return shapes;
 }
 
+function edgeShadow(layout: GalleryLayout): (block: Rect) => number {
+  const { room } = layout;
+  const left = room.left + RIM_WIDTH + EDGE_SHADOW_REACH;
+  const right = room.right - RIM_WIDTH - EDGE_SHADOW_REACH;
+  const bottom = room.bottom - RIM_WIDTH - EDGE_SHADOW_REACH;
+  return (block) =>
+    block.x < left || block.x + block.width > right || block.y + block.height > bottom ? 1 : 0;
+}
+
 export function galleryArchitecture(layout: GalleryLayout): Shape[] {
   return [
-    ...parquet({ x: 0, y: 0, width: layout.width, height: layout.height }),
+    ...parquet({ x: 0, y: 0, width: layout.width, height: layout.height }, edgeShadow(layout)),
     ...backWall(layout),
     ...sideWall(layout),
     ...windows(layout),

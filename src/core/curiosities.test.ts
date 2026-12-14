@@ -107,14 +107,41 @@ describe("curiosities", () => {
 
   it("gives the crown a gem at the front of its band and sparkles above it", () => {
     const crown = render("crown");
-    expect(materialAt(crown, BASE.x, BASE.y - 11)?.ramp).toBe("rose");
+    expect(materialAt(crown, BASE.x, BASE.y - 14)?.ramp).toBe("rose");
     expect(rampsIn(crown).has("glow")).toBe(true);
+  });
+
+  it("shows the dark inside of the crown through the notches between its three front points", () => {
+    const crown = render("crown");
+    expect(materialAt(crown, BASE.x - 6, BASE.y - 20)?.ramp).toBe("hair");
+    expect(materialAt(crown, BASE.x + 6, BASE.y - 20)?.ramp).toBe("hair");
+    expect(materialAt(crown, BASE.x, BASE.y - 24)?.ramp).toBe("brass");
+  });
+
+  it("opens the skull's jaw on a dark mouth under a row of teeth, with a dark eye socket", () => {
+    const skull = render("skull");
+    expect(materialAt(skull, BASE.x + 5, BASE.y - 21)?.ramp).toBe("hair");
+    expect(materialAt(skull, BASE.x - 2, BASE.y - 27)).toEqual({ ramp: "bone", shade: 8 });
+    expect(materialAt(skull, BASE.x - 7, BASE.y - 38)?.ramp).toBe("hair");
+  });
+
+  it("keeps the armillary's rings apart so the background shows inside the sphere", () => {
+    const armillary = render("armillary");
+    expect(materialAt(armillary, BASE.x - 8, BASE.y - 38)).toBeUndefined();
+    const horizon: number[] = [];
+    for (let x = 0; x < 80; x += 1) {
+      if (materialAt(armillary, x, BASE.y - 28)?.ramp === "brass") {
+        horizon.push(x - BASE.x);
+      }
+    }
+    expect(Math.min(...horizon)).toBe(-18);
+    expect(Math.max(...horizon)).toBe(18);
   });
 
   it("paints a dark band around the amphora's belly", () => {
     const amphora = render("amphora");
-    const band = materialAt(amphora, BASE.x, BASE.y - 20);
-    const above = materialAt(amphora, BASE.x, BASE.y - 22);
+    const band = materialAt(amphora, BASE.x, BASE.y - 24);
+    const above = materialAt(amphora, BASE.x, BASE.y - 26);
     expect(band?.ramp).toBe("terracotta");
     expect(above?.ramp).toBe("terracotta");
     expect(band?.shade ?? 8).toBeLessThan(above?.shade ?? 0);
@@ -122,8 +149,8 @@ describe("curiosities", () => {
 
   it("shades round objects lighter on the left than the right", () => {
     const amphora = render("amphora");
-    const left = materialAt(amphora, BASE.x - 7, BASE.y - 24)?.shade ?? 0;
-    const right = materialAt(amphora, BASE.x + 7, BASE.y - 24)?.shade ?? 8;
+    const left = materialAt(amphora, BASE.x - 7, BASE.y - 15)?.shade ?? 0;
+    const right = materialAt(amphora, BASE.x + 7, BASE.y - 15)?.shade ?? 8;
     expect(left).toBeGreaterThan(right);
   });
 });

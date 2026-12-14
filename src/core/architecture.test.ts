@@ -6,7 +6,7 @@ const GALLERY: GalleryLayout = {
   width: 640,
   height: 360,
   room: { left: 18, right: 622, top: 16, bottom: 340, chamfer: 38 },
-  backWall: { top: 26, wainscotTop: 72, floorTop: 102 },
+  backWall: { top: 26, wainscotTop: 61, floorTop: 89 },
   sideWallDepth: 30,
   windows: { centres: [110, 214, 424, 528], top: 26, width: 40, height: 28 },
   arch: { left: 274, right: 366 },
@@ -33,14 +33,14 @@ describe("parquet", () => {
   it("lays four planks across in one block and down in the next, with the block seam darkest", () => {
     const frame = floor();
     for (const seamY of [13, 21, 29]) {
-      expect(materialAt(frame, 3, seamY)).toEqual({ ramp: "parquet", shade: 2 });
+      expect(materialAt(frame, 3, seamY)).toEqual({ ramp: "parquet", shade: 3 });
     }
     for (const seamX of [39, 47, 55]) {
-      expect(materialAt(frame, seamX, 20)).toEqual({ ramp: "parquet", shade: 2 });
+      expect(materialAt(frame, seamX, 20)).toEqual({ ramp: "parquet", shade: 3 });
     }
-    expect(materialAt(frame, 31, 20)).toEqual({ ramp: "parquet", shade: 1 });
-    expect(materialAt(frame, 3, 37)).toEqual({ ramp: "parquet", shade: 1 });
-    expect(materialAt(frame, 40, 37)).toEqual({ ramp: "parquet", shade: 1 });
+    expect(materialAt(frame, 31, 20)).toEqual({ ramp: "parquet", shade: 2 });
+    expect(materialAt(frame, 3, 37)).toEqual({ ramp: "parquet", shade: 2 });
+    expect(materialAt(frame, 40, 37)).toEqual({ ramp: "parquet", shade: 2 });
   });
 
   it("keeps plank faces lighter than the seams and close to each other in tone", () => {
@@ -89,14 +89,31 @@ describe("gallery architecture", () => {
     expect(materialAt(frame, 27, 200)).toEqual({ ramp: "wood", shade: 0 });
   });
 
-  it("stacks plaster with a shadow under the ceiling, a dark-railed wainscot and the floor", () => {
+  it("stacks plaster with a shadow under the ceiling, a wainscot with a lit cap rail and the floor", () => {
     const frame = gallery();
     expect(materialAt(frame, 160, 26)).toEqual({ ramp: "plaster", shade: 2 });
     expect(materialAt(frame, 160, 50)).toEqual({ ramp: "plaster", shade: 4 });
-    expect(materialAt(frame, 160, 72)).toEqual({ ramp: "wood", shade: 1 });
-    expect(rampAt(frame, 160, 90)).toBe("wood");
-    expect(materialAt(frame, 160, 101)).toEqual({ ramp: "wood", shade: 1 });
-    expect(rampAt(frame, 160, 110)).toBe("parquet");
+    expect(materialAt(frame, 160, 60)).toEqual({ ramp: "plaster", shade: 4 });
+    expect(materialAt(frame, 160, 61)).toEqual({ ramp: "wood", shade: 3 });
+    expect(materialAt(frame, 160, 62)).toEqual({ ramp: "wood", shade: 7 });
+    expect(materialAt(frame, 160, 88)).toEqual({ ramp: "wood", shade: 1 });
+    expect(rampAt(frame, 160, 95)).toBe("parquet");
+  });
+
+  it("raises the wainscot panels a shade above the field with a soft outline", () => {
+    const frame = gallery();
+    expect(materialAt(frame, 147, 75)).toEqual({ ramp: "wood", shade: 4 });
+    expect(materialAt(frame, 149, 75)).toEqual({ ramp: "wood", shade: 3 });
+    expect(materialAt(frame, 153, 70)).toEqual({ ramp: "wood", shade: 6 });
+    expect(materialAt(frame, 153, 75)).toEqual({ ramp: "wood", shade: 5 });
+  });
+
+  it("darkens the parquet blocks nearest the rim", () => {
+    const frame = gallery();
+    expect(materialAt(frame, 31, 200)).toEqual({ ramp: "parquet", shade: 1 });
+    expect(materialAt(frame, 607, 200)).toEqual({ ramp: "parquet", shade: 1 });
+    expect(materialAt(frame, 319, 325)).toEqual({ ramp: "parquet", shade: 1 });
+    expect(materialAt(frame, 319, 197)).toEqual({ ramp: "parquet", shade: 2 });
   });
 
   it("runs the side walls diagonally down the left and right edges", () => {

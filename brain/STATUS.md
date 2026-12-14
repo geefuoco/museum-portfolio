@@ -22,7 +22,7 @@ Committed. Final shot: `shots/iter3-integrate-2.png`. All checks green: typechec
 
 User approved the trace and score tools (built, see README). Plan: once the props agent finishes, wire `src/core/traced/crown.ts` in place of the hand-drawn crown, score before/after with `tools/score.mjs`, then trace skull, armillary, amphora, crystal, desk, fern, benches, stanchions the same way. Ref boxes are in reference px (1344x756).
 
-## Current: iteration 4 (started 2026-12-13)
+## Done: iteration 4 (committed 2026-12-14, shot iter4-integrate-1, coarse diff 7)
 
 User: "start the next iteration, get as far as you can". Orchestrator proceeds without asking what reads most off (user is low on usage). Still code-drawn (sprites question open), but the old drawing rules are no longer binding (ADRs removed), so colours outside the ramps and smooth light are allowed.
 

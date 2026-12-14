@@ -9,11 +9,12 @@ import {
   outlined,
   paint,
   ellipseCells,
+  polygonCells,
   shadeOf,
   type Cells,
   type LatheRow,
 } from "./sculpt";
-import { pixel, rect } from "./shapes";
+import { rect } from "./shapes";
 
 export interface Area {
   x: number;
@@ -107,14 +108,13 @@ const STANCHION_PROFILE: readonly LatheRow[] = [
   { half: 1.5, bias: 0 },
   { half: 2.5, bias: 0.5 },
   { half: 2.5, bias: -1 },
-  ...Array.from({ length: 12 }, () => ({ half: 1.5 })),
+  ...Array.from({ length: 13 }, () => ({ half: 1.5 })),
+  { half: 1.5, bias: 0 },
   { half: 2.5, bias: 0.5 },
-  { half: 3.5, bias: 0.5 },
-  { half: 4.5, bias: 0 },
-  { half: 6, bias: 0.5 },
-  { half: 6.5, bias: 0 },
+  { half: 5, bias: 1 },
+  { half: 6.5, bias: 0.5 },
   { half: 6.5, bias: -1 },
-  { half: 6, bias: -2 },
+  { half: 5.5, bias: -2 },
 ];
 
 export function stanchion(foot: Point): Shape[] {
@@ -295,16 +295,13 @@ interface Frond {
 }
 
 const FRONDS: readonly Frond[] = [
-  { tip: { x: -19, y: -28 }, arch: 4, front: false },
-  { tip: { x: 20, y: -27 }, arch: 4, front: false },
-  { tip: { x: -4, y: -36 }, arch: 1, front: false },
-  { tip: { x: 6, y: -35 }, arch: 1, front: false },
-  { tip: { x: -27, y: -5 }, arch: 13, front: true },
-  { tip: { x: 27, y: -4 }, arch: 13, front: true },
-  { tip: { x: -17, y: -16 }, arch: 10, front: true },
-  { tip: { x: 18, y: -15 }, arch: 10, front: true },
-  { tip: { x: -7, y: -27 }, arch: 4, front: true },
-  { tip: { x: 8, y: -26 }, arch: 4, front: true },
+  { tip: { x: -13, y: -32 }, arch: 3, front: false },
+  { tip: { x: 13, y: -33 }, arch: 3, front: false },
+  { tip: { x: 1, y: -24 }, arch: 0, front: false },
+  { tip: { x: -22, y: -17 }, arch: 6, front: true },
+  { tip: { x: 23, y: -15 }, arch: 6, front: true },
+  { tip: { x: -17, y: 2 }, arch: 11, front: true },
+  { tip: { x: 19, y: 1 }, arch: 11, front: true },
 ];
 
 function frondPoint(base: Point, shape: Frond, t: number): Point {
@@ -316,7 +313,7 @@ function frondPoint(base: Point, shape: Frond, t: number): Point {
 
 function frond(base: Point, shape: Frond): Shape[] {
   const part = cells();
-  const lift = shape.front ? 2 : 0;
+  const lift = shape.front ? 0 : -1;
   const put = (x: number, y: number, shade: number): void => {
     paint(part, Math.round(x), Math.round(y), { ramp: "foliage", shade: shadeOf(shade + lift) });
   };
@@ -329,43 +326,47 @@ function frond(base: Point, shape: Frond): Shape[] {
     const length = Math.hypot(ahead.x - behind.x, ahead.y - behind.y);
     const along = { x: (ahead.x - behind.x) / length, y: (ahead.y - behind.y) / length };
     const normal = { x: -along.y, y: along.x };
-    const width = (shape.front ? 4.5 : 3.5) * Math.sin(Math.PI * Math.min(1, t ** 0.8));
-    const notch = step % 2 === 0 ? 1.6 : 0;
+    const taper = Math.min(1, 0.35 + t * 2.5, 0.25 + (1 - t) * 3);
+    const width = (shape.front ? 5 : 4.5) * taper;
+    const gap = step % 3 === 0;
     for (const side of [-1, 1]) {
       const upper = normal.y * side < 0 || (Math.abs(normal.y) < 0.3 && side < 0);
-      const reach = Math.max(0, width - notch);
+      const reach = gap ? Math.min(1, width) : width;
       for (let d = 0.5; d <= reach; d += 0.5) {
-        const x = here.x + (normal.x * side + along.x * 0.35) * d;
-        const y = here.y + (normal.y * side + along.y * 0.35) * d;
-        const edge = d > reach - 1 ? 1 : 0;
-        put(x, y, upper ? 4 + edge : 2 + edge);
+        const x = here.x + (normal.x * side + along.x * 0.55) * d;
+        const y = here.y + (normal.y * side + along.y * 0.55) * d;
+        put(x, y, upper ? 7 : 5);
       }
     }
   }
   for (let step = 3; step <= steps; step += 1) {
     const here = frondPoint(base, shape, step / steps);
-    put(here.x, here.y, 1);
+    put(here.x, here.y, 3);
   }
   return outlined(part, { ramp: "foliage", shade: 0 });
 }
 
 const BARREL_ROWS: readonly LatheRow[] = [
-  { half: 10.5, bias: 1 },
-  { half: 10.5, bias: 0.5 },
+  { half: 12, bias: 1.5 },
+  { half: 12, bias: 0.5 },
+  { half: 12, bias: 0 },
+  { half: 12, bias: 0 },
+  { half: 12, bias: 0 },
+  { half: 12, bias: 0, ramp: "stone" },
+  { half: 12, bias: -1, ramp: "stone" },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
+  { half: 11.5, bias: 0 },
   { half: 11, bias: 0 },
-  { half: 11, bias: 0, ramp: "stone" },
-  { half: 11.5, bias: -0.5, ramp: "stone" },
-  { half: 11.5, bias: 0 },
-  { half: 11.5, bias: 0 },
-  { half: 11.5, bias: 0 },
-  { half: 11.5, bias: 0 },
-  { half: 11.5, bias: -0.5 },
-  { half: 11.5, bias: 0, ramp: "stone" },
-  { half: 11, bias: -0.5, ramp: "stone" },
   { half: 11, bias: -0.5 },
+  { half: 11, bias: 0, ramp: "stone" },
+  { half: 11, bias: -1, ramp: "stone" },
+  { half: 10.5, bias: -0.5 },
   { half: 10.5, bias: -1 },
-  { half: 10.5, bias: -1.5 },
-  { half: 10, bias: -2 },
+  { half: 10, bias: -1 },
+  { half: 10, bias: -1.5 },
 ];
 
 function barrel(foot: Point): Cells {
@@ -374,11 +375,11 @@ function barrel(foot: Point): Cells {
   const part = lathe(centreX, top, BARREL_ROWS, "wood", 2, 7);
   for (const cell of part.values()) {
     const staveEdge = (cell.x - centreX + 22) % 5 === 0;
-    if (cell.material.ramp === "wood" && staveEdge && cell.y > top) {
+    if (cell.material.ramp === "wood" && staveEdge && cell.y > top + 1) {
       cell.material = { ramp: "wood", shade: shadeOf(cell.material.shade - 2) };
     }
   }
-  const soil = ellipseCells({ x: centreX, y: top + 1.5 }, 9, 2, (nx) => ({
+  const soil = ellipseCells({ x: centreX, y: top + 1.5 }, 10, 2, (nx) => ({
     ramp: "hair",
     shade: shadeOf(1 + (nx < 0 ? 1 : 0)),
   }));
@@ -398,24 +399,21 @@ export function barrelPlant(foot: Point): Shape[] {
 }
 
 function paperSheet(left: number, top: number): Shape[] {
-  const shapes: Shape[] = [];
-  for (let row = 0; row < 13; row += 1) {
-    const shift = Math.floor(row / 5);
-    shapes.push(
-      pixel(left + shift - 1, top + row, OUTLINE.ramp, OUTLINE.shade),
-      rect(left + shift, top + row, 9, 1, "marble", row === 0 ? 8 : 7),
-      pixel(left + shift + 9, top + row, OUTLINE.ramp, OUTLINE.shade),
-    );
-    if (row % 2 === 0 && row > 1 && row < 12) {
-      shapes.push(rect(left + shift + 2, top + row, row % 4 === 0 ? 6 : 5, 1, "stone", 5));
+  const part = cells();
+  for (let row = 0; row < 16; row += 1) {
+    const shift = Math.floor(row / 4);
+    for (let column = 0; column < 10; column += 1) {
+      const line = row % 3 === 1 && row > 1 && row < 14 && column > 1 && column < (row % 2 ? 8 : 7);
+      paint(part, left + shift + column, top + row, {
+        ramp: line ? "stone" : "marble",
+        shade: line ? 5 : column > 7 ? 6 : 7,
+      });
     }
   }
-  shapes.push(
-    rect(left - 1, top - 1, 11, 1, OUTLINE.ramp, OUTLINE.shade),
-    rect(left + 1, top + 13, 11, 1, OUTLINE.ramp, OUTLINE.shade),
-    rect(left + 2, top + 13, 9, 1, "marble", 4),
-  );
-  return shapes;
+  for (let column = 0; column < 12; column += 1) {
+    paint(part, left + 3 + column, top + 16, { ramp: "stone", shade: column < 2 ? 5 : 3 });
+  }
+  return outlined(part);
 }
 
 function register(left: number, top: number): Shape[] {
@@ -425,68 +423,84 @@ function register(left: number, top: number): Shape[] {
     rect(left + 1, top + 1, 13, 1, "stone", 5),
     rect(left + 3, top + 2, 9, 2, "stone", 1),
     rect(left + 4, top + 2, 4, 1, "teal", 3),
-    rect(left + 1, top + 5, 13, 5, "stone", 5),
+    rect(left + 1, top + 5, 13, 5, "stone", 4),
     rect(left + 1, top + 5, 13, 1, "stone", 6),
-    rect(left + 3, top + 7, 9, 1, "stone", 3),
-    pixel(left + 4, top + 7, "stone", 7),
-    pixel(left + 7, top + 7, "stone", 7),
-    pixel(left + 10, top + 7, "stone", 7),
+    rect(left + 4, top + 7, 7, 2, "stone", 6),
     rect(left + 1, top + 9, 13, 1, "stone", 2),
   ];
 }
 
-function roundedSlab(
-  left: number,
-  top: number,
-  width: number,
-  insets: readonly number[],
-  shadeOfRow: (row: number) => Shade,
-): Shape[] {
-  return insets.flatMap((inset, row) => [
-    outline(left + inset, top + row, width - inset, 1),
-    wood(left + inset + 1, top + row, width - inset - 2, 1, shadeOfRow(row)),
-  ]);
-}
+const DESK_TOP: readonly Point[] = [
+  { x: 5, y: 0 },
+  { x: 28, y: 0 },
+  { x: 28, y: 19 },
+  { x: 56, y: 19 },
+  { x: 56, y: 32 },
+  { x: 5, y: 32 },
+  { x: 0, y: 27 },
+  { x: 0, y: 5 },
+];
 
-const DESK_WIDTH = 57;
-const HUTCH_WIDTH = 26;
+const DESK_FRONT: readonly Point[] = [
+  { x: 0, y: 27 },
+  { x: 5, y: 32 },
+  { x: 56, y: 32 },
+  { x: 56, y: 48 },
+  { x: 4, y: 48 },
+  { x: 0, y: 44 },
+];
+
+const HUTCH_FACE: readonly Point[] = [
+  { x: 17, y: 8 },
+  { x: 28, y: 8 },
+  { x: 28, y: 19 },
+  { x: 20, y: 19 },
+  { x: 17, y: 16 },
+];
 
 export function receptionDesk(topLeft: Point): Shape[] {
-  const x = topLeft.x;
-  const y = topLeft.y;
-  const counterInsets = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2];
-  const frontInsets = Array.from({ length: 20 }, () => 3);
-  const counterGrain = [
-    [30, 19, 7],
-    [14, 22, 9],
-    [44, 24, 6],
-  ].map(([gx = 0, gy = 0, length = 0]) => wood(x + gx, y + gy, length, 1, 6));
+  const at = (points: readonly Point[]): Point[] =>
+    points.map((point) => ({ x: topLeft.x + point.x, y: topLeft.y + point.y }));
+  const surface = polygonCells(at(DESK_TOP), (x, y) => {
+    const dx = x - topLeft.x;
+    const dy = y - topLeft.y;
+    const rim = dy >= 30 || dx + dy <= 6 || dx <= 1 || dy <= 1;
+    const grain = (dy === 23 && dx > 30 && dx < 40) || (dy === 26 && dx > 12 && dx < 22);
+    return { ramp: "wood", shade: rim ? 8 : grain ? 6 : 7 };
+  });
+  const front = polygonCells(at(DESK_FRONT), (x, y) => {
+    const dx = x - topLeft.x;
+    const dy = y - topLeft.y;
+    if (dy === 32) {
+      return OUTLINE;
+    }
+    if (dx < 5 && dx + 32 - dy > 1) {
+      return { ramp: "wood", shade: 4 };
+    }
+    const panel = dx >= 8 && dx <= 52 && dy >= 35 && dy <= 45;
+    const panelTopLeft = panel && (dx === 8 || dy === 35);
+    const panelBottomRight = panel && (dx === 52 || dy === 45);
+    const shade = panelTopLeft ? 1 : panelBottomRight ? 4 : panel ? 2 : dy === 33 ? 5 : 3;
+    return { ramp: "wood", shade };
+  });
+  const hutch = polygonCells(at(HUTCH_FACE), (_x, y) => {
+    const dy = y - topLeft.y;
+    return { ramp: "wood", shade: dy <= 9 ? 5 : dy >= 17 ? 2 : 3 };
+  });
+  const desk = merge(front, surface);
+  for (const cell of hutch.values()) {
+    paint(desk, cell.x, cell.y, cell.material);
+  }
+  for (let y = 8; y <= 16; y += 1) {
+    paint(desk, topLeft.x + 17 - (y > 16 ? 1 : 0), topLeft.y + y, OUTLINE);
+  }
+  for (let x = 20; x <= 27; x += 1) {
+    paint(desk, topLeft.x + x, topLeft.y + 19, OUTLINE);
+  }
   return [
-    outline(x + 3, y, HUTCH_WIDTH - 3, 1),
-    ...roundedSlab(x, y + 1, HUTCH_WIDTH, [1, 0, 0, 0, 0, 0, 0], (row) => (row === 0 ? 8 : 7)),
-    outline(x, y + 8, HUTCH_WIDTH, 1),
-    ...roundedSlab(x, y + 9, HUTCH_WIDTH, [0, 0, 0, 0, 0, 0, 0], (row) =>
-      row === 0 ? 5 : row === 6 ? 2 : 3,
-    ),
-    outline(x, y + 16, DESK_WIDTH, 1),
-    ...roundedSlab(x, y + 17, DESK_WIDTH, counterInsets, (row) =>
-      row === 0 ? 5 : row >= 9 ? 8 : 7,
-    ),
-    wood(x + 1, y + 17, HUTCH_WIDTH - 1, 1, 3),
-    ...counterGrain,
-    wood(x + 1, y + 18, 1, 8, 8),
-    ...roundedSlab(x, y + 28, DESK_WIDTH, frontInsets, (row) =>
-      row === 0 ? 2 : row === 19 ? 2 : 4,
-    ),
-    outline(x + 3, y + 48, DESK_WIDTH - 3, 1),
-    wood(x + 4, y + 29, 2, 18, 6),
-    wood(x + 6, y + 29, 1, 18, 5),
-    outline(x + 3, y + 27, DESK_WIDTH - 3, 1),
-    wood(x + 10, y + 31, 42, 14, 2),
-    wood(x + 11, y + 32, 41, 13, 5),
-    wood(x + 11, y + 32, 40, 12, 3),
-    ...paperSheet(x + 5, y + 3),
-    ...register(x + 37, y + 12),
+    ...outlined(desk),
+    ...paperSheet(topLeft.x + 5, topLeft.y + 8),
+    ...register(topLeft.x + 35, topLeft.y + 16),
   ];
 }
 
