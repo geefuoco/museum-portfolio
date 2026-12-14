@@ -66,3 +66,16 @@ Shots and numbers (shaftAir L/S/busy, shaftFloor L/S/busy; ref 0.533/0.401/1.8, 
 - `-2` longer fade: floor part washed cream, edges blurry (softness grew with spread).
 - `-3` blur 0.06, gold less blue: 0.549/0.436/1.7, 0.484/0.532/20. Patch read as a separate rectangle.
 - `-4` no air fade, fading weak patch: 0.548/0.435/2.0, 0.482/0.561/27.5. The shaftFloor box now mostly holds the crown and its pedestal (props/room moved), so its busyness is not a lighting measure; a pure shaft-on-floor box (196,100,36,30) is 0.572/0.473/3.6 vs ref 0.542/0.419/2.5.
+
+### Iteration 4, session 2 (2026-12-14, after a usage-limit break)
+
+Note: in `-vs-ref.png` the reference is on the LEFT and our shot on the right.
+
+- `-5`/`-6`: pools pushed bolder (radius 56, strength 2): too big and cream in the middle, openFloor L worse (0.493).
+- `-7`: pools radius 50, squash 0.55, strength 1.5, rim 0.35, warmth 5, haze 0.2. pool2 L/S 0.549/0.528 vs ref 0.559/0.537. Size and placement look like the ref.
+- `-8`: `HAZE_GOLD` 255,210,130 (less saturated): shaftAir S 0.404 matches, but L 0.567 too light.
+- `-9` (final): airHaze 0.48. shaftAir 0.543/0.381/1.9 vs ref 0.533/0.401/1.8; pure shaft on floor (196,100,36,30) 0.568/0.437/3.2 vs 0.542/0.419/2.5; shaft on wainscot 0.527/0.361 vs 0.529/0.399; frame 0.42/0.408 vs 0.41/0.403; openFloor 0.481 vs 0.457 (baseline 0.477); coarse difference 7 (baseline 10).
+
+The compare.mjs `shaftFloor` box (96,100,28,40) now mostly covers the crown pedestal, because the room and props moved, so it measures props, not light (L 0.451/0.504, busyness 24.6/12.4).
+
+Left: the floor in the shafts is still a little light and saturated (about 5%). The ref pools have a slightly crisper oval edge. The pool centre is fixed at 20 below each pedestal anchor, so if the props agent moves the enclosures, the pools should be re-checked. The faint mullion shadow on the floor patch is almost gone (blurred by the penumbra), but a hint is still visible under window 2.

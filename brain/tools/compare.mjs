@@ -11,7 +11,7 @@ const regions = {
   floorRight: [380, 290, 90, 40],
   void: [0, 345, 140, 15],
   shaftAir: [100, 62, 20, 34],
-  shaftFloor: [96, 100, 28, 40],
+  shaftFloor: [196, 100, 36, 30],
 };
 
 const browser = await chromium.launch();
