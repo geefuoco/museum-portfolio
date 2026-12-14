@@ -95,3 +95,84 @@ Rejected (SSIM, same boxes):
 - Fern: `--fringe 1` 0.659-0.696, inside outlines 0.694-0.713, `foliage:0/1/3` outside 0.745-0.767, tolerance 18/26 lower.
 
 Observations: SSIM on these small boxes rewards an outside outline only when it is light enough to read as the downsampled ref edge; dark inside outlines usually cost structure because the ref's 1px outline becomes a half-tone at 640 wide. `--fringe` never helped: the polygons already sit on the object edge.
+
+## Room
+
+Owner: trace-room agent (2026-12-14). Ref boxes in ref px are chosen as multiples of 2.1 so result px land on whole native px (ref x = native x * 2.1). Ours boxes are native px. Baseline shot `shots/room-trace-0.png` (hand-drawn room).
+
+### Arch (`src/core/traced/arch.ts`, `tools/traces/arch.sh`)
+
+- Box 567,0,210,197.4 (native 270,0 to 370,94; result 100x94), keep `wood`. Polygon (result px) follows the outer block, both pilasters and the inner edge of the ring; the opening is outside the polygon, so our parquet shows through it: `4,6 96,6 96,9 97,9 97,23 96,23 96,92 80,92 80,42 79,39 78,36 76,33 74,31 71,29 67,28 63,27 57,27 44,27 37,27 33,28 29,29 26,31 24,34 22,37 21,40 20,44 20,92 4,92`.
+- Trimmed by 4,6 to 93x86. Anchor: pattern top-left at (arch.left, floorTop + 3 - 86) = (274, 6); the pilaster bases' last row sits at floorTop + 2 as before. Parquet is laid under the whole arch box first. The rim notch above the beam (rows 0-5) is still drawn by `voidAndRim`.
+- Score box ref 575,12,195,181 / ours 274,6,93,86: SSIM 0.262 -> 0.680, colour diff 19.5 -> 12.5 (shots room-trace-0 -> room-trace-arch-1). Kept; hand-drawn ring, keystone, pilasters and spandrels deleted.
+- Rejected: `--outline wood:1` (inside) 0.552 (room-trace-arch-2).
+
+### Window (`src/core/traced/window.ts`, `tools/traces/window.sh`)
+
+- Box 180.6,42,100.8,84 (first window, native 86,20 to 134,60; result 48x40), keep `wood,plaster`, polygon `4,6 45,6 45,35 4,35` (frame, panes and sill). Trimmed to 41x29. Drawn at (round(centre - width / 2), windows.top) for every window, so the layout's 40x28 still drives the sun shafts; the trace is 1 px wider and taller (ref frame is 41x29).
+- Panes snap to plaster 8 (lit), not `glow`: glow is unlit, and with `wood,plaster,glow` the warm sill and frame shadows snapped to glow 0/1. Panes still read as the brightest thing on the wall.
+- Score per window, ref box (left * 2.1),54.6,86,61 / ours left,26,41,29 for left = 90,194,404,508: SSIM 0.707/0.711/0.693/0.698 -> 0.951/0.946/0.937/0.935, colour diff ~37 -> 13-15 (room-trace-arch-1 -> room-trace-window-1). Kept; hand-drawn `windowShapes` deleted.
+- Rejected: `--outline wood:1` (inside) 0.875-0.903 (room-trace-window-2).
+
+### Wainscot module (`src/core/traced/wainscot.ts`, `tools/traces/wainscot.sh`)
+
+- Ref panels sit at a pitch of about 16.4 native px (outlines at 79.5, 96.2, 112.4, 129.0, 145.2, 161.9, ...) and the right half mirrors the left about the room centre. So the module is two panels, 33 px wide (16 + 17), traced from the unlit stretch between the window 1 and 2 shafts.
+- Box 300.7,123.9,69.3,67.2 (native 143.2,59, 33x32), keep `wood`, polygon `0,3 33,3 33,31 0,31` (keeps native rows 62..89: cap rail down to the dark line at the floor; the 28-row crop from a box starting at y 128.1 resamples softer, so the larger box plus polygon is used). Result 33x28.
+- Wiring: every back-wall column from the wall's left edge to the room centre takes module column (x - left - 3) mod 33 (panel outline lands at x 63 like the ref), the right half is the mirror image. Side walls take column (depth + 1) mod 33, sheared down one row per column and one shade darker (shades <= 1 stay), as before. Hand-drawn panel/rail constants deleted.
+- Scores (ref / ours boxes: left 126,128.1,441,58.8 / 60,61,210,28; right 777,128.1,441,58.8 / 370,61,210,28; unlit 294,128.1,84,58.8 / 140,61,40,28): SSIM 0.887 / 0.883 / 0.385 -> 0.940 / 0.933 / 0.540, colour diff 10.1 / 10.1 / 12.6 -> 5.7 / 6.0 / 6.6 (room-trace-window-1 -> room-trace-wainscot-1). compare.mjs wainscot busyness 2.3 -> 2.1 (ref 2.7), contrast 0.098 -> 0.093 (ref 0.091), coarse 7 -> 7. Kept: busyness drops 0.2 but contrast and every SSIM improve; no repeat seam visible (the module edge falls in the field between panels).
+- Variant rows 61..88 (`--polygon '0,2 33,2 33,30 0,30'`, drops the dark floor line): 0.942 / 0.936 / 0.517, busyness 2.2 (room-trace-wainscot-2). Not kept: the small unlit box is worse and the wainscot loses its dark foot line against the floor.
+
+### Parquet blocks (`src/core/traced/parquet-across.ts`, `parquet-down.ts`, `tools/traces/parquet-*.sh`)
+
+- Ref floor grid measured with seam minima: blocks are 32 wide (vertical edges at 63.8, 95.7, 127.6, ... = multiples of 32) but about 30.4 tall (horizontal edges at 88.5, 119, 149.5, 179.5, 210, 240.5, 271, 301, 331), starting at the floor line. Across blocks have 4 planks of about 7.6 rows. So `PARQUET_BLOCK` is now 32x30 with origin (0, 29) (block edges at 89, 119, ..., 299, 329), same across/down parity as the ref ((bx + by) even = across).
+- Traced from unlit floor left of the desk, between the crystal pool and the floor bench: across block (8,6) box 537.6,568.3,67.2,63 (native 256,270.6) and down block (9,6) box 604.8,568.3,67.2,63 (native 288,270.6), keep `parquet`, `--no-trim`. Both 32x30. Each carries the ref's soft 2 px block seam split over its first and last column, so tiling gives the same seam.
+- Repeat control: each block picks flipX / flipY from a hash of its index; flipY keeps the seam row 0 in place and reverses rows 1..29 (so plank order changes but seams stay on the grid). The edge shadow darkens a whole block's legend by 1 (shades <= 1 kept). Hand-drawn plank/grain code deleted.
+- compare.mjs (room-trace-wainscot-1 -> room-trace-parquet-1, ref): openFloor busyness 6.3 -> 5.9 (5.8), contrast 0.089 -> 0.088 (0.075), rgb 171,121,74 -> 165,115,70 (166,115,67); floorRight busyness 4.3 -> 4.3 (4.9), contrast 0.076 -> 0.071 (0.078); shaftFloor busyness 3.2 -> 2.3 (2.5); coarse 7 -> 6. Shafts and pools still read (golden light on the traced blocks, no visible repeat seam by eye).
+- SSIM (native box, ref = box * 2.1): 256,240,96,60 0.487 -> 0.747; 150,92,40,40 0.781 -> 0.844; 60,240,60,60 0.565 -> 0.734; 240,92,30,120 0.323 -> 0.363. Kept. Best offsets of 1-2 rows remain because the ref pitch is 30.4, not 30.
+
+### Rim profile
+
+- Probe traces (not kept as files) across the left rim (box 29.4,378,33.6,21, keep `wood,ink`) and down the top rim (box 420,4.2,42,63). Left rim from the void inwards reads wood [2,4,4,4,4,4,5,6,2,3]: dark outer line, flat band, light bevel, then a dark-to-mid inner line (ours was [3,4,4,4,4,4,4,6,7,0]). The top rim reads [0,3,4,4,4,4,4,5,5] then a light line and starts at y 14 (ours 16); not matched because one profile serves all sides and room.top is a fixture constant.
+- `RIM_PROFILE` set to the left-rim values. SSIM (native box, ref = box * 2.1; room-trace-parquet-1 -> room-trace-rim-1): left rim 14,120,20,100 0.864 -> 0.957; bottom 20,320,100,24 0.870 -> 0.901; corner 14,14,50,50 0.958 -> 0.962; top 100,10,100,20 0.869 -> 0.857. compare.mjs frame busyness 5.7 -> 5.5 (ref 5.3), coarse 6. Kept (net gain; top rim is the one loser).
+
+### Room summary and tracer wishes
+
+- All five kept; final shot `shots/room-trace-rim-1.png`, coarse difference 7 -> 6. architecture tests rewritten as worked examples from the traced rows (12 pass). `src/fixture-room.ts` unchanged.
+- Wishes: (1) `crop.mjs` rejects fractional scales and `trace.mjs` boxes that are not 2.1-multiples resample softer; a `--native x,y,w,h` box option (native px, ref box = * 2.1) would make room parts line up without hand arithmetic. (2) Resampling depends on the box: the same rows come out softer from a box starting at y 128.1 than from y 123.9 (wainscot), so a fixed-grid downsample (whole image once, then crop) would make traces independent of the box. (3) A `--rows`/`--columns` crop of the result without a polygon. (4) A `--tile WxH` preview that tiles the result 3x3 to spot repeat seams before wiring. (5) A profile mode that prints one averaged row/column as shades (used here by hand for the rim).
+
+## Avatar
+
+Owner: trace-avatar agent (2026-12-14). Source: the blue-hoodie boy in the centre of STYLE-REF, standing, facing the viewer, pointing to the right.
+
+### Front trace (`src/core/traced/avatar-front.ts`, `tools/traces/avatar-front.sh`)
+
+- Box 731,407,84,105 (result 40x50, trimmed to 21x41: kept bbox 5,5). Keep `skin,hair,jacket,cloth,marble,ink`. Rows 5..45 untrimmed are hair top to shoe soles (41 rows, like the ref's 42); the ref's floor shadow (row 46) is left out because the Avatar draws its own ellipse.
+- Polygon "12,5 22,5 24,7 25,9 26,11 26,15 25,16 25,20 24,21 24,36 23,36 23,46 18,46 18,41 16,41 16,46 10,46 10,38 6,38 6,29 7,29 7,27 8,27 8,21 7,20 6,20 5,19 5,9 7,7 9,6": cuts off the pointing arm at col 24 and the floor between the legs.
+- Fills (untrimmed px): eyes `15,16,1,2` and `21,16,1,2` ink 1 (the 1px eyes snap to light ink/marble when downsampled), the grey halos around them to skin 6 (`14,16,1,3`, `15,18`, `20,16,1,2`, `22,16,1,2`, `22,15`), ear `8,18` skin 5, mouth `17,20,3,1` velvet 1 over `17,21,3,1` velvet 4 (the open red mouth otherwise snaps to dark skin), second drawstring `19,28,1,3` jacket 8 (only one survived the downsample).
+- The hoodie snaps to `cloth` 4-8, not `jacket`: the ref hoodie (#5e8aa3) is much greyer than the jacket ramp. Jeans are `cloth` 2-5, shoes `marble` 0-1, outlines are soft `ink` 4-8 as in the ref.
+- Placement: trace col 11 (between the shoes) over `AVATAR_FEET.x` 16, last row on `AVATAR_FEET.y` 48, so the trace's top-left is box (5, 8). Head rows 0..17 end at box row 25, as before.
+
+### Poses (all in `src/core/avatar.ts`, cut from the one trace at runtime)
+
+- Front idle: the trace as is, with its left arm (trace rows 22..32, cols 0..4) cut out and drawn as a limb, plus a mirrored copy of that arm on the other side (body cols 5..18, so the copy sits at trace col 19, box 24..28) in place of the pointing arm.
+- Front walk: upper body (rows 0..32) bobs up to 2px; each leg (rows 33..40, split at col 11|12) is stretched or shortened by repeating or dropping jeans rows so its sole lands on 48 +- 2; each arm repeats or drops sleeve rows (from row 26) so the hand swings +-2 rows opposite the leg on its side. Same timing as the old walk.
+- Back (up): same cuts; face cells (skin, mouth, eyes) in rows 0..15 take the hair cell 7 rows above them (hair 6 where that is not hair), chin rows keep skin as the nape, neck skin under the hood becomes cloth 6, drawstrings become cloth 8.
+- Side (right; left is its exact mirror as before): face cells in rows 9..17 shifted 2 cols right with the far eye removed and the vacated cells filled from the hair band at row 8 (a 3/4 profile, ear behind the face); torso rows 18..32 narrowed by dropping cols 5..6 and without drawstrings; one sleeve (trace rows 25..32, cols 1..4, 2 shades darker with an ink 6 edge) swung +-2px across rows; near and far legs are the trace's right and left legs (rows 34..40) striding +-4px. Weakest pose: the sleeve barely separates from the torso. Kept over the hand-drawn side because the hand-drawn one uses a different palette (saturated jacket blue, black outline, white shoes) and would change the boy's look whenever he turned.
+- Before: hand-drawn Avatar (iteration 4). Preview of all poses was rendered with a throwaway vite-ssr script (not committed).
+
+### Scores
+
+Ours box is the boy's body without the mirrored arm; ref box is the boy without the pointing arm. Shots `avatar-trace-0` (before, hand-drawn) and `avatar-trace-1` (trace).
+
+| Box                                          | SSIM before -> after | Colour diff before -> after |
+| -------------------------------------------- | -------------------- | --------------------------- |
+| Body: ref 741,417,40,87 / ours 353,200,19,41 | 0.346 -> 0.873       | 44.4 -> 13.9                |
+| Head: ref 741,417,40,40 / ours 353,200,19,19 | 0.477 -> 0.901       | 42.5 -> 12.1                |
+
+Kept.
+
+### Tests and follow-ups
+
+- `src/core/avatar.test.ts` rewritten as worked examples from the trace (box row = untrimmed trace row + 3, box col = untrimmed col): hair row 8, soles on 48, eyes ink 1 at (15,19..20) and (21,19..20), mouth velvet 1/4 at cols 17..19 rows 23/24, drawstrings at cols 15 and 19 rows 31..33, jeans row 41, mirrored arm, back head without face, one eye from the side; walk contract kept (bob 2, soles 50/46 at contact, hands 42/38, side legs and hand columns). 147 tests, lint, typecheck green.
+- e2e: `lit-fixture-room.png` snapshot includes the Avatar at (364,240), so it needs updating at integration; no journey depends on Avatar pixels otherwise.
+- Tracer wishes: (1) per-region `--keep` (e.g. `--keep-in "x,y,w,h:jacket"`) so the hoodie can be forced onto `jacket` instead of greyer `cloth`; (2) `--mirror-region "x,y,w,h:dx"` to reflect a part (the hanging arm) onto the other side in the trace itself, not in code; (3) a minimum-darkness option for 1px features (eyes snap to light ink or marble when downsampled, fixed here with `--fill`); (4) an option to export several named regions from one trace (head, arm, legs) so poses can be cut without hard-coded row/column spans in `avatar.ts`.

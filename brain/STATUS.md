@@ -25,7 +25,7 @@ Every curiosity and furniture piece is a trace (`src/core/traced/`), each kept o
 ## Next candidates
 
 1. **Tracer upgrades (done 2026-12-14, uncommitted, tracer agent)**: new `trace.mjs` flags (holes, patch, mirror, fringe, outline, fill, auto-trim, save-config), a reproducible script per trace in `tools/traces/`, re-traced stanchion, armillary, pedestal, fern. Results and rejected variants in `visual/areas/traced.md`; final shot `shots/tracer-3.png`.
-2. **Trace more of the room**: arch, windows, wainscot panel, parquet block, room rim; and the Avatar from the reference's blue-hoodie boy (keep walk animation in mind).
+2. **Trace more of the room (done 2026-12-14: arch, window, wainscot, parquet, rim, Avatar front pose; coarse diff 6)**: arch, windows, wainscot panel, parquet block, room rim; and the Avatar from the reference's blue-hoodie boy (keep walk animation in mind).
 3. **Baked light**: traced objects carry the reference's light; check they still look right if lighting changes (night, other rooms).
 4. Open user questions above still stand (what reads off, how they view it, close-up references, sprites).
 
