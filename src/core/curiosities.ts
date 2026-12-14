@@ -53,7 +53,7 @@ function skull(): Shape[] {
 function armillary(): Shape[] {
   return [
     ...contactShadow(10),
-    offsetShape(tracedArmillary(), { x: -21, y: -TRACED_ARMILLARY_SIZE.height }),
+    offsetShape(tracedArmillary(), { x: -19, y: -TRACED_ARMILLARY_SIZE.height }),
   ];
 }
 

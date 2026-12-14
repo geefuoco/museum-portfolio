@@ -66,3 +66,32 @@ Notes:
 - Stanchion: now 31 rows (`STANCHION_HEIGHT` 31, `ROPE_BELOW_TOP` 10, so ropes sit where they did). Ropes still meet the posts; checked in furn-trace-7. The thin post blends with the floor when downsampled, so its edge is hair 6-8 rather than a dark outline, and it reads paler in the spotlight pools.
 - Traced furniture has no `ink` outline; shadows in fixture-room.ts unchanged and still line up.
 - Tracer wishes: (1) a `--mirror` or "fill from symmetric column" option for occluded symmetric objects; (2) a `--fill x,y,w,h from x` or patch option instead of a hand script; (3) optional union of a polygon with colour keying (polygon as an outer bound, key out background inside it) so ferns and other ragged shapes need one trace; (4) an optional dark outline pass for thin objects like stanchions; (5) crop the empty margin rows/columns and print the bounding box, so the anchor offset does not have to be read off the rows.
+
+## Tracer upgrades (tracer agent, 2026-12-14)
+
+Step 1 done: `brain/tools/trace.mjs` gained `--holes` (+ `--hole-tolerance`, `--hole-hue`, `--hole-min`), `--patch`, `--mirror`, `--fringe` (+ `--fringe-darken`), `--outline` (+ `--outline-mode`), `--fill`, auto-trim (`--no-trim` to keep the box) with bbox and anchor print-out, and `--save-config`. Flags documented in the tool's usage text and `brain/README.md`.
+
+Every existing trace has a script in `brain/tools/traces/<name>.sh` (all with `--no-trim`); each reproduces its committed `src/core/traced/<name>.ts` exactly (checked cell by cell). The pedestal script replaces the old one-off script with `--patch "19,5,1,6:20,5,8,6" --patch "19,11,1,6:20,11,6,6" --mirror left@27.5` and three `--fill`s for the plaque.
+
+Step 2 done: re-traced with the new options. Method: each variant traced, shot (`vite build` + `vite preview` + `brain/tools/shoot.mjs`), then scored on every box below at once, because pedestal changes also move the curiosity boxes (they include the pedestal top). Baseline shot `shots/tracer-0.png`, final `shots/tracer-3.png`.
+
+| Piece       | Kept options (see `brain/tools/traces/<name>.sh`)                                             | SSIM before -> after (colour diff)                                                                                   | Trim / anchor change                                          |
+| ----------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Stanchion   | `--outline hair:4` (inside)                                                                   | box 1160,330 / 555,157: 0.571 -> 0.570 (24.7 -> 28); second stanchion 1160,256,27,65 / 555,126,13,31: 0.520 -> 0.575 | trimmed by 5,5: `STANCHION_FOOT_IN_TRACE` (11,35) -> (6,30)   |
+| Armillary   | `--holes --drop parquet,plaster --hole-tolerance 8 --hole-min 3` (226 px see-through)         | 0.706 -> 0.711 (16.7 -> 16.6)                                                                                        | trimmed by 2,1: offset x -21 -> -19, y still -height          |
+| Amphora     | none kept                                                                                     | 0.634 (unchanged)                                                                                                    | none                                                          |
+| Pedestal    | patch + mirror (replaces the one-off script), plaque `--fill` brass 4 with brass 2 text lines | 0.656 -> 0.675 (18.2 -> ~17)                                                                                         | trimmed by 5,5: `PEDESTAL_ANCHOR_IN_TRACE` (27,27) -> (22,22) |
+| Fern leaves | `--outline foliage:2 --outline-mode outside`                                                  | 0.723 -> 0.776 (15.0 -> 14)                                                                                          | not trimmed (shares its frame with the barrel)                |
+| Fern barrel | `--outline hair:2` (inside)                                                                   | 0.776 -> 0.780 (leaves+barrel box)                                                                                   | not trimmed                                                   |
+
+Other boxes unchanged in the final shot: crown 0.864, crystal 0.717, skull 0.884.
+
+Rejected (SSIM, same boxes):
+
+- Stanchion: `--outline hair:2` 0.551, `hair:3` 0.563, `ink:6` 0.564, outside outlines 0.44-0.53, `--fringe 1` 0.535-0.567, rounded ball polygon 0.564-0.568. `brass:1` held (0.571 / 0.563) but `hair:4` scored better on both stanchions.
+- Armillary: holes keyed on parquet alone at the default tolerance eat lit brass (344 px); tolerance 3-15 all 0.705-0.711. `--outline brass:1` 0.631, `hair:3` 0.563, `--fringe 1` 0.679-0.684.
+- Amphora: every option lowered it: `--fringe 1` 0.598, inside outlines 0.556-0.611, holes by `parquet,wood` 0.600 (terracotta sits near parquet), by hue 0.579.
+- Pedestal: outside outlines raise its own box (hair:4 0.707, hair:6 0.692) but lower armillary (0.711 -> 0.657), amphora and skull, whose boxes include a pedestal top; inside outlines 0.58-0.62; `--fringe 1` 0.595; plaque with a dark hair frame and bone interior 0.665.
+- Fern: `--fringe 1` 0.659-0.696, inside outlines 0.694-0.713, `foliage:0/1/3` outside 0.745-0.767, tolerance 18/26 lower.
+
+Observations: SSIM on these small boxes rewards an outside outline only when it is light enough to read as the downsampled ref edge; dark inside outlines usually cost structure because the ref's 1px outline becomes a half-tone at 640 wide. `--fringe` never helped: the polygons already sit on the object edge.

@@ -66,9 +66,10 @@ describe("pedestal", () => {
     expect(materialAt(frame, 60, 40)).toEqual({ ramp: "wood", shade: 8 });
   });
 
-  it("carries a cream plaque with a line of text in a dark frame on its darker front face", () => {
-    expect(materialAt(frame, 80, 69)).toEqual({ ramp: "bone", shade: 6 });
-    expect(materialAt(frame, 80, 70)).toEqual({ ramp: "bone", shade: 4 });
+  it("carries a brass plaque with darker lines of text, rimmed in cream, on its darker front face", () => {
+    expect(materialAt(frame, 80, 69)).toEqual({ ramp: "brass", shade: 4 });
+    expect(materialAt(frame, 80, 70)).toEqual({ ramp: "brass", shade: 2 });
+    expect(materialAt(frame, 74, 70)).toEqual({ ramp: "bone", shade: 4 });
     expect(materialAt(frame, 73, 70)).toEqual({ ramp: "hair", shade: 7 });
     expect(materialAt(frame, 68, 70)).toEqual({ ramp: "wood", shade: 5 });
   });
@@ -80,8 +81,8 @@ describe("stanchion", () => {
 
   it("stands 31 rows tall with its last row on the foot point", () => {
     expect(STANCHION_HEIGHT).toBe(31);
-    expect(materialAt(frame, 20, 60)).toEqual({ ramp: "hair", shade: 5 });
-    expect(materialAt(frame, 20, 30)).toEqual({ ramp: "hair", shade: 7 });
+    expect(materialAt(frame, 20, 60)).toEqual({ ramp: "hair", shade: 4 });
+    expect(materialAt(frame, 20, 30)).toEqual({ ramp: "hair", shade: 4 });
     expect(materialAt(frame, 20, 61)).toBeUndefined();
     expect(materialAt(frame, 20, 29)).toBeUndefined();
   });
@@ -96,6 +97,13 @@ describe("stanchion", () => {
     expect(materialAt(frame, 20, 45)).toEqual({ ramp: "brass", shade: 4 });
     expect(materialAt(frame, 21, 45)).toEqual({ ramp: "brass", shade: 2 });
   });
+
+  it("is outlined in dark brown all round, so it does not wash out in a spotlight", () => {
+    expect(materialAt(frame, 18, 45)).toEqual({ ramp: "hair", shade: 4 });
+    expect(materialAt(frame, 22, 45)).toEqual({ ramp: "hair", shade: 4 });
+    expect(materialAt(frame, 17, 33)).toEqual({ ramp: "hair", shade: 4 });
+    expect(materialAt(frame, 14, 56)).toEqual({ ramp: "hair", shade: 4 });
+  });
 });
 
 describe("roped enclosure", () => {
@@ -109,7 +117,7 @@ describe("roped enclosure", () => {
       [inFront, 96],
     ] as const) {
       for (const x of [47, 113]) {
-        expect(materialAt(frame, x, y)).toEqual({ ramp: "hair", shade: 5 });
+        expect(materialAt(frame, x, y)).toEqual({ ramp: "hair", shade: 4 });
         expect(materialAt(frame, x, y + 1)).toBeUndefined();
       }
     }
@@ -153,12 +161,12 @@ describe("small furniture", () => {
     expect(materialAt(frame, 71, 96)).toBeUndefined();
   });
 
-  it("grows a green fern out of a dark-soiled barrel banded in grey, its last row on the foot", () => {
+  it("grows a dark-rimmed green fern out of a dark-soiled barrel banded in grey, its last row on the foot", () => {
     const frame = render(barrelPlant({ x: 60, y: 100 }));
     expect(materialAt(frame, 60, 90)).toEqual({ ramp: "stone", shade: 5 });
     expect(materialAt(frame, 60, 92)).toEqual({ ramp: "wood", shade: 4 });
     expect(materialAt(frame, 52, 82)).toEqual({ ramp: "hair", shade: 2 });
-    expect(materialAt(frame, 60, 100)).toEqual({ ramp: "wood", shade: 2 });
+    expect(materialAt(frame, 60, 100)).toEqual({ ramp: "hair", shade: 2 });
     expect(materialAt(frame, 60, 101)).toBeUndefined();
     const foliageRows = new Set<number>();
     for (let y = 0; y < 100; y += 1) {
@@ -168,8 +176,17 @@ describe("small furniture", () => {
         }
       }
     }
-    expect(Math.min(...foliageRows)).toBe(48);
-    expect(foliageRows.size).toBe(38);
+    expect(Math.min(...foliageRows)).toBe(47);
+    expect(foliageRows.size).toBe(40);
+    const tips = [];
+    for (let x = 20; x < 100; x += 1) {
+      const material = materialAt(frame, x, 47);
+      if (material) {
+        tips.push(material);
+      }
+    }
+    expect(tips.length).toBeGreaterThan(0);
+    expect(new Set(tips.map((tip) => `${tip.ramp}:${tip.shade}`))).toEqual(new Set(["foliage:2"]));
   });
 });
 

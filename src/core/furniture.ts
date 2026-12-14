@@ -25,7 +25,7 @@ export interface Enclosure {
 
 export const STANCHION_HEIGHT = 31;
 
-const PEDESTAL_ANCHOR_IN_TRACE: Point = { x: 27, y: 27 };
+const PEDESTAL_ANCHOR_IN_TRACE: Point = { x: 22, y: 22 };
 const PEDESTAL_FOOT_BELOW_ANCHOR = 27;
 const TOP_FACE_ABOVE_ANCHOR = 11;
 const POST_SPREAD = 33;
@@ -46,7 +46,7 @@ export function pedestal(at: Point): Shape[] {
   ];
 }
 
-const STANCHION_FOOT_IN_TRACE: Point = { x: 11, y: 35 };
+const STANCHION_FOOT_IN_TRACE: Point = { x: 6, y: 30 };
 
 export function stanchion(foot: Point): Shape[] {
   return [
