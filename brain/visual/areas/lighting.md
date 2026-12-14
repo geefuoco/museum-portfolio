@@ -48,3 +48,21 @@ Left / differs from ref:
 - Shaft over plaster is subtle because plaster base shades are already near the top of the ramp (room area); a darker plaster would let the shaft read like the ref.
 - Ref pools are a bit larger and creamier.
 - Rule bends: haze mixes toward a glow colour on every ramp (not only warm ramps), so lit pixels can sit between ramp shades, like the existing warmth tint already did. Docs (ADR 0001, art-direction "Lighting") should mention haze, spread and spotlight pools, and drop "never aimed at a Display".
+
+## Iteration 4 (agent "light", 2026-12-13)
+
+Goal: shafts golden and smooth like STYLE-REF, floor patch soft, pools bold warm yellow, still physical (sun straight behind the back wall, shafts widening, pools from ceiling spotlights).
+
+Done (uncommitted):
+
+- `webgl-renderer.ts`: smooth light. No Bayer dither and no bands any more: lit shade is interpolated between ramp shades, warm tint is continuous (`FULL_WARM_TINT_LIGHT` 6), haze is a smooth screen blend toward `HAZE_GOLD` (255,200,100) instead of a dithered mix toward cream. Removed `WARM_TINT_BANDS`, `BAND_EDGE_DITHER_WIDTH`, `HAZE_LIGHT_SHADE`, `HAZE_STEPS`.
+- `lighting.ts` (test-first): mullion shadows blur by the local edge softness (box blur: depth min(1, mullion / 2*penumbra)); `SunDirection.blur` sets edge softness growth separately from `spread` (defaults to spread); `Sunlight.floorFade` fades the floor patch toward its far end.
+- Fixture lighting: spread 0.4, blur 0.06, airHaze 0.55, airFade 1 (shaft runs unfaded into the patch), floorStrength 0.6, floorHaze 0.5, floorFade 0.2; pools radius 52, squash 0.5, strength 1.5, rim 0.4, warmth 4, haze 0.35, no ring.
+
+Shots and numbers (shaftAir L/S/busy, shaftFloor L/S/busy; ref 0.533/0.401/1.8, 0.504/0.539/12.4):
+
+- `iter4-light-0` baseline: 0.689/0.47/4.8, 0.531/0.498/27.5.
+- `-1` smooth screen haze: shafts smooth but ended on the wainscot.
+- `-2` longer fade: floor part washed cream, edges blurry (softness grew with spread).
+- `-3` blur 0.06, gold less blue: 0.549/0.436/1.7, 0.484/0.532/20. Patch read as a separate rectangle.
+- `-4` no air fade, fading weak patch: 0.548/0.435/2.0, 0.482/0.561/27.5. The shaftFloor box now mostly holds the crown and its pedestal (props/room moved), so its busyness is not a lighting measure; a pure shaft-on-floor box (196,100,36,30) is 0.572/0.473/3.6 vs ref 0.542/0.419/2.5.

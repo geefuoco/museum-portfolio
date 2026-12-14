@@ -29,3 +29,4 @@ Newest at the bottom. Date, who, what.
 - orchestrator: started iteration 4 (see STATUS.md plan).
 - orchestrator: built tools/compare.mjs. Iter3 measures: colour matches ref, but floor/wainscot ~2x busier and shafts too cream. Written to visual/measurements.md. This overturns the colour hypothesis in iteration-3-review.md.
 - orchestrator: launched iteration 4 agents light (shafts, pools, palette, renderer), props (chunkier props, Avatar size), room (calmer texture, back wall, paintings placement). Uncommitted work during this step is theirs; notes in visual/areas/{lighting,props,room}.md.
+- 2026-12-14 orchestrator: all three iteration 4 agents hit the usage limit mid-work (edits kept, uncommitted). Lighting had reached iter4-light-4 (smooth screen haze, no dither; shaftAir 0.548/0.435/2.0 vs ref 0.533/0.401/1.8). Props and room had barely started. Resumed all three.
