@@ -65,6 +65,7 @@ Tools: `brain/tools/crop.mjs <img> <out> x y w h scale` crops and enlarges; `bra
 2. Redraw every element with the detail above. Then iterate visually (shots iter3-room-<n>).
 
 ## Log
+
 - iter3-room-1: architecture converted to native 640 + 9 shades, drawn directly on the frame (`drawArchitecture(frame)`, constants passed without halving). New rim profile [3,4,4,4,4,4,4,6,7,0], 30-row wainscot with 12x13 inset panels at pitch 16, windows with frame/sill/2x2 panes, arch with beam, ring (bisection on an offset ellipse), keystone, spandrel insets, pilasters with capital/inset panel/base, parquet 32 px blocks of 4 planks. Tests rewritten at 640 (9 pass).
 - iter3-room-2..4: lighter window frame (7/8), mullions 8/6, frame 3 px (glass inset 5), softer sill; lighter pilaster panel; bigger trapezoid keystone overlapping the opening.
 - iter3-room-5: side-wall plaster now starts right under the chamfer (it left a 1 px parquet gap before); chamfer inner dark line is 2 px per row so it reads as a continuous staircase like the ref.

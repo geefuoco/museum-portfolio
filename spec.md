@@ -117,10 +117,10 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - Whether the Museum is one continuous scrolling map or separate Rooms joined by doors is **not yet decided**. The author leans towards a continuous map.
 - The first issue of the walking skeleton milestone is a throwaway prototype that builds both variants. Each has two small Rooms with 2 or 3 Displays using placeholder art, an Avatar walking between them, and one Room Under Construction.
 - The question it answers: does a continuous map feel enough better to justify the cost of composing Rooms (doorway sockets, walls meeting, a shared grid)?
-- The outcome is recorded as an ADR. It blocks the issues for Room Layout composition and map loading, which are written against the winning model.
+- The outcome is recorded in `brain/DECISIONS.md`. It blocks the issues for Room Layout composition and map loading, which are written against the winning model.
 - The exact positions of the Founder Statue and the Cornerstone are decided after the prototype. The Founder Statue must be easy to find. The Cornerstone sits off the main path and is not highlighted the way Displays are.
 
-### Architecture (see ADR 0001)
+### Architecture
 
 - TypeScript and Vite, with **no game framework and no UI framework**, and no runtime dependencies unless one is justified later.
 - **Core**: a framework-free, DOM-free module that owns the world:
@@ -138,7 +138,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - The thin step paints that draw list to a canvas.
 - **DOM layer**: plain TypeScript and DOM for Plaques, the Live Exhibit overlay, the Catalogue button and the skip link. It handles focus management and Escape to close.
 - **Input**: keyboard (WASD or arrows, E or Enter), and mouse and touch (click or tap to walk, click or tap a Display to interact), translated into core commands.
-- **Site generation** (see ADR 0002): at build time, generate the Catalogue and one static page per Exhibit at `/exhibit/<id>/`. Each Exhibit page carries its own title, description and preview image in its meta tags, plus that Exhibit's content as plain HTML. The Museum loads on top and reads its starting Exhibit from the path. Hash routes are not used.
+- **Site generation**: at build time, generate the Catalogue and one static page per Exhibit at `/exhibit/<id>/`. Each Exhibit page carries its own title, description and preview image in its meta tags, plus that Exhibit's content as plain HTML. The Museum loads on top and reads its starting Exhibit from the path. Hash routes are not used.
 - All asset paths are relative, so the site works under the `/museum-portfolio/` project path.
 
 ### Data contracts
@@ -205,7 +205,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - The no-comments lint rule.
 - An import rule that keeps the core framework-free and DOM-free.
 - CI runs typecheck, lint, format check, unit tests, build (including data validation) and e2e. It deploys to GitHub Pages only from `main`, and only after every check passes.
-- CLAUDE.md, GitHub Issues with the six triage labels, and `GLOSSARY.md` plus `docs/adr/`.
+- CLAUDE.md, GitHub Issues with the six triage labels, and `GLOSSARY.md` plus `brain/`.
 
 ## Testing Decisions
 
@@ -246,9 +246,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 ## Further Notes
 
-- Domain language is defined in `GLOSSARY.md` and key decisions are in `docs/adr/`:
-  - 0001: own engine without a game framework.
-  - 0002: static pages per Exhibit.
-- The room-model ADR is pending the prototype.
+- Domain language is defined in `GLOSSARY.md`. Decisions and working notes are in `brain/` (`brain/DECISIONS.md`, `brain/context/former-adrs.md`).
+- The room-model decision is pending the prototype.
 - The author will not promote the portfolio until the Full museum milestone is complete, so the pre-launch landing behaviour is low stakes.
 - The museum repo is the code sample a hiring manager is most likely to open, so code quality and history matter as much as features.

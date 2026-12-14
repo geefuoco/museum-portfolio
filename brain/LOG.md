@@ -24,3 +24,4 @@ Newest at the bottom. Date, who, what.
 - orchestrator: integrated iteration 3. Added `airFade` to Sunlight (test first) so shafts fade from the window down, set airHaze 0.8, airFade 0.15, floorHaze 0.3. Deleted the bridge (`overlayFiveShadeWorld`, `ninefoldShades`, `enlargeFrame`, `DETAIL_SCALE`, WORLD_* in the renderer). Updated ADR 0001 and art-direction to 640x360 and nine shades. All checks green, committed. Shots iter3-integrate-1..2.
 - user: iteration 3 is "still way, way off". Usage likely to run out this session; asked that everything be tracked in brain.
 - orchestrator: wrote `visual/iteration-3-review.md` (why it is still off, how to start iteration 4) and pointed STATUS.md at it.
+- orchestrator: removed docs/adr at the user's request; kept useful facts in context/former-adrs.md; removed ADR references across docs, CLAUDE.md, spec.md and eslint message.

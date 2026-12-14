@@ -16,4 +16,4 @@ User verdict on 2026-12-13 after iteration 3 (commit c3e9f2d, shot `shots/iter3-
 2. **Add an objective comparison tool** in `brain/tools/`: downsample STYLE-REF to 640x360 and report per-region mean colour, value and saturation differences (floor, wall, shafts, pools, props) plus a whole-frame difference. Use it as the target for every change.
 3. **One owner for global colour and value** (palette ramps for parquet, wood, plaster, glow; overall contrast; vignette) before any more per-area detail work.
 4. **Make the light bold**: brighter golden shafts and saturated pools, still physically placed.
-5. **Open question for the user (one-way door):** keep everything code-drawn (ADR 0001), or allow hand-made or generated pixel-art sprites for props and characters. If matching the reference closely is the goal, sprites may be the only realistic route. Do not decide this without the user.
+5. **Open question for the user (one-way door):** keep everything code-drawn, or allow hand-made or generated pixel-art sprites for props and characters. If matching the reference closely is the goal, sprites may be the only realistic route. Do not decide this without the user.

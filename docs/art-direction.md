@@ -1,6 +1,6 @@
 # Art direction
 
-The Museum ships no image assets for its world. Everything a Visitor sees in the Museum is drawn by the engine, in code, at a low native resolution and scaled up with hard square pixels (ADR 0001). Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the code is written to match them. A reference is never copied into the build.
+The Museum ships no image assets for its world. Everything a Visitor sees in the Museum is drawn by the engine, in code, at a low native resolution and scaled up with hard square pixels. Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the code is written to match them. A reference is never copied into the build.
 
 Exhibit paintings, screenshots and videos are the exception: they are Exhibit data, not world art.
 
@@ -100,7 +100,7 @@ One per Exhibit.
 
 ## Step 3: Reading the references into code
 
-- **Native resolution.** Everything is drawn into one 640×360 frame (ADR 0001), which matches the reference, where one native pixel is about two reference pixels. The frame is scaled to the screen by a whole number, never smoothed.
+- **Native resolution.** Everything is drawn into one 640×360 frame, which matches the reference, where one native pixel is about two reference pixels. The frame is scaled to the screen by a whole number, never smoothed.
 - **Colour ramps.** The palette is a set of named ramps (stone, plaster, wood, brass, velvet, skin, ...), each nine shades from deep shadow to highlight (five key colours with an interpolated shade between each pair). Ramps stay warm: shadows lean red-brown, highlights lean cream and yellow, so lighting stays in the world's colours. Every pixel is a ramp and a shade; nothing outside the ramps is ever drawn. The ramps in `src/core/palette.ts` are sampled from `STYLE-REF`.
 - **Shapes.** Each prop, Room part and the Avatar is a function that returns a list of shapes (rectangles, ellipses, lines, pixels) at native pixel size, each with a ramp and a shade. The shapes are copied from the locked reference by eye; the image itself is never imported.
 - **Lighting.** Shades are authored for neutral light. Lighting moves each pixel up or down its ramp: an ambient level for the Room, lamps (elliptical pools with a position, radii and strength) and sunlight (one sun direction per Room; each window gives a shaft in the air and a patch of panes on the floor where the sun lands, both widening and softening with distance). The shaft is drawn as haze: a dithered mix toward the light colour, so it reads as translucent light rather than a hard band. Light is physically consistent: the reference sets the look, not the physics. Lamps and beams can be limited to some ramps, so light brightens the floor and walls but not the objects in it, and lit floor and plaster also warm toward the light colour. The result is cut into bands, and band edges are dithered with a 4×4 Bayer pattern. Day, dusk and night are lighting data, not separate art. The band count and the dither look come from `LIGHT-REF`.

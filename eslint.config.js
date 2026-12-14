@@ -54,7 +54,7 @@ export default tseslint.config(
                 "dom*",
                 "lit*",
               ],
-              message: "The core module must stay framework-free and DOM-free (ADR 0001).",
+              message: "The core module must stay framework-free and DOM-free.",
             },
           ],
         },

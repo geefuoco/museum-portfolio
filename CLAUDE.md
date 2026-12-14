@@ -10,7 +10,7 @@ The six default triage labels, unrenamed (`needs-triage`, `needs-info`, `grillin
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the repo root. See `docs/agents/domain.md`. There are no ADRs; decisions live in `brain/DECISIONS.md`.
 
 ### Pull requests
 
@@ -33,7 +33,7 @@ Vite + strict TypeScript project with no runtime dependencies. Run `npm install`
 ### Conventions
 
 - No comments in code. The `local/no-comments` lint rule rejects them; make the code say it.
-- `src/core/` is framework-free and DOM-free (ADR 0001). Lint rejects DOM globals and framework imports there.
+- `src/core/` is framework-free and DOM-free. Lint rejects DOM globals and framework imports there.
 - Use the terms in `GLOSSARY.md`.
 
 ### Testing principles
