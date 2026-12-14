@@ -18,6 +18,10 @@ Working memory for agents on this repo, so work survives interrupted sessions. C
 - `visual/diagnosis.md`: why the render differs from `references/STYLE-REF.jpeg`.
 - `visual/areas/<area>.md`: one file per work area (lighting, room, props), kept by whoever works on it: goal, what was tried, what worked, what is left.
 - `tools/shoot.sh <name>`: builds to a temp dir, serves it, screenshots the Museum canvas to `shots/<name>.png` and a side-by-side with STYLE-REF to `shots/<name>-vs-ref.png` (the side-by-side is gitignored). Safe to run in parallel (random port, own build dir).
+- `tools/compare.mjs <shot> <ref>`: region colour, contrast and busyness vs STYLE-REF (see `visual/measurements.md`).
+- `tools/trace.mjs <name> x y w h --keep ramps [--polygon "x,y ..."] [--drop ramps --tolerance n]`: crops an object from STYLE-REF (box in reference px), scales it to native size, snaps every pixel to our ramps and writes `src/core/traced/<name>.ts` (a `pattern` Shape) plus a preview `shots/trace-<name>.png` (left: source, right: traced). Use `--polygon` (result px, read off the preview) to keep exactly the object; colour keying alone loses dark interiors.
+- `tools/score.mjs <shot> refX,refY,refW,refH oursX,oursY,oursW,oursH`: per-object SSIM (structure) and colour difference vs the reference, aligned within 4px. Baseline: empty floor scores about 0.05; our hand-drawn crown in iteration 4 scored 0.372.
+- `tools/crop.mjs <src> <out> x y w h scale`: zoomed crop for eyeballing.
 - `shots/`: screenshots, named `<iteration>-<area>-<n>.png`.
 
 ## Environment notes
