@@ -34,13 +34,12 @@ describe("pedestal", () => {
   const at = { x: 40, y: 30 };
   const frame = render(pedestal(at));
 
-  it("is a 22 by 26 outlined wooden plinth whose top face sits above the anchor", () => {
-    expect(materialAt(frame, 29, 19)).toEqual({ ramp: "ink", shade: 1 });
-    expect(materialAt(frame, 29 + PEDESTAL_SIZE.width - 1, 19 + PEDESTAL_SIZE.height - 1)).toEqual({
-      ramp: "ink",
-      shade: 1,
-    });
-    expect(materialAt(frame, 28, 19)).toBeUndefined();
+  it("is a 21 by 26 plinth outlined in dark wood whose top face sits above the anchor", () => {
+    expect(PEDESTAL_SIZE).toEqual({ width: 21, height: 26 });
+    expect(materialAt(frame, 30, 19)).toEqual({ ramp: "wood", shade: 0 });
+    expect(materialAt(frame, 50, 44)).toEqual({ ramp: "wood", shade: 0 });
+    expect(materialAt(frame, 29, 19)).toBeUndefined();
+    expect(materialAt(frame, 51, 44)).toBeUndefined();
     expect(materialAt(frame, 40, 19 + PEDESTAL_SIZE.height)).toBeUndefined();
   });
 
@@ -50,9 +49,10 @@ describe("pedestal", () => {
     expect(materialAt(frame, top.x, top.y)).toEqual({ ramp: "wood", shade: 3 });
   });
 
-  it("carries a cream plaque on its darker front face", () => {
+  it("carries a cream plaque in a brass frame on its darker front face", () => {
     expect(materialAt(frame, 40, 36)?.ramp).toBe("bone");
-    expect(materialAt(frame, 32, 36)).toEqual({ ramp: "wood", shade: 2 });
+    expect(materialAt(frame, 37, 36)?.ramp).toBe("brass");
+    expect(materialAt(frame, 36, 36)).toEqual({ ramp: "wood", shade: 2 });
   });
 });
 
@@ -88,7 +88,8 @@ describe("stanchion", () => {
     const frame = render(stanchion({ x: 10, y: 30 }));
     expect(materialAt(frame, 10, 17)?.ramp).toBe("brass");
     expect(materialAt(frame, 10, 24)?.ramp).toBe("brass");
-    expect(materialAt(frame, 10, 30)?.ramp).toBe("ink");
+    expect(materialAt(frame, 10, 16)).toEqual({ ramp: "wood", shade: 0 });
+    expect(materialAt(frame, 10, 30)).toEqual({ ramp: "wood", shade: 0 });
     expect(materialAt(frame, 10, 31)).toBeUndefined();
     expect(materialAt(frame, 10, 15)).toBeUndefined();
   });

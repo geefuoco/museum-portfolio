@@ -69,11 +69,11 @@ describe("curiosities", () => {
   });
 
   it("stands each object on its base point, centred, at about the reference's size", () => {
-    expect(drawnBox(render("crown"))).toEqual({ left: -10, right: 10, top: -19, bottom: -1 });
-    expect(drawnBox(render("crystal"))).toEqual({ left: -12, right: 10, top: -22, bottom: -1 });
-    expect(drawnBox(render("skull"))).toEqual({ left: -12, right: 11, top: -25, bottom: -1 });
-    expect(drawnBox(render("armillary"))).toEqual({ left: -11, right: 11, top: -27, bottom: -1 });
-    expect(drawnBox(render("amphora"))).toEqual({ left: -8, right: 8, top: -23, bottom: -1 });
+    expect(drawnBox(render("crown"))).toEqual({ left: -9, right: 9, top: -19, bottom: -1 });
+    expect(drawnBox(render("crystal"))).toEqual({ left: -10, right: 8, top: -21, bottom: -1 });
+    expect(drawnBox(render("skull"))).toEqual({ left: -12, right: 11, top: -20, bottom: -1 });
+    expect(drawnBox(render("armillary"))).toEqual({ left: -8, right: 8, top: -23, bottom: -1 });
+    expect(drawnBox(render("amphora"))).toEqual({ left: -6, right: 7, top: -19, bottom: -1 });
   });
 
   it("closes every object with a dark outline along its foot", () => {
@@ -86,15 +86,15 @@ describe("curiosities", () => {
   it("draws each object in its own material", () => {
     expect([...rampsIn(render("crown"))]).toEqual(expect.arrayContaining(["brass", "velvet"]));
     expect([...rampsIn(render("crystal"))]).toEqual(expect.arrayContaining(["amethyst", "glow"]));
-    expect([...rampsIn(render("skull"))]).toEqual(expect.arrayContaining(["bone", "ink"]));
+    expect([...rampsIn(render("skull"))]).toEqual(expect.arrayContaining(["bone", "stone"]));
     expect([...rampsIn(render("armillary"))]).toEqual(expect.arrayContaining(["brass"]));
     expect([...rampsIn(render("amphora"))]).toEqual(expect.arrayContaining(["terracotta"]));
   });
 
   it("gives the crown a red gem at its centre and the amphora a painted band", () => {
-    expect(materialAt(render("crown"), BASE.x, BASE.y - 9)).toEqual({ ramp: "rose", shade: 4 });
+    expect(materialAt(render("crown"), BASE.x, BASE.y - 10)).toEqual({ ramp: "rose", shade: 4 });
     const amphora = render("amphora");
-    expect(materialAt(amphora, BASE.x - 5, BASE.y - 13)).toEqual({ ramp: "terracotta", shade: 1 });
-    expect(materialAt(amphora, BASE.x - 5, BASE.y - 12)).toEqual({ ramp: "terracotta", shade: 3 });
+    expect(materialAt(amphora, BASE.x - 4, BASE.y - 11)).toEqual({ ramp: "terracotta", shade: 1 });
+    expect(materialAt(amphora, BASE.x - 3, BASE.y - 11)).toEqual({ ramp: "terracotta", shade: 3 });
   });
 });

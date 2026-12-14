@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+name="${1:?usage: brain/tools/shoot.sh <name> [port]}"
+port="${2:-$((4300 + RANDOM % 600))}"
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+out="$repo/brain/shots"
+build="${TMPDIR:-/tmp}/shoot-build-$name-$$"
+mkdir -p "$out"
+export LD_LIBRARY_PATH="$repo/.local-libs/root/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+cd "$repo"
+npx vite build --outDir "$build" --emptyOutDir --logLevel error
+npx vite preview --outDir "$build" --port "$port" --strictPort >/dev/null 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null; rm -rf "$build"' EXIT
+
+for _ in $(seq 1 50); do
+  curl -s "http://localhost:$port/museum/" >/dev/null && break
+  sleep 0.2
+done
+
+node "$repo/brain/tools/shoot.mjs" "http://localhost:$port/museum/" "$out/$name.png" "$out/$name-vs-ref.png" "$repo/references/STYLE-REF.jpeg"
+echo "wrote $out/$name.png and $out/$name-vs-ref.png"

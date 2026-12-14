@@ -8,7 +8,9 @@ export interface Lamp {
   strength: number;
   squash?: number;
   rim?: number;
+  ring?: number;
   warmth?: number;
+  haze?: number;
   lights?: readonly RampName[];
 }
 
@@ -24,6 +26,9 @@ export interface Beam {
   lights?: readonly RampName[];
   fadeStart?: number;
   edgeSoftness?: number;
+  endSoftness?: number;
+  haze?: number;
+  sourceWidth?: number;
   panes?: Panes;
 }
 
@@ -57,6 +62,7 @@ export interface WallWindow {
 export interface SunDirection {
   sideways: number;
   forwards: number;
+  spread?: number;
 }
 
 export interface Sunlight {
@@ -67,6 +73,8 @@ export interface Sunlight {
   airRamps?: readonly RampName[];
   warmth?: number;
   airWarmth?: number;
+  airHaze?: number;
+  floorHaze?: number;
 }
 
 export const UNLIT_RAMPS: readonly RampName[] = ["glow"];
@@ -87,16 +95,19 @@ export const NO_FADE = 1;
 export function sunlitFloorPatch(window: WallWindow, sun: SunDirection): Beam {
   const sillHeight = window.floorLine - window.sill;
   const topHeight = window.floorLine - window.top;
+  const spread = sun.spread ?? 0;
   return {
     top: window.floorLine + sun.forwards * sillHeight,
     bottom: window.floorLine + sun.forwards * topHeight,
-    topLeft: window.left + sun.sideways * sillHeight,
-    topRight: window.right + sun.sideways * sillHeight,
-    bottomLeft: window.left + sun.sideways * topHeight,
-    bottomRight: window.right + sun.sideways * topHeight,
+    topLeft: window.left + (sun.sideways - spread) * sillHeight,
+    topRight: window.right + (sun.sideways + spread) * sillHeight,
+    bottomLeft: window.left + (sun.sideways - spread) * topHeight,
+    bottomRight: window.right + (sun.sideways + spread) * topHeight,
     strength: 0,
     fadeStart: NO_FADE,
-    edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS,
+    edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + spread * sillHeight,
+    endSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + spread * topHeight,
+    sourceWidth: window.right - window.left,
     panes: window.panes,
   };
 }
@@ -111,25 +122,32 @@ export function sunShaft(window: WallWindow, sun: SunDirection): Beam {
     bottomLeft: patch.topLeft,
     bottomRight: patch.topRight,
     strength: 0,
+    fadeStart: NO_FADE,
+    edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS,
+    sourceWidth: window.right - window.left,
+    endSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS + (sun.spread ?? 0) * (window.floorLine - window.sill),
   };
 }
 
+function optional<K extends string>(key: K, value: number | undefined): Partial<Record<K, number>> {
+  return value === undefined ? {} : ({ [key]: value } as Record<K, number>);
+}
+
 export function sunlitWindow(window: WallWindow, sunlight: Sunlight): Beam[] {
-  const warmth = sunlight.warmth === undefined ? {} : { warmth: sunlight.warmth };
   return [
     {
       ...sunShaft(window, sunlight.sun),
       strength: sunlight.airStrength,
-      fadeStart: NO_FADE,
-      edgeSoftness: SUNLIT_FLOOR_EDGE_SOFTNESS,
       ...(sunlight.airRamps === undefined ? {} : { lights: sunlight.airRamps }),
-      ...(sunlight.airWarmth === undefined ? warmth : { warmth: sunlight.airWarmth }),
+      ...optional("warmth", sunlight.airWarmth ?? sunlight.warmth),
+      ...optional("haze", sunlight.airHaze),
     },
     {
       ...sunlitFloorPatch(window, sunlight.sun),
       strength: sunlight.floorStrength,
       lights: sunlight.floorRamps,
-      ...warmth,
+      ...optional("warmth", sunlight.warmth),
+      ...optional("haze", sunlight.floorHaze),
     },
   ];
 }
@@ -143,20 +161,28 @@ function lights(ramps: readonly RampName[] | undefined, ramp: RampName): boolean
   return ramps === undefined || ramps.includes(ramp);
 }
 
+function lampReach(lamp: Lamp, point: Point): number {
+  const dx = point.x - lamp.x;
+  const dy = (point.y - lamp.y) / (lamp.squash ?? 1);
+  return Math.hypot(dx, dy) / lamp.radius;
+}
+
+function lampFalloff(lamp: Lamp, reach: number): number {
+  const rim = lamp.rim ?? 1;
+  return 1 - smoothstep(1 - rim, 1, reach);
+}
+
 function lampLightAt(lamp: Lamp, point: Point, ramp: RampName): number {
   if (!lights(lamp.lights, ramp)) {
     return 0;
   }
-  const dx = point.x - lamp.x;
-  const dy = (point.y - lamp.y) / (lamp.squash ?? 1);
-  const distanceOverRadius = Math.hypot(dx, dy) / lamp.radius;
-  return lamp.strength * (1 - smoothstep(1 - (lamp.rim ?? 1), 1, distanceOverRadius));
+  const reach = lampReach(lamp, point);
+  const rim = lamp.rim ?? 1;
+  const ringRise = lamp.ring ? lamp.ring * smoothstep(1 - 2 * rim, 1 - rim, reach) : 0;
+  return (lamp.strength + ringRise) * lampFalloff(lamp, reach);
 }
 
-function beamLightAt(beam: Beam, point: Point, ramp: RampName): number {
-  if (!lights(beam.lights, ramp)) {
-    return 0;
-  }
+function beamShapeAt(beam: Beam, point: Point): number {
   const along = (point.y - beam.top) / (beam.bottom - beam.top);
   if (along < 0 || along > 1) {
     return 0;
@@ -164,7 +190,8 @@ function beamLightAt(beam: Beam, point: Point, ramp: RampName): number {
   const left = beam.topLeft + (beam.bottomLeft - beam.topLeft) * along;
   const right = beam.topRight + (beam.bottomRight - beam.topRight) * along;
   const inset = Math.min(point.x - left, right - point.x);
-  const softness = beam.edgeSoftness ?? BEAM_EDGE_SOFTNESS;
+  const startSoftness = beam.edgeSoftness ?? BEAM_EDGE_SOFTNESS;
+  const softness = startSoftness + ((beam.endSoftness ?? startSoftness) - startSoftness) * along;
   const across = smoothstep(-softness, softness, inset);
   const fadeStart = beam.fadeStart ?? BEAM_FADE_START;
   const lengthwise = fadeStart < 1 ? 1 - smoothstep(fadeStart, 1, along) : 1;
@@ -177,7 +204,13 @@ function beamLightAt(beam: Beam, point: Point, ramp: RampName): number {
         beam.bottom - beam.top,
       )
     : 1;
-  return beam.strength * across * lengthwise * panes;
+  const spreadThin =
+    beam.sourceWidth === undefined ? 1 : Math.min(1, beam.sourceWidth / (right - left));
+  return across * lengthwise * panes * spreadThin;
+}
+
+function beamLightAt(beam: Beam, point: Point, ramp: RampName): number {
+  return lights(beam.lights, ramp) ? beam.strength * beamShapeAt(beam, point) : 0;
 }
 
 function distanceToInnerLine(offset: number, span: number, count: number): number {
@@ -217,4 +250,14 @@ export function lightAt(lighting: Lighting, point: Point, ramp: RampName): numbe
   const lamps = lighting.lamps.reduce((sum, lamp) => sum + lampLightAt(lamp, point, ramp), 0);
   const beams = lighting.beams.reduce((sum, beam) => sum + beamLightAt(beam, point, ramp), 0);
   return lighting.ambient + lamps + beams;
+}
+
+export function hazeAt(lighting: Lighting, point: Point, ramp: RampName): number {
+  const lamps = lighting.lamps
+    .filter((lamp) => lights(lamp.lights, ramp))
+    .reduce((sum, lamp) => sum + (lamp.haze ?? 0) * lampFalloff(lamp, lampReach(lamp, point)), 0);
+  const beams = lighting.beams
+    .filter((beam) => lights(beam.lights, ramp))
+    .reduce((sum, beam) => sum + (beam.haze ?? 0) * beamShapeAt(beam, point), 0);
+  return Math.min(1, lamps + beams);
 }

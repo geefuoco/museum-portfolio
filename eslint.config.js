@@ -23,7 +23,7 @@ const noComments = {
 const domGlobals = Object.keys(globals.browser);
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "playwright-report", "test-results"] },
+  { ignores: ["dist", "node_modules", "playwright-report", "test-results", "brain"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

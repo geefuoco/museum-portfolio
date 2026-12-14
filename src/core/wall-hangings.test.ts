@@ -13,17 +13,19 @@ describe("wall hanging", () => {
   drawShapes(frame, hanging.shapes);
 
   it("hangs the painting inside a gilt frame with a dark outline", () => {
-    expect(hanging.interior).toEqual({ x: 3, y: 3, width: 20, height: 10 });
-    expect(materialAt(frame, 3, 3)).toEqual({ ramp: "teal", shade: 2 });
-    expect(materialAt(frame, 22, 12)).toEqual({ ramp: "teal", shade: 2 });
+    expect(hanging.interior).toEqual({ x: 2, y: 2, width: 20, height: 10 });
+    expect(materialAt(frame, 2, 2)).toEqual({ ramp: "teal", shade: 2 });
+    expect(materialAt(frame, 21, 11)).toEqual({ ramp: "teal", shade: 2 });
     expect(materialAt(frame, 0, 8)).toEqual({ ramp: "wood", shade: 0 });
     expect(materialAt(frame, 1, 8)?.ramp).toBe("brass");
-    expect(materialAt(frame, 24, 8)?.ramp).toBe("brass");
+    expect(materialAt(frame, 22, 8)?.ramp).toBe("brass");
   });
 
   it("puts a brass plaque centred under the frame", () => {
-    expect(materialAt(frame, 13, 18)?.ramp).toBe("brass");
-    expect(materialAt(frame, 2, 18)).toBeUndefined();
-    expect(hanging.height).toBeGreaterThan(18);
+    expect(materialAt(frame, 12, 17)?.ramp).toBe("brass");
+    expect(materialAt(frame, 8, 16)).toEqual({ ramp: "wood", shade: 0 });
+    expect(materialAt(frame, 2, 17)).toBeUndefined();
+    expect(materialAt(frame, 12, 15)).toBeUndefined();
+    expect(hanging.height).toBe(19);
   });
 });

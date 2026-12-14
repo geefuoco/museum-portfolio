@@ -66,7 +66,7 @@ export const LAMPLIGHT_RAMPS: Readonly<Record<RampName, readonly Rgb[]>> = {
   glow: ramp("#b08850", "#d8b070", "#f0d498", "#fbe8b8", "#fff8e0"),
   teal: ramp("#0c2a34", "#0f4f5a", "#1a8484", "#3cc0b0", "#9cf0d8"),
   rose: ramp("#2e1030", "#5e1a4a", "#a02a6a", "#e0508a", "#ffa0b8"),
-  parquet: ramp("#7a4c30", "#8c5a36", "#9c663c", "#a87242", "#bc8f58"),
+  parquet: ramp("#7a4c30", "#8c5a36", "#9e693e", "#ae7a49", "#bc8f58"),
   bone: ramp("#6a5a44", "#9a8a6a", "#c8b890", "#e4d8b4", "#f8f0d8"),
   amethyst: ramp("#3a2058", "#5e3a8a", "#8a5cc0", "#b08ae0", "#e0c8ff"),
   terracotta: ramp("#5a2a18", "#8a4228", "#b8603a", "#d8845a", "#f0b088"),

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { lightAt, sunShaft, sunlitFloorPatch, sunlitWindow, type Lighting } from "./lighting";
+import {
+  hazeAt,
+  lightAt,
+  sunShaft,
+  sunlitFloorPatch,
+  sunlitWindow,
+  type Lighting,
+} from "./lighting";
 
 const window = {
   left: 45,
@@ -38,7 +45,42 @@ describe("sunlitFloorPatch", () => {
   });
 });
 
+describe("sunlitFloorPatch with the sun straight behind the wall", () => {
+  const overhead = { sideways: 0, forwards: 1, spread: 0.25 };
+
+  it("lands straight below the window, widened by a quarter of the drop on each side", () => {
+    expect(sunlitFloorPatch(window, overhead)).toMatchObject({
+      top: 64,
+      bottom: 78,
+      topLeft: 40.25,
+      topRight: 69.75,
+      bottomLeft: 36.75,
+      bottomRight: 73.25,
+    });
+  });
+
+  it("blurs its edges more the farther the light has dropped", () => {
+    expect(sunlitFloorPatch(window, overhead)).toMatchObject({
+      edgeSoftness: 5.25,
+      endSoftness: 8.75,
+    });
+  });
+});
+
 describe("sunShaft", () => {
+  it("widens from the window width at the sill to the widened patch and blurs its edges on the way", () => {
+    expect(sunShaft(window, { sideways: 0, forwards: 1, spread: 0.25 })).toMatchObject({
+      top: 26,
+      bottom: 64,
+      topLeft: 45,
+      topRight: 65,
+      bottomLeft: 40.25,
+      bottomRight: 69.75,
+      edgeSoftness: 0.5,
+      endSoftness: 5.25,
+    });
+  });
+
   it("runs through the air from the window sill to the near edge of its floor patch", () => {
     expect(sunShaft(window, sun)).toMatchObject({
       top: 26,
@@ -52,6 +94,14 @@ describe("sunShaft", () => {
 });
 
 describe("lightAt", () => {
+  it("dims a shaft as it spreads, so its light is spread over a wider area", () => {
+    const spreading = lit({
+      beams: sunlitWindow(window, { ...sunlight, sun: { sideways: 0, forwards: 1, spread: 0.25 } }),
+    });
+    expect(lightAt(spreading, { x: 55, y: 26.5 }, "plaster")).toBeCloseTo(0.99);
+    expect(lightAt(spreading, { x: 55, y: 63.5 }, "parquet")).toBeCloseTo(20 / 29.375, 2);
+  });
+
   it("lights the middle of a floor pane at the full floor strength", () => {
     expect(lightAt(sunlitRoom, { x: 61.25, y: 67.5 }, "parquet")).toBeCloseTo(2);
   });
@@ -110,5 +160,45 @@ describe("lightAt", () => {
     expect(
       lightAt(lit({ ambient: 0.5, lamps: [lamp, lamp] }), { x: 10, y: 10 }, "parquet"),
     ).toBeCloseTo(2.5);
+  });
+
+  it("adds a brighter ring just inside a lamp's rim before it fades out", () => {
+    const lamp = { x: 100, y: 100, radius: 20, strength: 2, rim: 0.25, ring: 1 };
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 110, y: 100 }, "parquet")).toBeCloseTo(2);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 112.5, y: 100 }, "parquet")).toBeCloseTo(2.5);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 115, y: 100 }, "parquet")).toBeCloseTo(3);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 117.5, y: 100 }, "parquet")).toBeCloseTo(1.5);
+    expect(lightAt(lit({ lamps: [lamp] }), { x: 120, y: 100 }, "parquet")).toBe(0);
+  });
+});
+
+describe("hazeAt", () => {
+  it("is the shaft's haze inside a sunlit shaft", () => {
+    const hazy = lit({ beams: sunlitWindow(window, { ...sunlight, airHaze: 0.4 }) });
+    expect(hazeAt(hazy, { x: 55, y: 30 }, "plaster")).toBeCloseTo(0.4);
+    expect(hazeAt(hazy, { x: 20, y: 30 }, "plaster")).toBe(0);
+  });
+
+  it("falls only on the ramps the shaft is limited to, so objects in it keep their colour", () => {
+    const hazy = lit({
+      beams: sunlitWindow(window, { ...sunlight, airHaze: 0.4, airRamps: ["plaster"] }),
+    });
+    expect(hazeAt(hazy, { x: 55, y: 30 }, "plaster")).toBeCloseTo(0.4);
+    expect(hazeAt(hazy, { x: 55, y: 30 }, "brass")).toBe(0);
+  });
+
+  it("follows a lamp's pool out to its rim but not its brighter ring", () => {
+    const lamp = { x: 100, y: 100, radius: 20, strength: 2, rim: 0.25, ring: 1, haze: 0.2 };
+    expect(hazeAt(lit({ lamps: [lamp] }), { x: 115, y: 100 }, "parquet")).toBeCloseTo(0.2);
+    expect(hazeAt(lit({ lamps: [lamp] }), { x: 117.5, y: 100 }, "parquet")).toBeCloseTo(0.1);
+  });
+
+  it("never mixes more than all the way to the light colour", () => {
+    const lamp = { x: 0, y: 0, radius: 10, strength: 0, haze: 0.75 };
+    expect(hazeAt(lit({ lamps: [lamp, lamp] }), { x: 0, y: 0 }, "parquet")).toBe(1);
+  });
+
+  it("is none in a room without hazy lights", () => {
+    expect(hazeAt(sunlitRoom, { x: 55, y: 30 }, "plaster")).toBe(0);
   });
 });

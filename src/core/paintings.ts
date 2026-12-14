@@ -231,14 +231,15 @@ const ROLE_SWATCHES: readonly Material[] = [
 ];
 
 export function tutorPainting(width: number, height: number): Shape[] {
-  const scale = 2;
+  const scale = Math.max(1, Math.floor((height - 2) / POTION.length));
   const spriteSize = POTION.length * scale;
   const canvasSize = spriteSize + 2;
-  const canvasLeft = 2;
+  const margin = scale;
+  const canvasLeft = margin;
   const canvasTop = Math.floor((height - canvasSize) / 2);
   const shapes: Shape[] = [
     { kind: "rect", x: 0, y: 0, width, height, material: { ramp: "cloth", shade: 0 } },
-    { kind: "rect", x: 0, y: 0, width, height: 2, material: { ramp: "cloth", shade: 2 } },
+    { kind: "rect", x: 0, y: 0, width, height: scale, material: { ramp: "cloth", shade: 2 } },
     ...blankCanvas(canvasSize, canvasSize).map((shape) =>
       offsetShape(shape, { x: canvasLeft, y: canvasTop }),
     ),
@@ -246,10 +247,10 @@ export function tutorPainting(width: number, height: number): Shape[] {
       offsetShape(shape, { x: canvasLeft + 1, y: canvasTop + 1 }),
     ),
   ];
-  const panelLeft = canvasLeft + canvasSize + 3;
-  const panelWidth = width - panelLeft - 2;
-  const swatch = 4;
-  const labelLeft = panelLeft + swatch + 2;
+  const panelLeft = canvasLeft + canvasSize + margin + 1;
+  const panelWidth = width - panelLeft - margin;
+  const swatch = scale + 2;
+  const labelLeft = panelLeft + swatch + scale;
   ROLE_SWATCHES.forEach((material, index) => {
     const y = canvasTop + index * (swatch + 1);
     shapes.push(
@@ -275,7 +276,8 @@ export function tutorPainting(width: number, height: number): Shape[] {
   const steps = 4;
   const stepWidth = Math.floor((panelWidth + 1) / steps) - 1;
   const stepsTop = canvasTop + canvasSize - 2;
-  for (let step = 0; step < steps; step += 1) {
+  const swatchesEnd = canvasTop + ROLE_SWATCHES.length * (swatch + 1);
+  for (let step = 0; step < steps && stepsTop >= swatchesEnd; step += 1) {
     shapes.push({
       kind: "rect",
       x: panelLeft + step * (stepWidth + 1),

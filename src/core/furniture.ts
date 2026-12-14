@@ -15,15 +15,17 @@ export interface Enclosure {
   inFront: Shape[];
 }
 
-export const PEDESTAL_SIZE = { width: 22, height: 26 } as const;
+export const PEDESTAL_SIZE = { width: 21, height: 26 } as const;
 export const STANCHION_HEIGHT = 15;
 
-const OUTLINE: RampName = "ink";
-const PAPER = { ...tones("marble", "mnpqw"), k: { ramp: "ink", shade: 1 } } as const;
-const OUTLINE_SHADE: Shade = 1;
-const PEDESTAL_HALF = 11;
+const OUTLINE: RampName = "wood";
+const OUTLINE_SHADE: Shade = 0;
+const OUTLINE_MATERIAL = { ramp: OUTLINE, shade: OUTLINE_SHADE } as const;
+const PAPER = { ...tones("marble", "mnpqw"), k: OUTLINE_MATERIAL } as const;
+const PEDESTAL_HALF = 10;
+const PEDESTAL_RISE = 11;
 const TOP_FACE_ROWS = 10;
-const ROPE_SAG = 6;
+const ROPE_SAG = 5;
 const ROPE_DROP_FROM_FOOT = 11;
 
 function outline(x: number, y: number, width: number, height: number): Shape {
@@ -36,7 +38,7 @@ export function pedestalTop(at: Point): Point {
 
 export function pedestal(at: Point): Shape[] {
   const left = at.x - PEDESTAL_HALF;
-  const top = at.y - PEDESTAL_HALF;
+  const top = at.y - PEDESTAL_RISE;
   const width = PEDESTAL_SIZE.width;
   return [
     outline(left, top, width, 14),
@@ -51,34 +53,38 @@ export function pedestal(at: Point): Shape[] {
     rect(left + 4, top + 16, width - 8, 5, "wood", 1),
     rect(left + 5, top + 17, width - 10, 4, "wood", 2),
     rect(left + 2, top + 15, 1, 6, "wood", 3),
-    rect(at.x - 4, top + 16, 8, 4, "brass", 1),
-    rect(at.x - 3, top + 17, 6, 2, "bone", 3),
-    rect(at.x - 3, top + 17, 6, 1, "bone", 4),
-    rect(at.x - 2, top + 18, 4, 1, "bone", 1),
+    rect(at.x - 3, top + 16, 7, 4, "brass", 1),
+    rect(at.x - 2, top + 17, 5, 2, "bone", 3),
+    rect(at.x - 2, top + 17, 5, 1, "bone", 4),
+    rect(at.x - 1, top + 18, 3, 1, "bone", 1),
     outline(left, top + 22, width, 4),
     rect(left + 1, top + 23, width - 2, 2, "wood", 2),
     rect(left + 1, top + 23, width - 2, 1, "wood", 3),
   ];
 }
 
+const STANCHION = [
+  "  kk  ",
+  " kGgk ",
+  " kghk ",
+  "  Gh  ",
+  "  Gh  ",
+  "  gh  ",
+  "  gh  ",
+  "  gh  ",
+  "  gh  ",
+  "  gh  ",
+  "  gh  ",
+  " kGhk ",
+  "kGGghk",
+  "khhhak",
+  " kkkk ",
+];
+
+const STANCHION_LEGEND = { ...tones("brass", "akhgG"), k: OUTLINE_MATERIAL } as const;
+
 export function stanchion(foot: Point): Shape[] {
-  const x = foot.x;
-  const top = foot.y - STANCHION_HEIGHT + 1;
-  return [
-    outline(x - 1, top, 4, 1),
-    outline(x - 2, top + 1, 6, 2),
-    outline(x - 1, top + 3, 4, 9),
-    outline(x - 3, top + 12, 8, 2),
-    outline(x - 2, top + 14, 6, 1),
-    rect(x - 1, top + 1, 4, 2, "brass", 3),
-    rect(x - 1, top + 1, 2, 1, "brass", 4),
-    pixel(x + 2, top + 2, "brass", 2),
-    rect(x, top + 3, 1, 9, "brass", 4),
-    rect(x + 1, top + 3, 1, 9, "brass", 2),
-    rect(x - 2, top + 12, 6, 1, "brass", 4),
-    rect(x - 2, top + 13, 6, 1, "brass", 2),
-    rect(x + 1, top + 12, 2, 1, "brass", 3),
-  ];
+  return [pattern(foot.x - 2, foot.y - STANCHION_HEIGHT + 1, STANCHION, STANCHION_LEGEND)];
 }
 
 export function rope(fromX: number, toX: number, y: number, sag: number): Shape[] {
@@ -88,12 +94,18 @@ export function rope(fromX: number, toX: number, y: number, sag: number): Shape[
     const t = span === 0 ? 0 : (x - fromX) / span;
     const drop = Math.round(sag * 4 * t * (1 - t));
     shapes.push(
-      pixel(x, y + drop, "velvet", 2),
+      pixel(x, y + drop, "velvet", 3),
       pixel(x, y + drop + 1, "velvet", 1),
-      pixel(x, y + drop + 2, "velvet", 0),
+      pixel(x, y + drop + 2, OUTLINE, OUTLINE_SHADE),
     );
   }
-  return shapes;
+  return [
+    ...shapes,
+    pixel(fromX, y, "brass", 3),
+    pixel(fromX, y + 1, "brass", 1),
+    pixel(toX, y, "brass", 3),
+    pixel(toX, y + 1, "brass", 1),
+  ];
 }
 
 export function ropedEnclosure(at: Point): Enclosure {
@@ -102,7 +114,7 @@ export function ropedEnclosure(at: Point): Enclosure {
   const backFoot = at.y + 5;
   const frontFoot = at.y + 21;
   const row = (footY: number): Shape[] => [
-    ...rope(leftPost + 3, rightPost - 3, footY - ROPE_DROP_FROM_FOOT, ROPE_SAG),
+    ...rope(leftPost + 2, rightPost - 1, footY - ROPE_DROP_FROM_FOOT, ROPE_SAG),
     ...stanchion({ x: leftPost, y: footY }),
     ...stanchion({ x: rightPost, y: footY }),
   ];
@@ -245,7 +257,7 @@ function frond(base: Point, shape: Frond): Shape[] {
 
 const BARREL_LEGEND = {
   ...tones("wood", "abcde"),
-  k: { ramp: "ink", shade: 1 },
+  k: OUTLINE_MATERIAL,
   s: { ramp: "hair", shade: 0 },
   H: { ramp: "stone", shade: 0 },
   h: { ramp: "stone", shade: 1 },
