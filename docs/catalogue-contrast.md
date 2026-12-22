@@ -25,5 +25,9 @@ Colours come from `src/styles/tokens.css`. Ratios were computed from the colours
 | Plaque Close button                              | midnight `#161626`  | lamplight `#f8e070`       | 13.50 |
 | Plaque Close button, hover                       | midnight `#161626`  | candle `#ffe9b8`          | 14.95 |
 | Focus outline on the Plaque Close button         | candle `#ffe9b8`    | midnight `#161626`        | 14.95 |
+| Run it here and Open live site                   | lamplight `#f8e070` | midnight `#161626`        | 13.50 |
+| Run it here and Open live site, hover            | midnight `#161626`  | lamplight `#f8e070`       | 13.50 |
+| Run it here and Open live site, against Plaque   | midnight `#161626`  | parchment `#eee0c0`       | 13.65 |
+| Live Exhibit loading text                        | parchment `#eee0c0` | midnight `#161626`        | 13.65 |
 
 Links are underlined, hovered links gain a filled background (or a thicker underline on the Enter the Museum link), and focused links and videos gain a 3px outline, so none of them relies on colour alone.
