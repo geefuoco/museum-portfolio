@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { loadRoom } from "./room";
+
+const bench = { id: 1, name: "bench", x: 10, y: 20, width: 30, height: 40, rotation: 0 };
+const archway = { id: 2, name: "archway", x: 50, y: 0, width: 20, height: 10, rotation: 0 };
+const plinth = { id: 3, name: "plinth", x: 80, y: 20, width: 15, height: 25, rotation: 0 };
+
+function objects(name: string, ...content: unknown[]) {
+  return { type: "objectgroup", name, objects: content };
+}
+
+function layout(...layers: unknown[]) {
+  return { type: "map", layers };
+}
+
+const collision = objects("collision", bench);
+const doors = objects("doors", archway);
+const displays = objects("displays", plinth);
+
+describe("loadRoom", () => {
+  it("loads the collision, doors and named Displays of a Room Layout into a Room", () => {
+    const picture = { type: "imagelayer", name: "backdrop" };
+    expect(loadRoom("study", layout(picture, displays, collision, doors))).toEqual({
+      ok: true,
+      room: {
+        id: "study",
+        collision: [{ x: 10, y: 20, width: 30, height: 40 }],
+        doors: [{ name: "archway", area: { x: 50, y: 0, width: 20, height: 10 } }],
+        displays: [{ name: "plinth", area: { x: 80, y: 20, width: 15, height: 25 } }],
+      },
+    });
+  });
+
+  it.each([null, [], "map", { type: "tileset" }, { type: "map", layers: {} }])(
+    "rejects %j, which is not a Tiled map",
+    (input) => {
+      expect(loadRoom("study", input)).toEqual({
+        ok: false,
+        errors: ["Room Layout must be a Tiled map with a list of layers"],
+      });
+    },
+  );
+
+  it("reports every missing, repeated or misplaced layer", () => {
+    expect(
+      loadRoom("study", layout(collision, collision, { ...displays, offsetx: 8 }, null)),
+    ).toEqual({
+      ok: false,
+      errors: [
+        'Room Layout must have exactly one object layer named "collision", found 2',
+        'Room Layout must have exactly one object layer named "doors", found 0',
+        'Room Layout layer "displays" must not be offset',
+      ],
+    });
+  });
+
+  it("rejects an object layer without a list of objects", () => {
+    const broken = { type: "objectgroup", name: "doors" };
+    expect(loadRoom("study", layout(collision, broken, displays))).toEqual({
+      ok: false,
+      errors: ['Room Layout layer "doors" must have a list of objects'],
+    });
+  });
+
+  it.each([
+    ["no object", null],
+    ["text for a coordinate", { ...bench, x: "10" }],
+    ["no width", { ...bench, width: 0 }],
+    ["a negative height", { ...bench, height: -40 }],
+    ["a rotation", { ...bench, rotation: 45 }],
+    ["an ellipse", { ...bench, ellipse: true }],
+    ["a polygon", { ...bench, polygon: [{ x: 0, y: 0 }] }],
+  ])("rejects an obstacle with %s", (_, obstacle) => {
+    expect(
+      loadRoom("study", layout(objects("collision", bench, obstacle), doors, displays)),
+    ).toEqual({
+      ok: false,
+      errors: [
+        'Room Layout layer "collision" object #2 must be an unrotated rectangle with a size',
+      ],
+    });
+  });
+
+  it("rejects doors and Displays whose names cannot be used as an address", () => {
+    const unnamed = { ...archway, name: "" };
+    const spaced = { ...plinth, name: "West Plinth" };
+    expect(
+      loadRoom("study", layout(collision, objects("doors", unnamed), objects("displays", spaced))),
+    ).toEqual({
+      ok: false,
+      errors: [
+        'Room Layout layer "doors" object #1 name must use lowercase letters, digits and hyphens',
+        'Room Layout layer "displays" object #1 name must use lowercase letters, digits and hyphens',
+      ],
+    });
+  });
+
+  it("numbers objects by their place in the layer even after an earlier mistake", () => {
+    const flat = { ...plinth, height: 0 };
+    const unnamed = { ...plinth, name: "" };
+    expect(loadRoom("study", layout(collision, doors, objects("displays", flat, unnamed)))).toEqual(
+      {
+        ok: false,
+        errors: [
+          'Room Layout layer "displays" object #1 must be an unrotated rectangle with a size',
+          'Room Layout layer "displays" object #2 name must use lowercase letters, digits and hyphens',
+        ],
+      },
+    );
+  });
+
+  it("rejects two Displays with the same name", () => {
+    expect(
+      loadRoom("study", layout(collision, doors, objects("displays", plinth, plinth))),
+    ).toEqual({
+      ok: false,
+      errors: ['Room Layout layer "displays" has more than one object named "plinth"'],
+    });
+  });
+});

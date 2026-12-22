@@ -1,0 +1,175 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "compressionlevel": -1,
+  "infinite": false,
+  "width": 16,
+  "height": 9,
+  "tilewidth": 40,
+  "tileheight": 40,
+  "nextlayerid": 4,
+  "nextobjectid": 12,
+  "tilesets": [],
+  "layers": [
+    {
+      "id": 1,
+      "name": "collision",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 1,
+          "name": "back-wall",
+          "type": "",
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 172,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "west-wall",
+          "type": "",
+          "x": 0,
+          "y": 0,
+          "width": 34,
+          "height": 360,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "east-wall",
+          "type": "",
+          "x": 606,
+          "y": 0,
+          "width": 34,
+          "height": 360,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "front-edge",
+          "type": "",
+          "x": 0,
+          "y": 328,
+          "width": 640,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "west-ropes",
+          "type": "",
+          "x": 0,
+          "y": 0,
+          "width": 150,
+          "height": 219,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "name": "east-ropes",
+          "type": "",
+          "x": 490,
+          "y": 0,
+          "width": 150,
+          "height": 219,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 7,
+          "name": "bench-and-fern",
+          "type": "",
+          "x": 0,
+          "y": 244,
+          "width": 195,
+          "height": 116,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 8,
+          "name": "desk",
+          "type": "",
+          "x": 485,
+          "y": 244,
+          "width": 155,
+          "height": 116,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "doors",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 9,
+          "name": "back-arch",
+          "type": "",
+          "x": 296,
+          "y": 90,
+          "width": 48,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "displays",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 10,
+          "name": "west-pedestal",
+          "type": "",
+          "x": 28,
+          "y": 76,
+          "width": 104,
+          "height": 128,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 11,
+          "name": "east-pedestal",
+          "type": "",
+          "x": 510,
+          "y": 80,
+          "width": 106,
+          "height": 124,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}
