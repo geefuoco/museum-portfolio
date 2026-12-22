@@ -25,11 +25,18 @@ export interface PedestalArt {
   glints: [x: number, y: number, delay: number][];
 }
 
+export interface StatueArt {
+  image: ArtImage;
+  shade: ArtImage;
+}
+
 export interface RoomLayoutArt {
   image: ArtImage;
   floorShade: ArtImage;
   balcony: ArtImage;
   pedestals: Record<string, PedestalArt>;
+  founderStatue?: StatueArt;
+  barriers: Record<string, ArtImage>;
 }
 
 export interface ArtManifest {
@@ -44,13 +51,24 @@ export function checkArt(manifest: ArtManifest, rooms: MuseumRoom[], read: ReadA
   const oneRoomPerLayout = new Map(rooms.map((room) => [room.layout, room])).values();
   return [
     ...images.flatMap((image) => checkImage(image, read)),
-    ...[...oneRoomPerLayout].flatMap((room) => checkPedestals(room, manifest)),
+    ...[...oneRoomPerLayout].flatMap((room) => [
+      ...checkRoomArt(room, manifest),
+      ...checkStatue(room, manifest),
+    ]),
   ];
 }
 
-function layoutImages({ image, floorShade, balcony, pedestals }: RoomLayoutArt): ArtImage[] {
+function layoutImages({
+  image,
+  floorShade,
+  balcony,
+  pedestals,
+  barriers,
+  founderStatue,
+}: RoomLayoutArt): ArtImage[] {
   const layers = Object.values(pedestals).flatMap((pedestal) => [pedestal.image, pedestal.shade]);
-  return [image, floorShade, balcony, ...layers];
+  const statue = founderStatue ? [founderStatue.image, founderStatue.shade] : [];
+  return [image, floorShade, balcony, ...layers, ...Object.values(barriers), ...statue];
 }
 
 function checkImage(image: ArtImage, read: ReadArt): string[] {
@@ -59,14 +77,30 @@ function checkImage(image: ArtImage, read: ReadArt): string[] {
   return problem ? [`${name} ${problem}`] : [];
 }
 
-function checkPedestals({ layout, displays }: MuseumRoom, { layouts }: ArtManifest): string[] {
+function checkRoomArt(room: MuseumRoom, { layouts }: ArtManifest): string[] {
+  const { layout, displays, doors } = room;
   if (!Object.hasOwn(layouts, layout)) return [`Room Layout "${layout}" has no art`];
-  const drawn = Object.keys(layouts[layout].pedestals);
-  return displays
+  const { pedestals, barriers } = layouts[layout];
+  const drawn = Object.keys(pedestals);
+  const undrawn = displays
     .filter(({ name }) => !drawn.includes(name))
     .map(
       ({ name }) =>
         `Display "${name}" in Room Layout "${layout}" has no pedestal art, but every Display must have some. ` +
         `Pedestals found: ${drawn.join(", ") || "none"}`,
     );
+  const unbarred = doors
+    .filter(({ name }) => !Object.hasOwn(barriers, name))
+    .map(
+      ({ name }) =>
+        `Door "${name}" in Room Layout "${layout}" has no barrier art, but every door must have some. ` +
+        `Barriers found: ${Object.keys(barriers).join(", ") || "none"}`,
+    );
+  return [...undrawn, ...unbarred];
+}
+
+function checkStatue({ layout, plaques }: MuseumRoom, { layouts }: ArtManifest): string[] {
+  const stands = plaques.some(({ name }) => name === "founder-statue");
+  if (!stands || !layouts[layout] || layouts[layout].founderStatue) return [];
+  return [`Room Layout "${layout}" has a Founder Statue, but no art for it`];
 }

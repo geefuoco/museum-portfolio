@@ -5,6 +5,10 @@ export interface NamedArea {
   area: Rect;
 }
 
+export interface PlaqueArea extends NamedArea {
+  name: "cornerstone" | "founder-statue";
+}
+
 export interface Obstacle extends Rect {
   display?: string;
 }
@@ -14,6 +18,7 @@ export interface Room {
   collision: Obstacle[];
   doors: NamedArea[];
   displays: NamedArea[];
+  plaques: PlaqueArea[];
 }
 
 export type RoomResult = { ok: true; room: Room } | { ok: false; errors: string[] };
@@ -26,8 +31,9 @@ export function loadRoom(id: string, input: unknown): RoomResult {
   const obstacles = readLayer(input.layers, "collision", errors);
   const doors = readNamedLayer(input.layers, "doors", errors);
   const displays = readNamedLayer(input.layers, "displays", errors);
+  const plaques = readPlaques(input.layers, errors);
   const collision = obstacles.map((obstacle) => readObstacle(obstacle, displays, errors));
-  const room = { id, collision, doors, displays };
+  const room = { id, collision, doors, displays, plaques };
   return errors.length > 0 ? { ok: false, errors } : { ok: true, room };
 }
 
@@ -78,6 +84,14 @@ function readObstacle(
     return area;
   }
   return { ...area, display: display.name };
+}
+
+function readPlaques(layers: unknown[], errors: string[]): PlaqueArea[] {
+  return readNamedLayer(layers, "plaques", errors).flatMap(({ name, area }) => {
+    if (name === "cornerstone" || name === "founder-statue") return [{ name, area }];
+    errors.push(`Room Layout layer "plaques" has no Plaque to open at "${name}"`);
+    return [];
+  });
 }
 
 function readNamedLayer(layers: unknown[], layer: string, errors: string[]): NamedArea[] {

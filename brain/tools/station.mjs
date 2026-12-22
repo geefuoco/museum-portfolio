@@ -7,11 +7,14 @@ import {
   PAINTING_WIDTH,
 } from "../../src/core/painting.ts";
 import { balcony } from "./station/balcony.mjs";
+import { barrier, barrierFeet } from "./station/barrier.mjs";
 import { furniture } from "./station/furniture.mjs";
 import { exhibits, pedestals } from "./station/exhibits.mjs";
+import { cornerstone } from "./station/cornerstone.mjs";
+import { founderStatue } from "./station/founder-statue.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
 import { room } from "./station/room.mjs";
-import { atmosphere, backdrop, decorate, focus, bloom } from "./station/lighting.mjs";
+import { atmosphere, backdrop, decorate, focus, bloom, stand } from "./station/lighting.mjs";
 import { writeRgbaPng, writeRgbPng } from "./png.mjs";
 const FAINT = 8;
 function gallery(daylight, displays) {
@@ -22,6 +25,7 @@ function gallery(daylight, displays) {
   atmosphere(displays);
   focus();
   bloom();
+  cornerstone();
   return pixels.slice();
 }
 function save(file, swatches, w, h) {
@@ -101,6 +105,10 @@ const shade = gallery(false, []);
 save("station-shade", floorStrip(shade), width, 80);
 const empty = gallery(true, []);
 save("station-gallery", empty, width, height);
+pixels.set(empty);
+stand(() => barrier(320, 164), barrierFeet(320, 164));
+mkdirSync("src/render/barriers", { recursive: true });
+saveLayer("src/render/barriers/back-arch.png", changes(empty, pixels), width, height);
 mkdirSync("src/render/pedestals", { recursive: true });
 for (const [name, { cx, exhibit, piece }] of Object.entries(pedestals)) {
   const { pedestal, sheet } = layers(cx, piece);
@@ -111,3 +119,8 @@ for (const [name, { cx, exhibit, piece }] of Object.entries(pedestals)) {
   const painting = `public/exhibits/${exhibit}/painting.png`;
   saveLayer(painting, sheet, PAINTING_SHEET.width, PAINTING_SHEET.height);
 }
+mkdirSync("src/render/founder-statue", { recursive: true });
+const statue = founderStatue(empty, floorStrip(shade));
+const marble = "src/render/founder-statue/marble-book";
+saveLayer(marble + ".png", changes(empty, statue.lit), width, height);
+saveLayer(marble + "-shade.png", changes(floorStrip(shade), statue.unlit), width, 80);

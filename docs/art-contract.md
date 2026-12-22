@@ -20,6 +20,15 @@ Each Room Layout has an entry under `layouts`, keyed by its name. Rooms that use
 
 `floorShade` is what shows inside the Avatar's shadow, so it must line up with `image` pixel for pixel.
 
+A Room Layout whose `plaques` layer names the Founder Statue has a `founderStatue` entry:
+
+- `image`: the statue and the shadow it casts, on a transparent layer the size of the Room. It is drawn over the Room and the pedestals, and always behind the Avatar.
+- `shade`: the same change to `floorShade`, on a transparent layer the size of that strip.
+
+The statue's area for its Plaque and its obstacle are in the Room Layout. The obstacle reaches the back wall and is wider than the statue, so the Avatar never stands behind it or overlaps it from the side. Move all three together.
+
+The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar left of the arch, around column 205 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
+
 Each Display of the Room Layout has an entry under `pedestals`, keyed by the Display's name in the Room Layout:
 
 - `image`: the pedestal and the light and shade it adds, on a transparent layer the size of the Room. It is drawn only when the Display holds an Exhibit.
@@ -28,6 +37,8 @@ Each Display of the Room Layout has an entry under `pedestals`, keyed by the Dis
 - `glints`: where the pedestal sparkles, as column, row and a delay that keeps the sparkles from firing together.
 
 Move `centre` and `glints` when new art moves the pedestal. The Display's own area is in the Room Layout, in `data/room-layouts/`.
+
+Each door of the Room Layout has an entry under `barriers`, keyed by the door's name: the rope, stanchions and construction sign that stand in front of it, with their shadow, on a transparent layer the size of the Room. It is drawn, behind the Avatar, only while the door leads to a Room that is Under Construction. Keep it above the row where the Avatar stops, so the Avatar always stands in front of it. Every door needs one, even if it leads nowhere yet.
 
 ## Avatar sheet
 
@@ -46,7 +57,7 @@ These are not in the manifest. Each Exhibit names its own `painting` in `data/ex
 
 ## Not built yet
 
-The Founder Statue and signage have no art yet. Each adds its own manifest entry when it is built.
+The sign to the Catalogue has no art yet. It adds its own manifest entry when it is built.
 
 ## Swap a file
 
@@ -55,7 +66,7 @@ The Founder Statue and signage have no art yet. Each adds its own manifest entry
 3. Run `npm run dev` and look at the Museum. The check covers the format and size, not how the art looks.
 4. Run `npm run e2e`. Its screenshots fail when the art has changed on purpose. Look at the new image, then refresh them with `npx playwright test --update-snapshots`.
 
-Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
+Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the barriers, the Founder Statue and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
 
 ## Add a Room
 
@@ -79,5 +90,5 @@ Some of these files are written by the drawing tools: `brain/tools/station.mjs` 
 ]
 ```
 
-3. Place Exhibits in it through `display` in `data/exhibits.json`.
+3. Place Exhibits in it through `display` in `data/exhibits.json`. Until it holds one, a Room with Displays is Under Construction: its doors are roped off and the Avatar cannot enter. An Exhibit may not stand in a Room that can only be reached through one Under Construction.
 4. Run `npm run build`. It lists every mistake in the Rooms, their doors and their art.

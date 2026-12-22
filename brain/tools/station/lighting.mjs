@@ -54,7 +54,7 @@ export function backdrop(daylightOn, displays) {
   shadow(54, 327, 36, 12, 0.87);
   for (const x of [96, 173]) shadow(x, 330, 17, 7, 0.93);
 }
-function shadow(x, y, w, h, k) {
+export function shadow(x, y, w, h, k) {
   region(x - w, y - h, w * 2 + 1, h * 2 + 1, (i, j, c) =>
     blend(c, 0x0f0d19, k * clamp(1 - ((i - x) / w) ** 2 - ((j - y) / h) ** 2)),
   );
@@ -89,6 +89,19 @@ export function decorate(paint, front = false) {
     }
     if (front && reflection > 0.1) c = add(c, 0xffa331, reflection * 0.35);
     return c;
+  });
+}
+export function stand(paint, feet) {
+  for (const foot of feet) shadow(...foot);
+  const bg = pixels.slice();
+  pixels.fill(0);
+  paint();
+  const art = pixels.slice();
+  region(0, 0, width, height, (x, y, c) => {
+    const i = y * width + x;
+    const touches = art[i - 1] || art[i + 1] || art[i - width] || art[i + width];
+    if (!c) return touches ? blend(bg[i], 0x1a1122, 0.84) : bg[i];
+    return add(contrast(c, 0.98), 0x181631, 0.35);
   });
 }
 export function atmosphere(displays) {

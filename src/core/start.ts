@@ -1,6 +1,6 @@
 import type { Exhibit } from "./exhibit";
 import { isInside, type Point, type Rect } from "./geometry";
-import { displayWithinReach, REACH } from "./interaction";
+import { REACH, targetWithinReach } from "./interaction";
 import type { ResolvedDisplay } from "./placement";
 import type { MuseumRoom } from "./museum";
 import type { Room } from "./room";
@@ -39,7 +39,7 @@ function standingSpot(display: ResolvedDisplay, room: Room, displays: ResolvedDi
       const distance = Math.hypot(column - front.x, row - front.y);
       if (distance >= shortest || isInside(spot, display.area)) continue;
       if (room.collision.some((rect) => isInside(spot, rect))) continue;
-      if (displayWithinReach(spot, displays) !== display) continue;
+      if (targetWithinReach(spot, displays, room.plaques) !== display) continue;
       nearest = spot;
       shortest = distance;
     }

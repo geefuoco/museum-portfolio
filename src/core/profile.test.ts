@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProfile, renderProfile } from "./profile";
+import { parseProfile, renderFounder, renderProfile } from "./profile";
 
 const validProfile = {
   name: "Ada Lovelace",
@@ -79,5 +79,14 @@ describe("renderProfile", () => {
     ).toBe(
       '<h2>Ada &lt;b&gt;Lovelace&lt;/b&gt;</h2><p>Engines &amp; pixels.</p><p><a href="mailto:ada@example.com">ada@example.com</a></p>',
     );
+  });
+});
+
+describe("renderFounder", () => {
+  it("renders the bio and a mailto link as escaped HTML, leaving the name to the Plaque's heading", () => {
+    const html = renderFounder({ ...validProfile, bio: "Engines & pixels." });
+    expect(html).toContain("<p>Engines &amp; pixels.</p>");
+    expect(html).toContain('<a href="mailto:ada@example.com">ada@example.com</a>');
+    expect(html).not.toContain("Ada Lovelace");
   });
 });

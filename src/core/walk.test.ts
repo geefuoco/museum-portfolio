@@ -4,7 +4,7 @@ import type { Heading } from "./stride";
 import { type Avatar, walk } from "./walk";
 
 const crate = { x: 100, y: 100, width: 40, height: 20 };
-const study: Room = { id: "study", collision: [crate], doors: [], displays: [] };
+const study: Room = { id: "study", collision: [crate], doors: [], displays: [], plaques: [] };
 
 function standing(x: number, y: number): Avatar {
   return { position: { x, y }, heading: "down" };

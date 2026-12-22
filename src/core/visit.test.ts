@@ -13,7 +13,7 @@ const westDoor = { x: 10, y: 200, width: 30, height: 40 };
 const frontDoor = { x: 300, y: 320, width: 40, height: 40 };
 
 function room(id: string, ...doors: Door[]): MuseumRoom {
-  return { id, layout: "gallery", collision, doors, displays: [] };
+  return { id, layout: "gallery", collision, doors, displays: [], plaques: [] };
 }
 
 function door(name: string, area: Rect, to: Door["to"]): Door {

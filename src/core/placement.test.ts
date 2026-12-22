@@ -15,6 +15,7 @@ function room(id: string): Room {
       { name: "wall-frame", area: wallFrame },
       { name: "plinth", area: plinth },
     ],
+    plaques: [],
   };
 }
 

@@ -17,6 +17,7 @@ const gallery = {
     layer("collision", wall),
     layer("doors", north, alcove, buried),
     layer("displays", plinth),
+    layer("plaques"),
   ],
 };
 const layouts = { gallery };

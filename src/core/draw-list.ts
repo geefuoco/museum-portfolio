@@ -1,11 +1,14 @@
 import type { Point, Rect } from "./geometry";
-import { displayWithinReach, isOccupied } from "./interaction";
+import { isHidden, isOccupied, targetWithinReach } from "./interaction";
 import { paintingFrame } from "./painting";
 import type { ResolvedDisplay } from "./placement";
+import type { PlaqueArea } from "./room";
 import type { Avatar } from "./walk";
 
 export interface World {
   displays: ResolvedDisplay[];
+  plaques: PlaqueArea[];
+  ropedOff: string[];
   avatar: Avatar;
   walkFrame: number | null;
   seconds: number;
@@ -21,6 +24,8 @@ export interface AvatarPose extends Avatar {
 export type Drawing =
   | { kind: "room" }
   | { kind: "display"; name: string; frame: number; seconds: number }
+  | { kind: "statue" }
+  | { kind: "barrier"; door: string }
   | { kind: "shadow"; pose: AvatarPose }
   | { kind: "air"; seconds: number }
   | { kind: "avatar"; pose: AvatarPose }
@@ -28,11 +33,11 @@ export type Drawing =
   | { kind: "cue"; area: Rect };
 
 export function drawList(world: World): Drawing[] {
-  const { displays, avatar, walkFrame, reducedMotion } = world;
+  const { displays, plaques, ropedOff, avatar, walkFrame, reducedMotion } = world;
   const seconds = reducedMotion ? 0 : world.seconds;
   const idleSeconds = reducedMotion ? 0 : world.idleSeconds;
   const pose = { ...avatar, walkFrame, idleSeconds };
-  const cued = displayWithinReach(avatar.position, displays);
+  const target = targetWithinReach(avatar.position, displays, plaques);
   return [
     { kind: "room" },
     ...displays.filter(isOccupied).map(({ name }) => ({
@@ -41,11 +46,15 @@ export function drawList(world: World): Drawing[] {
       frame: paintingFrame(seconds),
       seconds,
     })),
+    ...plaques
+      .filter(({ name }) => name === "founder-statue")
+      .map(() => ({ kind: "statue" as const })),
+    ...ropedOff.map((door) => ({ kind: "barrier" as const, door })),
     { kind: "shadow", pose },
     { kind: "air", seconds },
     { kind: "avatar", pose },
     { kind: "balcony", shift: reducedMotion ? { x: 0, y: 0 } : balconyShift(avatar.position) },
-    ...(cued ? [{ kind: "cue" as const, area: cued.area }] : []),
+    ...(target && !isHidden(target) ? [{ kind: "cue" as const, area: target.area }] : []),
   ];
 }
 

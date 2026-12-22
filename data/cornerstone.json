@@ -1,0 +1,10 @@
+{
+  "title": "Cornerstone",
+  "tagline": "How this Museum is built.",
+  "paragraphs": [
+    "The Museum is a website written in TypeScript. It uses no game engine and has no runtime dependencies. The browser draws each frame on a 2D canvas.",
+    "The Room, its furniture and its light were drawn pixel by pixel by a script and saved as images. Rooms, doors, Displays and Exhibits are described in data files. Vite builds the site, and the build checks those files first.",
+    "Unit tests check the rules, such as where the Avatar can walk. Browser tests then walk through the finished site."
+  ],
+  "repo": "https://github.com/geefuoco/museum-portfolio"
+}

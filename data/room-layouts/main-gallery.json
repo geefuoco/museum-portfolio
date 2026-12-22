@@ -10,8 +10,8 @@
   "height": 9,
   "tilewidth": 40,
   "tileheight": 40,
-  "nextlayerid": 4,
-  "nextobjectid": 12,
+  "nextlayerid": 5,
+  "nextobjectid": 15,
   "tilesets": [],
   "layers": [
     {
@@ -113,6 +113,17 @@
           "height": 116,
           "rotation": 0,
           "visible": true
+        },
+        {
+          "id": 13,
+          "name": "founder-statue",
+          "type": "",
+          "x": 394,
+          "y": 0,
+          "width": 72,
+          "height": 212,
+          "rotation": 0,
+          "visible": true
         }
       ]
     },
@@ -168,6 +179,40 @@
           "y": 83,
           "width": 117,
           "height": 128,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "plaques",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 12,
+          "name": "cornerstone",
+          "type": "",
+          "x": 194,
+          "y": 137,
+          "width": 23,
+          "height": 19,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 14,
+          "name": "founder-statue",
+          "type": "",
+          "x": 412,
+          "y": 116,
+          "width": 36,
+          "height": 93,
           "rotation": 0,
           "visible": true
         }

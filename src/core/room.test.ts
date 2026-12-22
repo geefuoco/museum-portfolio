@@ -4,21 +4,23 @@ import { loadRoom } from "./room";
 const bench = { id: 1, name: "bench", x: 10, y: 20, width: 30, height: 40, rotation: 0 };
 const archway = { id: 2, name: "archway", x: 50, y: 0, width: 20, height: 10, rotation: 0 };
 const plinth = { id: 3, name: "plinth", x: 80, y: 20, width: 15, height: 25, rotation: 0 };
+const foundation = { id: 4, name: "cornerstone", x: 60, y: 9, width: 12, height: 6, rotation: 0 };
 
 function objects(name: string, ...content: unknown[]) {
   return { type: "objectgroup", name, objects: content };
 }
 
 function layout(...layers: unknown[]) {
-  return { type: "map", layers };
+  return { type: "map", layers: [...layers, plaques] };
 }
 
 const collision = objects("collision", bench);
 const doors = objects("doors", archway);
 const displays = objects("displays", plinth);
+const plaques = objects("plaques", foundation);
 
 describe("loadRoom", () => {
-  it("loads the collision, doors and named Displays of a Room Layout into a Room", () => {
+  it("loads the collision, doors, named Displays and Plaques of a Room Layout into a Room", () => {
     const picture = { type: "imagelayer", name: "backdrop" };
     expect(loadRoom("study", layout(picture, displays, collision, doors))).toEqual({
       ok: true,
@@ -27,6 +29,7 @@ describe("loadRoom", () => {
         collision: [{ x: 10, y: 20, width: 30, height: 40 }],
         doors: [{ name: "archway", area: { x: 50, y: 0, width: 20, height: 10 } }],
         displays: [{ name: "plinth", area: { x: 80, y: 20, width: 15, height: 25 } }],
+        plaques: [{ name: "cornerstone", area: { x: 60, y: 9, width: 12, height: 6 } }],
       },
     });
   });
@@ -127,6 +130,37 @@ describe("loadRoom", () => {
         ],
       },
     );
+  });
+
+  it("loads the Founder Statue beside the Cornerstone", () => {
+    const statue = { ...foundation, name: "founder-statue", x: 90 };
+    const layers = [collision, doors, displays, objects("plaques", foundation, statue)];
+    const result = loadRoom("study", { type: "map", layers });
+    expect(result.ok && result.room.plaques.map(({ name }) => name)).toEqual([
+      "cornerstone",
+      "founder-statue",
+    ]);
+  });
+
+  it("rejects a Plaque that is not one the Museum has", () => {
+    const layers = [
+      collision,
+      doors,
+      displays,
+      objects("plaques", { ...foundation, name: "well" }),
+    ];
+    expect(loadRoom("study", { type: "map", layers })).toEqual({
+      ok: false,
+      errors: ['Room Layout layer "plaques" has no Plaque to open at "well"'],
+    });
+  });
+
+  it("rejects a Room Layout that leaves its Plaques out", () => {
+    const layers = [collision, doors, displays];
+    expect(loadRoom("study", { type: "map", layers })).toEqual({
+      ok: false,
+      errors: ['Room Layout must have exactly one object layer named "plaques", found 0'],
+    });
   });
 
   it("rejects two Displays with the same name", () => {

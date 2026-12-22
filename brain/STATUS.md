@@ -6,12 +6,11 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 
 - Merged: Exhibit pages (6), Catalogue look (7), real Exhibit entries (8), art manifest (11), Room Layout core (12), Display resolution (13), occupied Displays only (14), Plaques (15), Museum entrance (16), Exhibit deep links (17), Live Exhibits (22).
 - Merged: Rooms joined by doors (18, PR 56) and reduced motion (25, PR 60).
-- Waiting for the user's approval: the rope and construction sign (19, PR 59), and the Cornerstone's mark and text (24, PR 61).
-- In progress: the marble Founder Statue (23), built on PR 61. Whichever of PR 59 and PR 61 merges second must add `plaques: []` to the Room in `src/core/construction.test.ts`.
+- Approved by the user and merged together in PR 64: the rope and construction sign (19), the Cornerstone (24) and the marble Founder Statue (23).
+- In progress: the root URL opens the Museum and the Catalogue moves to `/catalogue/` (27).
 - The Avatar walks 1.25 times faster (PR 54), as the user asked.
 - No Lobby in v1 (20): the user decided to start Visitors in the main gallery.
 - Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
-- Waiting on the user: the bio in `data/profile.json` (the name and email are in), and who draws the final art (26).
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
 

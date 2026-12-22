@@ -1,19 +1,6 @@
-import {
-  box,
-  line,
-  poly,
-  oval,
-  bevel,
-  dot,
-  ink,
-  oak,
-  edge,
-  amber,
-  brass,
-  gold,
-  glint,
-} from "./pixels.mjs";
+import { box, line, poly, bevel, dot } from "./pixels.mjs";
 import { lifeFixture, lifeGlow } from "./life-fixture.mjs";
+import { rope, stanchion } from "./ropes.mjs";
 import { tutorFixture, tutorGlow } from "./tutor-fixture.mjs";
 import { trim, midnight, gilt, bronze, shine, facet, ivory } from "./materials.mjs";
 function podium(cx) {
@@ -47,36 +34,8 @@ function podium(cx) {
   line(side, 162, side - s * 11, 150, shine);
 }
 function rail(cx) {
-  for (let dx = -46; dx <= 46; dx++) {
-    const y = 193 - Math.round(13 * (dx / 46) ** 2);
-    const x = cx + dx;
-    box(x, y - 2, 1, 7, ink);
-    box(x, y - 1, 1, 5, 0x441422);
-    box(x, y - 1, 1, 3, 0x862332);
-    box(x, y - 1, 1, 1, 0xc54131);
-    if (dx % 7 === 0) dot(x, y + 1, 0x9e211f);
-    if (Math.abs(dx) < 24) dot(x, y - 1, 0xe3643c);
-  }
-  for (const x of [cx - 48, cx + 48]) {
-    oval(x, 207, 10, 4, ink);
-    oval(x, 207, 9, 3, oak);
-    oval(x, 205, 8, 2, brass);
-    box(x - 6, 205, 6, 1, glint);
-    box(x - 3, 179, 7, 26, ink);
-    box(x - 2, 180, 5, 24, edge);
-    box(x - 2, 181, 3, 22, amber);
-    box(x - 1, 182, 1, 20, gold);
-    bevel(x - 5, 202, 11, 5, brass, gold, edge);
-    bevel(x - 5, 178, 11, 6, brass, gold, edge);
-    oval(x, 174, 6, 6, ink);
-    oval(x, 174, 5, 5, oak);
-    oval(x, 173, 4, 4, amber);
-    oval(x - 1, 172, 3, 3, brass);
-    box(x - 3, 171, 3, 2, glint);
-    const sign = x < cx ? 1 : -1;
-    line(x + sign * 6, 179, x + sign * 8, 181, brass, 2);
-    dot(x + sign * 6, 179, glint);
-  }
+  rope(cx, 193, 46, 13);
+  for (const x of [cx - 48, cx + 48]) stanchion(x, 207, x < cx ? 1 : -1);
 }
 export const pedestals = {
   "west-pedestal": {
