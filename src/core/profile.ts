@@ -45,7 +45,7 @@ function isEmailAddress(value: unknown): value is string {
   return typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-export function renderProfileHeader(profile: Profile): string {
+export function renderProfile(profile: Profile): string {
   const email = escapeHtml(profile.email);
-  return `<header><h2>${escapeHtml(profile.name)}</h2><p>${escapeHtml(profile.bio)}</p><p><a href="mailto:${email}">${email}</a></p></header>`;
+  return `<h2>${escapeHtml(profile.name)}</h2><p>${escapeHtml(profile.bio)}</p><p><a href="mailto:${email}">${email}</a></p>`;
 }

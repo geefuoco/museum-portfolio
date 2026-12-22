@@ -1,16 +1,22 @@
 import { readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
 import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
-import { parseProfile, renderProfileHeader } from "./src/core/profile";
+import { renderSiteFooter } from "./src/core/site-footer";
+import { parseProfile, renderProfile } from "./src/core/profile";
+import { resolveDisplays } from "./src/core/placement";
+import type { Room } from "./src/core/room";
+import { mainGallery } from "./src/main-gallery";
 
 const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
-const profilePath = fileURLToPath(new URL("./data/profile.json", import.meta.url));
-const exhibitsPath = fileURLToPath(new URL("./data/exhibits.json", import.meta.url));
-const publicDir = fileURLToPath(new URL("./public", import.meta.url));
+const root = fileURLToPath(new URL(".", import.meta.url));
+const contentDir = join(root, process.env.SITE_CONTENT ?? "");
+const profilePath = join(contentDir, "data/profile.json");
+const exhibitsPath = join(contentDir, "data/exhibits.json");
+const publicDir = join(contentDir, "public");
 const catalogueEntry = fileURLToPath(new URL("./index.html", import.meta.url));
 const museumEntry = fileURLToPath(new URL("./museum/index.html", import.meta.url));
 
@@ -26,12 +32,29 @@ function isFile(path: string): boolean {
   }
 }
 
+function readRooms(): Room[] {
+  if (!mainGallery.ok) {
+    throw new Error(
+      `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
+    );
+  }
+  return [mainGallery.room];
+}
+
 function readExhibits(): Exhibit[] {
   const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
     isFile(join(publicDir, path)),
   );
   if (!result.ok) {
-    throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
+    throw new Error(
+      `Invalid exhibits in ${relative(root, exhibitsPath)}:\n${result.errors.join("\n")}`,
+    );
+  }
+  const placement = resolveDisplays(result.exhibits, readRooms());
+  if (!placement.ok) {
+    throw new Error(
+      `Invalid placement in ${relative(root, exhibitsPath)}:\n${placement.errors.join("\n")}`,
+    );
   }
   return result.exhibits;
 }
@@ -45,13 +68,15 @@ function catalogueHeader(): Plugin {
       }
       const result = parseProfile(JSON.parse(readFileSync(profilePath, "utf8")));
       if (!result.ok) {
-        throw new Error(`Invalid profile in data/profile.json:\n${result.errors.join("\n")}`);
+        throw new Error(
+          `Invalid profile in ${relative(root, profilePath)}:\n${result.errors.join("\n")}`,
+        );
       }
-      const mainTag = "<main>";
-      if (!html.includes(mainTag)) {
-        throw new Error(`index.html must contain ${mainTag} to receive the Catalogue header`);
+      const headerEnd = "</header>";
+      if (!html.includes(headerEnd)) {
+        throw new Error(`index.html must contain ${headerEnd} to receive the Catalogue header`);
       }
-      return html.replace(mainTag, () => `${renderProfileHeader(result.profile)}\n    ${mainTag}`);
+      return html.replace(headerEnd, () => `${renderProfile(result.profile)}\n    ${headerEnd}`);
     },
   };
 }
@@ -67,47 +92,64 @@ function catalogueListing(): Plugin {
       if (!html.includes(mainEnd)) {
         throw new Error(`index.html must contain ${mainEnd} to receive the Catalogue listing`);
       }
-      return html.replace(mainEnd, () => `${renderCatalogue(readExhibits())}\n    ${mainEnd}`);
+      return html.replace(
+        mainEnd,
+        () => `${renderCatalogue(readExhibits())}\n    ${mainEnd}\n    ${renderSiteFooter()}`,
+      );
     },
   };
 }
 
 function exhibitPages(): Plugin {
+  const pageFile = (exhibit: Exhibit) => join(root, exhibitPagePath(exhibit.id), "index.html");
+  const findExhibit = (file: string) => readExhibits().find((it) => pageFile(it) === file);
   return {
     name: "exhibit-pages",
+    config: () => ({
+      build: {
+        rolldownOptions: {
+          input: Object.fromEntries(readExhibits().map((it) => [`exhibit-${it.id}`, pageFile(it)])),
+        },
+      },
+    }),
+    resolveId: (id) => (findExhibit(id) ? id : undefined),
+    load(id) {
+      const exhibit = findExhibit(id);
+      return exhibit && renderExhibitPage(exhibit, siteUrl);
+    },
     configureServer(server) {
-      server.middlewares.use((request, response, next) => {
-        const path = request.url?.replace(/[?#].*$/, "").replace(/index\.html$/, "");
-        const exhibit = path?.startsWith("/exhibit/")
-          ? readExhibits().find(({ id }) => path === `/${exhibitPagePath(id)}`)
-          : undefined;
+      server.middlewares.use(async (request, response, next) => {
+        const path = request.url?.replace(/[?#].*$/, "").replace(/\/$/, "/index.html") ?? "";
+        const exhibit = path.startsWith("/exhibit/") && findExhibit(join(root, path));
         if (!exhibit) {
           next();
           return;
         }
+        const page = await server.transformIndexHtml(path, renderExhibitPage(exhibit, siteUrl));
         response.setHeader("Content-Type", "text/html");
-        response.end(renderExhibitPage(exhibit, siteUrl));
+        response.end(page);
       });
     },
-    generateBundle() {
-      for (const exhibit of readExhibits()) {
-        this.emitFile({
-          type: "asset",
-          fileName: `${exhibitPagePath(exhibit.id)}index.html`,
-          source: renderExhibitPage(exhibit, siteUrl),
-        });
-      }
+  };
+}
+
+function roomLayouts(): Plugin {
+  return {
+    name: "room-layouts",
+    buildStart() {
+      readRooms();
     },
   };
 }
 
 export default defineConfig({
   base: "./",
+  publicDir,
   build: {
     outDir: "dist",
     rolldownOptions: {
       input: { catalogue: catalogueEntry, museum: museumEntry },
     },
   },
-  plugins: [catalogueHeader(), catalogueListing(), exhibitPages()],
+  plugins: [catalogueHeader(), catalogueListing(), exhibitPages(), roomLayouts()],
 });
