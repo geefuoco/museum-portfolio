@@ -1,17 +1,18 @@
 import type { Exhibit } from "./core/exhibit";
 import { renderExhibitArticle } from "./core/exhibit-article";
 import { showVideos } from "./exhibit-video";
+import { smallTouchScreen } from "./small-touch-screen";
 
 export interface Plaque {
   isOpen(): boolean;
   open(exhibit: Exhibit): void;
 }
 
-const smallTouchScreen = matchMedia(
-  "(hover: none) and (pointer: coarse) and ((max-width: 900px) or (max-height: 500px))",
-);
-
-export function createPlaque(dialog: HTMLDialogElement, museum: HTMLElement): Plaque {
+export function createPlaque(
+  dialog: HTMLDialogElement,
+  museum: HTMLElement,
+  siteRoot: string,
+): Plaque {
   const title = dialog.querySelector("h2");
   const close = dialog.querySelector("button");
   const details = dialog.querySelector(".plaque-details");
@@ -60,7 +61,7 @@ export function createPlaque(dialog: HTMLDialogElement, museum: HTMLElement): Pl
       const linksOut = embed && smallTouchScreen.matches;
       const shown = linksOut ? { ...exhibit, links: { repo: links.repo } } : exhibit;
       title.textContent = exhibit.title;
-      details.innerHTML = renderExhibitArticle(shown, "../", "");
+      details.innerHTML = renderExhibitArticle(shown, siteRoot, "");
       if (embed) {
         const tryIt = linksOut
           ? liveSiteLink(links.live ?? embed)

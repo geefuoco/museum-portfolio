@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
 import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
+import { renderMuseum } from "./src/core/museum-markup";
 import { checkPainting } from "./src/core/painting";
 import { renderSiteFooter } from "./src/core/site-footer";
 import { parseProfile, renderProfile } from "./src/core/profile";
@@ -109,6 +110,22 @@ function catalogueListing(): Plugin {
   };
 }
 
+function museumMarkup(): Plugin {
+  return {
+    name: "museum-markup",
+    transformIndexHtml(html, { path }) {
+      if (path !== "/museum/index.html") {
+        return html;
+      }
+      const bodyStart = "<body>";
+      if (!html.includes(bodyStart)) {
+        throw new Error(`museum/index.html must contain ${bodyStart} to receive the Museum`);
+      }
+      return html.replace(bodyStart, () => `${bodyStart}\n${renderMuseum("../")}`);
+    },
+  };
+}
+
 function exhibitPages(): Plugin {
   const pageFile = (exhibit: Exhibit) => join(root, exhibitPagePath(exhibit.id), "index.html");
   const findExhibit = (file: string) => readExhibits().find((it) => pageFile(it) === file);
@@ -161,5 +178,5 @@ export default defineConfig({
       input: { catalogue: catalogueEntry, museum: museumEntry },
     },
   },
-  plugins: [catalogueHeader(), catalogueListing(), exhibitPages(), roomLayouts()],
+  plugins: [catalogueHeader(), catalogueListing(), museumMarkup(), exhibitPages(), roomLayouts()],
 });

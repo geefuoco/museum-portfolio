@@ -1,8 +1,9 @@
 import { drawList } from "./core/draw-list";
 import { displayAt, displayWithinReach } from "./core/interaction";
 import { clearEmptyDisplays } from "./core/placement";
+import { startAt } from "./core/start";
 import { type Heading, settleStep, groundDistance, walkFrame } from "./core/stride";
-import { type Avatar, walk } from "./core/walk";
+import { walk } from "./core/walk";
 import { mainGallery } from "./main-gallery";
 import { museumDisplays } from "./museum-displays";
 import type { Plaque } from "./plaque";
@@ -26,15 +27,21 @@ function fitStation(canvas: HTMLCanvasElement) {
   canvas.style.height = scale >= 2 ? `${(360 * scale) / dpr}px` : "";
 }
 
-export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onWalk: () => void) {
+export async function openStation(
+  canvas: HTMLCanvasElement,
+  plaque: Plaque,
+  siteRoot: string,
+  onWalk: () => void,
+) {
   if (!mainGallery.ok) throw Error(mainGallery.errors.join("\n"));
   if (!museumDisplays.ok) throw Error(museumDisplays.errors.join("\n"));
   const { displays } = museumDisplays;
   const room = clearEmptyDisplays(mainGallery.room, displays);
-  const paint = await stationRenderer(canvas, displays);
+  const paint = await stationRenderer(canvas, displays, siteRoot);
   fitStation(canvas);
   window.addEventListener("resize", () => fitStation(canvas));
-  let avatar: Avatar = { position: { x: 320, y: 318 }, heading: "down" };
+  const start = startAt(location.pathname, room, displays);
+  let { avatar } = start;
   const commands = new Set<Heading>();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lastDraw = 0;
@@ -53,6 +60,7 @@ export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onW
   }
   function update(now: number) {
     frame = 0;
+    if (!canvas.isConnected) return;
     const active = commands.size || walked;
     if (now <= last || (!active && !reduced.matches && now - lastDraw < 50)) {
       wake();
@@ -107,7 +115,7 @@ export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onW
     const command = bindings.get(event.key.toLowerCase());
     if (!command || (event.type === "keydown" && (event.altKey || event.ctrlKey || event.metaKey)))
       return;
-    if (event.type === "keydown" && plaque.isOpen()) return;
+    if (event.type === "keydown" && (plaque.isOpen() || !canvas.isConnected)) return;
     event.preventDefault();
     if (event.type === "keydown") {
       beginWalk();
@@ -119,8 +127,10 @@ export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onW
   }
   function interact(event: KeyboardEvent) {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || plaque.isOpen()) return;
-    const followsLink = event.target instanceof HTMLAnchorElement;
-    if (event.key.toLowerCase() !== "e" && (event.key !== "Enter" || followsLink)) return;
+    if (!canvas.isConnected) return;
+    const [target] = event.composedPath();
+    const onControl = target instanceof Element && target.matches("a, button");
+    if (event.key.toLowerCase() !== "e" && (event.key !== "Enter" || onControl)) return;
     const display = displayWithinReach(avatar.position, displays);
     if (!display) return;
     event.preventDefault();
@@ -159,4 +169,5 @@ export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onW
   );
   if (!reduced.matches) wake();
   canvas.dataset.ready = "true";
+  return { exhibit: start.exhibit, wake };
 }

@@ -122,13 +122,13 @@ function directLight(x: number, y: number) {
   return total / 54;
 }
 
-async function loadDisplay({ name, exhibit }: OccupiedDisplay) {
+async function loadDisplay({ name, exhibit }: OccupiedDisplay, siteRoot: string) {
   const stand = stands.get(name);
   if (!stand) throw Error(`Display "${name}" has no pedestal art`);
   const [pedestal, shade, painting] = await Promise.all([
     loadImage(new URL(`./pedestals/${name}.png`, import.meta.url).href),
     loadImage(new URL(`./pedestals/${name}-shade.png`, import.meta.url).href),
-    loadImage(new URL(`../${exhibit.painting}`, document.baseURI).href),
+    loadImage(`${siteRoot}${exhibit.painting}`),
   ]);
   return { ...stand, pedestal, shade, painting };
 }
@@ -158,14 +158,18 @@ function drawPainting(
   cell(frame);
 }
 
-export async function stationRenderer(canvas: HTMLCanvasElement, displays: ResolvedDisplay[]) {
+export async function stationRenderer(
+  canvas: HTMLCanvasElement,
+  displays: ResolvedDisplay[],
+  siteRoot: string,
+) {
   const occupied = displays.filter(isOccupied);
   const [room, sheet, near, unlitFloor, loaded] = await Promise.all([
     loadImage(new URL("./station-gallery.png", import.meta.url).href),
     loadImage(new URL("./walk.png", import.meta.url).href),
     loadImage(new URL("./balcony.png", import.meta.url).href),
     loadImage(new URL("./station-shade.png", import.meta.url).href),
-    Promise.all(occupied.map(loadDisplay)),
+    Promise.all(occupied.map((display) => loadDisplay(display, siteRoot))),
   ]);
   const shown = new Map(loaded.map((art, i) => [occupied[i].name, art]));
   canvas.width = 1280;

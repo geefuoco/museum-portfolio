@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test.use({ baseURL: "http://localhost:4174/" });
+test.use({
+  baseURL: "http://localhost:4174/",
+  viewport: { width: 390, height: 180 },
+  hasTouch: true,
+  isMobile: true,
+});
 
 const pages = [
   { name: "Catalogue", path: "./" },
@@ -21,7 +26,6 @@ for (const { name, path } of pages) {
   test(`${name} fetches and plays an Exhibit video only once a Visitor scrolls near`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 300 });
     const requests = recordVideoRequests(page);
     await page.goto(path);
     const video = page.getByLabel("Video of Moving Exhibit");
