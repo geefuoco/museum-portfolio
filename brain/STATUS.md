@@ -4,18 +4,18 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 
 **Where the issues stand**
 
-- Merged: Exhibit pages (6), Catalogue look (7), real Exhibit entries (8), Room Layout core (12), Display resolution (13), Plaques (15), Museum entrance (16).
-- In progress: draw only occupied Displays (14), on `issue-14-draw-displays`, and Live Exhibits (22), on `issue-22-live-exhibits`. Then deep links (17).
-- Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. It blocks 18 onward.
-- Art contract (11): the 16x16 tile text is out of date. Plan: a manifest that checks the current image files at build time.
-- Guidebook pixel art: the user rejected the first compass as sloppy. PR 47 redraws it, with the band and entrance picture, on an exact grid at whole-number scales.
-- Waiting on the user: the real name, bio and email in `data/profile.json`, and who draws the final art (26).
+- Merged: Exhibit pages (6), Catalogue look (7), real Exhibit entries (8), art manifest (11), Room Layout core (12), Display resolution (13), occupied Displays only (14), Plaques (15), Museum entrance (16), Exhibit deep links (17), Live Exhibits (22).
+- In progress: Rooms joined by doors (18) is PR 56. The closed Room behind the arch (19), the Cornerstone (24), reduced motion (25) and drafts of the Founder Statue (23) are under way. New art waits for the user's approval before it merges.
+- The Avatar walks 1.25 times faster (PR 54), as the user asked.
+- No Lobby in v1 (20): the user decided to start Visitors in the main gallery.
+- Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
+- Waiting on the user: the bio in `data/profile.json` (the name and email are in), and who draws the final art (26).
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
 
 - Genetic Game of Life: a brass culture dish of glowing cells (`life-fixture.mjs`) and a glider painting (`life-painting.mjs`).
 - Pixel Art Tutor: a half-built apple of pixel blocks (`tutor-fixture.mjs`) and a half-drawn potion painting (`tutor-painting.mjs`).
-- All four are in `brain/tools/station/`. Rebuild with `node brain/tools/station.mjs`. They are still baked into the room image and not drawn from `data/exhibits.json` (issue 14).
+- All four are in `brain/tools/station/`. Rebuild with `node brain/tools/station.mjs`. The two pedestal pieces are drawn from each Exhibit's `painting` in `data/exhibits.json`, with an eight-frame loop the user approved on 2026-12-22. The wall paintings stay baked into the room image.
 
 ## Walkable station gallery
 
@@ -31,7 +31,7 @@ The [current source](../references/lamplight/sprites/visitor-four.aseprite), [wa
 - Edit the layered source, save, then use `node brain/tools/walk.mjs` with Node 24 and Steam Aseprite to update src/render/walk.png and [the pose sheet](shots/station-walk.png).
 - Run `node brain/tools/aseprite/check.mjs` to check that the live PNG and proof match the Aseprite source. Run `node brain/tools/walk-review.mjs` with the dev server on port 5173 to record /tmp/museum-walk.webm. The [new recording](shots/visitor-four-gallery.webm) shows all four walks and diagonal travel.
 - `data/room-layouts/main-gallery.json` (Tiled format) holds the floor bounds, the door and the Displays in 640×360 coordinates. `src/core/room.ts` loads it and `src/core/walk.ts` moves the Avatar. Canvas output is 1280×720. The room uses integer scaling when at least 2× fits. Smaller displays fit the viewport. Reduced motion keeps the lighting, idle pose and foreground still. Exhibits use simplified collision bounds. Displays open Plaques. Working exits are deferred.
-- Verified on `main` plus PR 47 with 231 unit tests, 33 browser tests, lint, typecheck and production build.
+- Verified on `main` with 273 unit tests, 48 browser tests, lint, typecheck and production build.
 
 ## Earlier (2026-12-15): user says the hand-drawn Avatar "isn't working"
 
