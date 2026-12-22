@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({
   baseURL: "http://localhost:4174/",
-  viewport: { width: 390, height: 300 },
+  viewport: { width: 390, height: 180 },
   hasTouch: true,
   isMobile: true,
 });
