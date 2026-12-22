@@ -218,15 +218,6 @@ section > h2 {
   margin-top: 0.75rem;
 }
 
-.preview-mark {
-  display: inline-block;
-  padding: 0.1em 0.4em;
-  border: 2px solid var(--lamplight);
-  color: var(--lamplight);
-  font-size: 1.25rem;
-  vertical-align: middle;
-}
-
 .entrance .enter {
   display: inline-block;
   margin-top: 0.25rem;
