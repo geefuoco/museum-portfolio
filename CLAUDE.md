@@ -35,6 +35,7 @@ Vite + strict TypeScript project with no runtime dependencies. Run `npm install`
 - No comments in code. The `local/no-comments` lint rule rejects them; make the code say it.
 - `src/core/` is framework-free and DOM-free. Lint rejects DOM globals and framework imports there.
 - Use the terms in `GLOSSARY.md`.
+- `src/render/art.ts` is the only place that names the Museum's image files. See `docs/art-contract.md`.
 
 ### Testing principles
 

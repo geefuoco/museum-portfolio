@@ -1,36 +1,25 @@
+import type { ArtImage, PedestalArt, RoomArt } from "../core/art";
 import type { AvatarPose, Drawing } from "../core/draw-list";
 import { isOccupied, type OccupiedDisplay } from "../core/interaction";
 import { PAINTING_FRAMES, PAINTING_HEIGHT, PAINTING_TOP, PAINTING_WIDTH } from "../core/painting";
 import type { ResolvedDisplay } from "../core/placement";
 import { sunlight, SUN } from "../core/sunlight";
 import { VISITOR_SCALE, visitorPosition } from "../core/stride";
+import { museumArt } from "./art";
 import { drawCue } from "./cue";
 import { drawVisitor } from "./visitor";
 
-interface Stand {
-  centre: number;
-  glints: [x: number, y: number, delay: number][];
-}
-
-const stands = new Map<string, Stand>([
-  [
-    "west-pedestal",
-    {
-      centre: 77,
-      glints: [
-        [95, 95, 0],
-        [77, 78, 4.2],
-      ],
-    },
-  ],
-  ["east-pedestal", { centre: 563, glints: [[543, 116, 2.1]] }],
-]);
+const gallery: RoomArt = museumArt.rooms["main-gallery"];
 
 async function loadImage(url: string) {
   const image = new Image();
   image.src = url;
   await image.decode();
   return image;
+}
+
+function loadArt({ file }: ArtImage) {
+  return loadImage(file.href);
 }
 
 function layer(width: number, height: number) {
@@ -78,7 +67,7 @@ function air(ctx: CanvasRenderingContext2D, time: number) {
   ctx.restore();
 }
 
-function glints(ctx: CanvasRenderingContext2D, time: number, points: Stand["glints"]) {
+function glints(ctx: CanvasRenderingContext2D, time: number, points: PedestalArt["glints"]) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const [x, y, delay] of points) {
@@ -123,14 +112,15 @@ function directLight(x: number, y: number) {
 }
 
 async function loadDisplay({ name, exhibit }: OccupiedDisplay, siteRoot: string) {
-  const stand = stands.get(name);
-  if (!stand) throw Error(`Display "${name}" has no pedestal art`);
+  const pedestalArt = gallery.pedestals[name];
+  if (!pedestalArt) throw Error(`Display "${name}" has no pedestal art`);
   const [pedestal, shade, painting] = await Promise.all([
-    loadImage(new URL(`./pedestals/${name}.png`, import.meta.url).href),
-    loadImage(new URL(`./pedestals/${name}-shade.png`, import.meta.url).href),
+    loadArt(pedestalArt.image),
+    loadArt(pedestalArt.shade),
     loadImage(`${siteRoot}${exhibit.painting}`),
   ]);
-  return { ...stand, pedestal, shade, painting };
+  const { centre, glints } = pedestalArt;
+  return { centre, glints, pedestal, shade, painting };
 }
 
 function drawPainting(
@@ -165,10 +155,10 @@ export async function stationRenderer(
 ) {
   const occupied = displays.filter(isOccupied);
   const [room, sheet, near, unlitFloor, loaded] = await Promise.all([
-    loadImage(new URL("./station-gallery.png", import.meta.url).href),
-    loadImage(new URL("./walk.png", import.meta.url).href),
-    loadImage(new URL("./balcony.png", import.meta.url).href),
-    loadImage(new URL("./station-shade.png", import.meta.url).href),
+    loadArt(gallery.image),
+    loadArt(museumArt.avatar),
+    loadArt(gallery.balcony),
+    loadArt(gallery.floorShade),
     Promise.all(occupied.map((display) => loadDisplay(display, siteRoot))),
   ]);
   const shown = new Map(loaded.map((art, i) => [occupied[i].name, art]));

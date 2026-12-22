@@ -1,3 +1,8 @@
+export interface Size {
+  width: number;
+  height: number;
+}
+
 export const PAINTING_WIDTH = 168;
 export const PAINTING_HEIGHT = 160;
 export const PAINTING_TOP = 40;
@@ -16,17 +21,22 @@ export function paintingFrame(seconds: number): number {
 }
 
 export function checkPainting(exhibitId: string, file: Uint8Array): string[] {
-  const found = pngSize(file);
-  const { width, height } = PAINTING_SHEET;
-  if (found?.width === width && found.height === height) return [];
-  const actual = found ? `is ${found.width}x${found.height}` : "is not a PNG";
+  const problem = pngProblem(file, PAINTING_SHEET);
+  if (!problem) return [];
   return [
-    `Exhibit "${exhibitId}" painting ${actual}, but must be a ${width}x${height} PNG: ` +
+    `Exhibit "${exhibitId}" painting ${problem}: ` +
       `${PAINTING_FRAMES} frames of ${PAINTING_WIDTH}x${PAINTING_HEIGHT} in a row, then the light the piece casts`,
   ];
 }
 
-function pngSize(file: Uint8Array) {
+export function pngProblem(file: Uint8Array | null, { width, height }: Size): string | null {
+  const found = file && pngSize(file);
+  if (found?.width === width && found.height === height) return null;
+  const size = found ? `is ${found.width}x${found.height}` : "is not a PNG";
+  return `${file ? size : "is missing"}, but must be a ${width}x${height} PNG`;
+}
+
+function pngSize(file: Uint8Array): Size | null {
   if (file.length < PNG_HEADER_LENGTH || PNG_SIGNATURE.some((byte, i) => file[i] !== byte))
     return null;
   const header = new DataView(file.buffer, file.byteOffset, file.byteLength);

@@ -2,6 +2,8 @@
 
 Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the Museum is made to match them.
 
+The files the Museum draws, their sizes and how to replace one are in the [art contract](art-contract.md).
+
 ## The workflow
 
 1. Write the world brief and generate several style explorations.

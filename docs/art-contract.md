@@ -1,0 +1,58 @@
+# Art contract
+
+What each image of the Museum must be, so its art can be changed by replacing files. [src/render/art.ts](../src/render/art.ts) is the manifest: the only place that names these files, their sizes and where things sit in them. The renderer and the checks both read it, so when this page and the manifest disagree, the manifest is right.
+
+## Every image
+
+- A PNG of exactly the size the manifest gives. No scaling, padding or cropping happens on load.
+- **Crisp:** whole pixels on one grid, no soft or half-transparent edges, no stray pixels. Draw at the native size and never resize a finished image. The Museum enlarges its art by whole numbers, so a soft edge shows as a blurred block.
+- The balcony is the one approved exception. It is a foreground out of focus, so its edges are soft and the renderer enlarges it slightly to leave room for it to shift as the Avatar walks.
+
+## Files of a Room
+
+Each Room has an entry under `rooms`, keyed by its Room id. All paths are in `src/render/`.
+
+| Manifest entry | What it shows                                                            | Background  |
+| -------------- | ------------------------------------------------------------------------ | ----------- |
+| `image`        | The whole lit Room, with no pedestals and no Avatar                      | Opaque      |
+| `floorShade`   | The floor strip of the Room, starting at row 160, with the sunlight gone | Opaque      |
+| `balcony`      | The foreground, drawn over the Avatar                                    | Transparent |
+
+`floorShade` is what shows inside the Avatar's shadow, so it must line up with `image` pixel for pixel.
+
+Each Display of the Room has an entry under `pedestals`, keyed by the Display's name in the Room Layout:
+
+- `image`: the pedestal and the light and shade it adds, on a transparent layer the size of the Room. It is drawn only when the Display holds an Exhibit.
+- `shade`: the same change to `floorShade`, on a transparent layer the size of that strip.
+- `centre`: the column the Exhibit's painting is centred on.
+- `glints`: where the pedestal sparkles, as column, row and a delay that keeps the sparkles from firing together.
+
+Move `centre` and `glints` when new art moves the pedestal. The Display's own area is in the Room Layout, in `data/room-layouts/`.
+
+## Avatar sheet
+
+One transparent sheet, under `avatar`. Every frame has the size in `frame`, with no gaps between frames.
+
+- **Rows** are the headings, top to bottom, in the order of `rows`: right, down, left, up.
+- **Columns** are the idle frames first, then the walk frames, in the numbers given by `idleFrames` and `walkFrames`. The walk is one full cycle, two steps.
+- **Anchor** is the point in each frame that stands on the Avatar's position, between the feet. Keep it still from frame to frame or the Avatar will jitter.
+- Every pixel is fully opaque or fully transparent, and one outline colour closes every silhouette. The browser tests check this.
+
+The frame size, the anchor, the length of the walk and how long each idle frame is held come from [src/core/stride.ts](../src/core/stride.ts).
+
+## Exhibit paintings
+
+These are not in the manifest. Each Exhibit names its own `painting` in `data/exhibits.json`, and [src/core/painting.ts](../src/core/painting.ts) holds the format: a row of loop frames, then one more cell with the light the piece casts.
+
+## Not built yet
+
+The Founder Statue and signage have no art yet. Each adds its own manifest entry when it is built.
+
+## Swap a file
+
+1. Replace the PNG, keeping its name and size. To use another name or size, change its manifest entry too.
+2. Run `npm test`. It fails with the file, what was found and what was expected. `npm run build` and the Museum page of `npm run dev` make the same check.
+3. Run `npm run dev` and look at the Museum. The check covers the format and size, not how the art looks.
+4. Run `npm run e2e`. Its screenshots fail when the art has changed on purpose. Look at the new image, then refresh them with `npx playwright test --update-snapshots`.
+
+Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
