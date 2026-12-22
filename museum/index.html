@@ -30,8 +30,84 @@
         width: min(100vw, 177.777778vh);
         height: min(100vh, 56.25vw);
       }
+      canvas:focus-visible {
+        outline: 3px solid #f8e070;
+        outline-offset: -3px;
+      }
       a {
         color: #f8e070;
+      }
+      .plaque {
+        box-sizing: border-box;
+        width: min(40rem, 100vw - 1.5rem);
+        max-height: calc(100dvh - 1.5rem);
+        padding: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: #161626;
+        border: 3px solid #a8782a;
+        color: #eee0c0;
+        line-height: 1.5;
+      }
+      .plaque::backdrop {
+        background: rgb(7 7 14 / 70%);
+      }
+      .plaque header {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 1.25rem;
+        background: #161626;
+        border-bottom: 2px solid #a8782a;
+      }
+      .plaque h2 {
+        margin: 0;
+        color: #ffe9b8;
+        font-size: 1.4rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .plaque button {
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        background: #57291d;
+        border: 2px solid #e68a39;
+        color: #fff0aa;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .plaque :focus-visible {
+        outline: 3px solid #f8e070;
+        outline-offset: 2px;
+      }
+      .plaque article {
+        padding: 0.25rem 1.25rem 1rem;
+        overflow-wrap: anywhere;
+      }
+      .plaque ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0;
+        list-style: none;
+      }
+      .plaque li {
+        padding: 0.1rem 0.6rem;
+        border: 1px solid #a8782a;
+      }
+      .plaque :is(img, video) {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .plaque article a {
+        display: inline-block;
+        margin-right: 1rem;
+        padding: 0.5rem 0;
       }
       .skip-link {
         position: absolute;
@@ -150,6 +226,13 @@
           </span>
         </p>
       </noscript>
+      <dialog class="plaque" id="plaque" aria-labelledby="plaque-title">
+        <header>
+          <h2 id="plaque-title"></h2>
+          <form method="dialog"><button>Close</button></form>
+        </header>
+        <article></article>
+      </dialog>
     </main>
     <script type="module" src="../src/museum.ts"></script>
   </body>

@@ -1,6 +1,9 @@
+import { displayAt, displayWithinReach } from "./core/interaction";
 import { type Heading, settleStep, groundDistance, walkFrame } from "./core/stride";
 import { type Avatar, walk } from "./core/walk";
 import { mainGallery } from "./main-gallery";
+import { museumDisplays } from "./museum-displays";
+import type { Plaque } from "./plaque";
 import { stationRenderer } from "./render/station";
 
 const bindings = new Map<string, Heading>([
@@ -21,9 +24,11 @@ function fitStation(canvas: HTMLCanvasElement) {
   canvas.style.height = scale >= 2 ? `${(360 * scale) / dpr}px` : "";
 }
 
-export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void) {
+export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onWalk: () => void) {
   if (!mainGallery.ok) throw Error(mainGallery.errors.join("\n"));
+  if (!museumDisplays.ok) throw Error(museumDisplays.errors.join("\n"));
   const { room } = mainGallery;
+  const { displays } = museumDisplays;
   const draw = await stationRenderer(canvas);
   fitStation(canvas);
   window.addEventListener("resize", () => fitStation(canvas));
@@ -52,6 +57,7 @@ export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void)
       return;
     }
     lastDraw = now;
+    if (plaque.isOpen()) commands.clear();
     const from = avatar.position;
     avatar = walk(avatar, room, commands, (now - last) / 1000);
     last = now;
@@ -78,6 +84,7 @@ export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void)
     }
 
     if (pose !== null) idleSince = now;
+    const display = displayWithinReach(feet, displays);
     draw(
       feet,
       facing,
@@ -85,10 +92,12 @@ export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void)
       reduced.matches ? 0 : now / 1000,
       reduced.matches,
       reduced.matches ? 0 : (now - idleSince) / 1000,
+      display?.area,
     );
     canvas.dataset.x = String(Math.round(feet.x));
     canvas.dataset.y = String(Math.round(feet.y));
     canvas.dataset.facing = facing;
+    canvas.dataset.display = display?.name ?? "";
     canvas.dataset.moving = String(pose !== null);
     if (!reduced.matches || (moving && advancing) || pose !== null) wake();
   }
@@ -96,6 +105,7 @@ export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void)
     const command = bindings.get(event.key.toLowerCase());
     if (!command || (event.type === "keydown" && (event.altKey || event.ctrlKey || event.metaKey)))
       return;
+    if (event.type === "keydown" && plaque.isOpen()) return;
     event.preventDefault();
     if (event.type === "keydown") {
       beginWalk();
@@ -105,6 +115,29 @@ export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void)
       wake();
     }
   }
+  function interact(event: KeyboardEvent) {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || plaque.isOpen()) return;
+    const followsLink = event.target instanceof HTMLAnchorElement;
+    if (event.key.toLowerCase() !== "e" && (event.key !== "Enter" || followsLink)) return;
+    const display = displayWithinReach(avatar.position, displays);
+    if (!display) return;
+    event.preventDefault();
+    plaque.open(display.exhibit);
+  }
+  function pointedDisplay({ clientX, clientY }: MouseEvent) {
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const x = ((clientX - left) / width) * 640;
+    const y = ((clientY - top) / height) * 360;
+    return displayAt({ x, y }, displays);
+  }
+  canvas.addEventListener("click", (event) => {
+    const display = pointedDisplay(event);
+    if (display) plaque.open(display.exhibit);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    canvas.style.cursor = pointedDisplay(event) ? "pointer" : "";
+  });
+  window.addEventListener("keydown", interact);
   window.addEventListener("keydown", key);
   window.addEventListener("keyup", key);
   window.addEventListener("blur", () => {

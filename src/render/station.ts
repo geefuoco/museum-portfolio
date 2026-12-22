@@ -1,6 +1,7 @@
 import { sunlight, SUN } from "../core/sunlight";
 import { type Heading, VISITOR_SCALE, visitorPosition } from "../core/stride";
-import type { Point } from "../core/geometry";
+import type { Point, Rect } from "../core/geometry";
+import { drawCue } from "./cue";
 import { drawVisitor } from "./visitor";
 
 async function loadImage(url: string) {
@@ -122,6 +123,7 @@ export async function stationRenderer(canvas: HTMLCanvasElement) {
     time: number,
     still: boolean,
     idleSeconds = 0,
+    cue: Rect | null = null,
   ) => {
     const x = Math.round(feet.x),
       y = Math.round(feet.y);
@@ -164,5 +166,6 @@ export async function stationRenderer(canvas: HTMLCanvasElement) {
     const dx = still ? 0 : Math.round((320 - x) * 0.0435) * 2;
     const dy = still ? 0 : Math.round((318 - y) * 0.0175) * 2;
     ctx.drawImage(balcony.canvas, -32 + dx, -16 + dy, 1344, 744);
+    if (cue) drawCue(ctx, cue);
   };
 }
