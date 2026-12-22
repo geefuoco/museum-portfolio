@@ -14,7 +14,8 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "#content/*": ["./data/*"] }
   },
   "include": ["src", "e2e", "*.ts", "*.js"],
   "exclude": ["src/core"]

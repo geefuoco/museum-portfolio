@@ -17,7 +17,11 @@ function load(video: HTMLVideoElement) {
   video.src = video.dataset.src ?? "";
 }
 
-for (const video of document.querySelectorAll<HTMLVideoElement>("video[data-src]")) {
-  video.hidden = false;
-  observer.observe(video);
+export function showVideos(content: ParentNode) {
+  for (const video of content.querySelectorAll<HTMLVideoElement>("video[data-src]")) {
+    video.hidden = false;
+    observer.observe(video);
+  }
 }
+
+showVideos(document);

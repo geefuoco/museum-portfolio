@@ -1,0 +1,61 @@
+import { expect, it } from "vitest";
+import type { Exhibit } from "./exhibit";
+import { displayAt, displayWithinReach } from "./interaction";
+import type { ResolvedDisplay } from "./placement";
+
+const exhibit: Exhibit = {
+  id: "pixel-tracker",
+  title: "Pixel Tracker",
+  tagline: "Habits as pixel-art quests.",
+  description: "A habit tracker that turns daily goals into a pixel-art adventure.",
+  tech: ["TypeScript"],
+  links: { repo: "https://github.com/example/pixel-tracker" },
+  media: { screenshot: "exhibits/pixel-tracker/screenshot.png" },
+  painting: "exhibits/pixel-tracker/painting.png",
+  display: { room: "study", name: "plinth" },
+};
+
+function display(name: string, x: number, occupied = true): ResolvedDisplay {
+  const area = { x, y: 100, width: 40, height: 50 };
+  return { room: "study", name, area, exhibit: occupied ? exhibit : null };
+}
+
+const plinth = display("plinth", 100);
+
+it.each([
+  ["in front", 120, 174],
+  ["to the left", 76, 120],
+  ["to the right", 164, 120],
+  ["behind", 120, 76],
+  ["diagonally off a corner", 154, 164],
+])("reaches a Display from %s", (_, x, y) => {
+  expect(displayWithinReach({ x, y }, [plinth])).toBe(plinth);
+});
+
+it.each([
+  ["in front", 120, 175],
+  ["to the side", 165, 120],
+  ["off a corner", 160, 170],
+])("does not reach a Display from too far %s", (_, x, y) => {
+  expect(displayWithinReach({ x, y }, [plinth])).toBeNull();
+});
+
+it("reaches the nearest of two Displays, whatever their order", () => {
+  const frame = display("frame", 160);
+  expect(displayWithinReach({ x: 148, y: 120 }, [frame, plinth])).toBe(plinth);
+  expect(displayWithinReach({ x: 152, y: 120 }, [plinth, frame])).toBe(frame);
+});
+
+it("passes over an empty Display, even when it is nearer", () => {
+  const empty = display("frame", 160, false);
+  expect(displayWithinReach({ x: 158, y: 120 }, [empty, plinth])).toBe(plinth);
+  expect(displayWithinReach({ x: 180, y: 160 }, [empty])).toBeNull();
+});
+
+it("finds the occupied Display under a point", () => {
+  const empty = display("frame", 160, false);
+  expect(displayAt({ x: 101, y: 149 }, [empty, plinth])).toBe(plinth);
+  expect(displayAt({ x: 99, y: 120 }, [empty, plinth])).toBeNull();
+  expect(displayAt({ x: 120, y: 151 }, [empty, plinth])).toBeNull();
+  expect(displayAt({ x: 180, y: 120 }, [empty, plinth])).toBeNull();
+});

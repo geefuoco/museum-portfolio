@@ -145,6 +145,7 @@ function roomLayouts(): Plugin {
 export default defineConfig({
   base: "./",
   publicDir,
+  resolve: { alias: { "#content": join(contentDir, "data") } },
   build: {
     outDir: "dist",
     rolldownOptions: {
