@@ -12,7 +12,7 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 - Merged: the root opens the Museum and the Catalogue lives at `/catalogue/` (27, PR 65). `/museum/` sends the Visitor to the root.
 - The generated art is the final art, so the issue about the author drawing replacements (26) is closed as not planned.
 - v1 is feature complete. What remains is stretch work (28 to 31, 38).
-- Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
+- Room model (9, 10, closed): the user confirmed separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
 
