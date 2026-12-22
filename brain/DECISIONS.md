@@ -49,3 +49,11 @@ Appended. Each entry: date, decision, why, who decided.
 - **Rejected art is deleted, not kept as bad examples.** A model that opens an outdated image may copy it. Lessons are kept as text in [known mistakes](visual/known-mistakes.md). This covers design B, the archived D1 pair, all retired walks and the old screenshots, and replaces the earlier note to keep the D1 pair. User decided.
 
 - **Keyboard walking only.** Clicks and taps no longer move the Avatar, and a WASD hint greets the Visitor and fades. The Museum is view-only on touchscreens until a D-pad is added (stretch issue 38, not a priority). User decided.
+
+- **Exhibit copy and media published as drafted.** The entries in `data/exhibits.json` were drafted from the public repos and live sites. User approved.
+- **The Catalogue is the Museum's printed guidebook.** Parchment pages, midnight panels, the gallery floor's compass and band, and Jersey 15 (OFL, self-hosted) for headings. Colours and fonts live in `src/styles/tokens.css`, shared with the Museum page. Orchestrator.
+- **Browser tests that need special content use a second build.** `SITE_CONTENT=e2e/fixture-site` swaps the data and public folders. Orchestrator.
+- **Obstacles in a Room Layout must overlap, not just touch.** The Avatar can stand on an obstacle's edge, so two that only touch leave a seam to walk through. Validation does not catch this. Orchestrator.
+- **Displays are the two pedestals**, `west-pedestal` and `east-pedestal` in Room `main-gallery`. The wall paintings are decoration. Orchestrator.
+- **Pixel art is extremely crisp or it is not used.** This covers page decoration such as logos, borders and thumbnails, as well as the Museum. Exact grid, clean symmetry, whole-number display scale. The user likes the Catalogue design but rejected its first compass as sloppy. User decided.
+- **Exhibit styles live in `src/styles/exhibit.css`**, shared by the Plaque and the guidebook. Page styles stay in `guidebook.css`. Orchestrator.

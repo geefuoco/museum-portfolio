@@ -94,6 +94,57 @@
       .plaque-details {
         padding: 1.25rem;
       }
+      .plaque .try-it {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        min-height: 3rem;
+        padding: 0 1.5rem;
+        background: var(--midnight);
+        border: 3px solid var(--midnight);
+        color: var(--lamplight);
+        font-size: 1.125rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .plaque .try-it:hover {
+        background: var(--lamplight);
+        color: var(--midnight);
+      }
+      .plaque .try-it:focus-visible {
+        outline: 3px solid var(--midnight);
+        outline-offset: 4px;
+      }
+      .plaque.running {
+        width: calc(100vw - 1.5rem);
+        max-width: none;
+        height: calc(100dvh - 1.5rem);
+        overflow: hidden;
+      }
+      .plaque.running[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      .plaque.running .plaque-details {
+        flex: 1;
+        display: grid;
+        min-height: 0;
+        padding: 0;
+        background: var(--midnight);
+        color: var(--parchment);
+      }
+      .plaque.running .plaque-details > * {
+        grid-area: 1 / 1;
+      }
+      .plaque.running .plaque-details p {
+        margin: 0;
+        place-self: center;
+      }
+      .plaque iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
       .skip-link {
         position: absolute;
         left: 0.5rem;
