@@ -1,5 +1,7 @@
 import { pixels, width, height } from "./pixels.mjs";
 import { region, grain, hash, blend, add, halo, clamp, rgb } from "./materials.mjs";
+import { lifeGlow } from "./life-fixture.mjs";
+import { tutorGlow } from "./tutor-fixture.mjs";
 import { sunlight, SUN } from "../../../src/core/sunlight.ts";
 
 const span = (t, w) => Math.exp(-((t / w) ** 2));
@@ -106,13 +108,7 @@ export function atmosphere() {
   }
   halo(585, 265, 74, 74, 0xff9122, 0.24);
   halo(586, 265, 30, 24, 0xffb137, 0.41);
-  halo(563, 127, 58, 56, 0x8434ed, 0.22);
-  for (const [x, y] of [
-    [565, 98],
-    [550, 122],
-    [567, 130],
-  ])
-    halo(x, y, 15, 15, 0xf373ff, 0.33);
+  for (const glow of [...lifeGlow, ...tutorGlow]) halo(...glow);
   region(0, 0, width, height, (x, y, c) => {
     const xEdge = Math.abs(x - 320) / 320,
       yEdge = Math.abs(y - 185) / 183;

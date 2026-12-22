@@ -1,14 +1,13 @@
+import { lifePainting } from "./life-painting.mjs";
+import { tutorPainting } from "./tutor-painting.mjs";
 import {
   box,
   line,
-  poly,
   oval,
   bevel,
-  bead,
   dot,
   within,
   ink,
-  dark,
   wood,
   brass,
   amber,
@@ -96,79 +95,12 @@ function windowScene(cx) {
   }
   trim(cx - 54, 124, 109, [ivory, shine, bronze, midnight, 0x674330, 0x513431, midnight, midnight]);
 }
-function painting(x, coast) {
+function painting(x, scene) {
   const y = 68;
   box(x + 2, y + 3, 45, 44, 0x2d1e24);
   bevel(x, y, 45, 44, oak, brass, shade);
   bevel(x + 3, y + 3, 39, 38, 0x8ab4ad, wood, amber);
-  box(x + 5, 73, 35, 34, 0x8fb6ac);
-  box(x + 5, 79, 35, 11, 0xc3caa2);
-  box(x + 5, 86, 35, 12, 0xf4d68f);
-  for (const [dx, dy] of [
-    [10, 81],
-    [29, 78],
-  ]) {
-    bead(x + dx - 5, dy, 12, 3, 0xffe6a5);
-    bead(x + dx - 2, dy - 2, 6, 3, 0xffe6a5);
-  }
-  if (!coast) {
-    poly(
-      [
-        x + 5,
-        90,
-        x + 13,
-        84,
-        x + 17,
-        87,
-        x + 24,
-        79,
-        x + 32,
-        88,
-        x + 36,
-        84,
-        x + 39,
-        86,
-        x + 39,
-        105,
-        x + 5,
-        105,
-      ],
-      0x827d56,
-    );
-    poly([x + 20, 84, x + 24, 79, x + 29, 85, x + 25, 83, x + 24, 84, x + 23, 82], 0xffebb4);
-    poly(
-      [x + 5, 87, x + 15, 92, x + 19, 96, x + 26, 94, x + 39, 86, x + 39, 106, x + 5, 106],
-      0x515d40,
-    );
-    box(x + 5, 98, 35, 9, 0x508b8c);
-    box(x + 17, 99, 11, 1, 0xb6c6a2);
-    box(x + 21, 102, 5, 1, 0x94b8a3);
-    for (const s of [0, 1]) {
-      for (let i = 0; i < 4; i++) {
-        const tx = x + (s ? 37 - i * 3 : 7 + i * 3),
-          ty = 88 + i * 3;
-        poly([tx - 2, ty + 9, tx, ty, tx + 2, ty + 9], 0x30473a);
-      }
-    }
-    poly([x + 5, 98, x + 20, 105, x + 20, 106, x + 5, 106], 0x696630);
-    poly([x + 39, 97, x + 27, 104, x + 24, 106, x + 39, 106], 0x3e533a);
-  } else {
-    box(x + 5, 93, 35, 14, 0x47767d);
-    box(x + 5, 93, 35, 2, 0x86a697);
-    box(x + 7, 100, 10, 1, 0xe3c885);
-    box(x + 13, 102, 6, 1, 0x90aca1);
-    poly(
-      [x + 15, 99, x + 23, 95, x + 28, 89, x + 39, 90, x + 39, 106, x + 22, 106, x + 30, 103],
-      0xa95c28,
-    );
-    poly([x + 21, 96, x + 28, 88, x + 39, 89, x + 39, 93], 0x5d5c30);
-    poly([x + 26, 91, x + 27, 79, x + 30, 79, x + 31, 91], 0xffebbb);
-    box(x + 27, 84, 4, 3, 0xb9482a);
-    box(x + 26, 78, 6, 2, dark);
-    box(x + 27, 75, 4, 3, wood);
-    box(x + 28, 76, 2, 2, gold);
-    dot(x + 29, 74, dark);
-  }
+  scene(x + 5, 73);
   for (const dx of [0, 38])
     for (const dy of [0, 37]) {
       bevel(x + dx, y + dy, 7, 7, brass, gold, edge, ink);
@@ -177,6 +109,6 @@ function painting(x, coast) {
 }
 export function windows() {
   for (const x of [152, 487]) windowScene(x);
-  painting(207, false);
-  painting(388, true);
+  painting(207, lifePainting);
+  painting(388, tutorPainting);
 }

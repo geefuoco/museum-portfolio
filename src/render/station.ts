@@ -53,13 +53,13 @@ function air(ctx: CanvasRenderingContext2D, time: number) {
     if (i % 4 === 0) lightPool(ctx, u, v, 3, "#e4b44b70");
   }
   for (const [i, x, y] of [
-    [0, 565, 98],
-    [1, 550, 122],
-    [2, 567, 130],
+    [0, 95, 95],
+    [1, 543, 116],
+    [2, 77, 78],
   ]) {
     ctx.globalAlpha = Math.max(0, Math.sin(time * 1.5 + i * 2.1)) ** 14;
-    lightPool(ctx, x, y, 9, "#ff99ef96");
-    ctx.fillStyle = "#ffe7e6";
+    lightPool(ctx, x, y, 9, "#ffe2a896");
+    ctx.fillStyle = "#fff7e0";
     ctx.fillRect(x - 3, y, 7, 1);
     ctx.fillRect(x, y - 4, 1, 9);
   }

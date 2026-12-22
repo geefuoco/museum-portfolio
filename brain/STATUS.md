@@ -1,6 +1,12 @@
 # Status
 
-Updated 2026-12-22. Work continues on branch `station-gallery`; `stylized-pixel-renderer` was merged in PR 36.
+Updated 2026-12-22. `station-gallery` was merged in PR 37. Work continues on branch `exhibit-art`.
+
+**Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
+
+- Genetic Game of Life: a brass culture dish of glowing cells (`life-fixture.mjs`) and a glider painting (`life-painting.mjs`).
+- Pixel Art Tutor: a half-built apple of pixel blocks (`tutor-fixture.mjs`) and a half-drawn potion painting (`tutor-painting.mjs`).
+- All four are in `brain/tools/station/`. Rebuild with `node brain/tools/station.mjs`. They are still baked into the room image and not linked to `data/exhibits.json`, which holds only a placeholder entry.
 
 ## Walkable station gallery
 
