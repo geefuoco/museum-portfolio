@@ -1,0 +1,21 @@
+@font-face {
+  font-family: "Jersey 15";
+  src: url("./fonts/jersey-15-latin.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --font-heading: "Jersey 15", ui-monospace, monospace;
+  --font-body: system-ui, sans-serif;
+
+  --night: #1a110d;
+  --midnight: #161626;
+  --walnut: #57291d;
+  --bronze: #a8782a;
+  --gilt: #e68a39;
+  --lamplight: #f8e070;
+  --candle: #ffe9b8;
+  --parchment: #eee0c0;
+  --parchment-shade: #dcc79c;
+  --carpet: #7c1f22;
+}

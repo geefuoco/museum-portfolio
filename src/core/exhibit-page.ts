@@ -1,6 +1,7 @@
 import type { Exhibit } from "./exhibit";
-import { renderExhibitDetails } from "./exhibit-details";
+import { renderExhibitArticle } from "./exhibit-article";
 import { escapeHtml } from "./html";
+import { renderSiteFooter } from "./site-footer";
 
 export function exhibitPagePath(id: string): string {
   return `exhibit/${id}/`;
@@ -25,9 +26,13 @@ export function renderExhibitPage(exhibit: Exhibit, siteUrl: string): string {
     <meta property="og:url" content="${url}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="${siteRoot}favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/src/styles/guidebook.css">
   </head>
   <body>
-    <main><p><a href="${siteRoot}">Back to the Catalogue</a></p><article><h1>${title}</h1>${renderExhibitDetails(exhibit, siteRoot)}</article></main>
+    <header class="way-back"><p><a href="${siteRoot}">Back to the Catalogue</a></p></header>
+    <main>${renderExhibitArticle(exhibit, siteRoot, `<h1>${title}</h1>`)}</main>
+    ${renderSiteFooter()}
+    <script type="module" src="/src/exhibit-video.ts"></script>
   </body>
 </html>
 `;

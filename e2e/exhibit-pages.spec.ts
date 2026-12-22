@@ -46,7 +46,7 @@ for (const exhibit of exhibits) {
     await expect(page.getByText(exhibit.tagline, { exact: true })).toBeVisible();
     await expect(page.getByText(exhibit.description, { exact: true })).toBeVisible();
     await expect(page.getByRole("listitem")).toHaveText(exhibit.tech);
-    await expect(page.getByRole("link", { name: "Source" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: `Source of ${exhibit.title}` })).toHaveAttribute(
       "href",
       exhibit.links.repo,
     );

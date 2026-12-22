@@ -44,15 +44,19 @@ describe("renderExhibitPage", () => {
 
   it("shows the Exhibit's content and links back to the Catalogue, relative to its folder", () => {
     expect(renderExhibitPage(pixelTracker, siteUrl)).toContain(
-      '<main><p><a href="../../">Back to the Catalogue</a></p><article>' +
+      '<header class="way-back"><p><a href="../../">Back to the Catalogue</a></p></header>',
+    );
+    expect(renderExhibitPage(pixelTracker, siteUrl)).toContain(
+      '<main><article><div class="exhibit-label">' +
         "<h1>Pixel Tracker</h1>" +
-        "<p>Habits as pixel-art quests.</p>" +
+        '<p class="tagline">Habits as pixel-art quests.</p>' +
         "<p>A habit tracker that turns daily goals into a pixel-art adventure.</p>" +
-        "<ul><li>TypeScript</li><li>Vite</li></ul>" +
+        '<ul class="tech" role="list"><li>TypeScript</li><li>Vite</li></ul>' +
+        '<p class="exhibit-links"><a href="https://github.com/example/pixel-tracker">Source<span class="visually-hidden"> of Pixel Tracker</span></a> ' +
+        '<a href="https://pixel-tracker.example.com">Live site<span class="visually-hidden"> of Pixel Tracker</span></a></p></div>' +
+        '<div class="exhibit-media">' +
         '<img src="../../exhibits/pixel-tracker/screenshot.png" alt="Screenshot of Pixel Tracker">' +
-        '<p><a href="https://github.com/example/pixel-tracker">Source</a> ' +
-        '<a href="https://pixel-tracker.example.com">Live site</a></p>' +
-        "</article></main>",
+        "</div></article></main>",
     );
   });
 

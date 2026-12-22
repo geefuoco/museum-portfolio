@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Lamplight Museum</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../src/styles/tokens.css" />
     <style>
       html,
       body {
         margin: 0;
         height: 100%;
-        background: #1a110d;
-        color: #eee0c0;
-        font-family: system-ui, sans-serif;
+        background: var(--night);
+        color: var(--parchment);
+        font-family: var(--font-body);
       }
       body {
         overflow: hidden;
@@ -31,14 +32,14 @@
         height: min(100vh, 56.25vw);
       }
       a {
-        color: #f8e070;
+        color: var(--lamplight);
       }
       .skip-link {
         position: absolute;
         left: 0.5rem;
         top: -3rem;
         padding: 0.5rem 0.75rem;
-        background: #161626;
+        background: var(--midnight);
         z-index: 2;
       }
       .skip-link:focus {
@@ -50,7 +51,7 @@
         top: 0.75rem;
         padding: 0.4rem 0.75rem;
         background: rgb(7 7 14 / 80%);
-        border: 1px solid #a8782a;
+        border: 1px solid var(--bronze);
         text-decoration: none;
         z-index: 1;
       }
@@ -64,8 +65,8 @@
         gap: 0.9rem;
         padding: 0.5rem 0.9rem;
         background: rgb(7 7 14 / 80%);
-        border: 2px solid #a8782a;
-        color: #ffe9b8;
+        border: 2px solid var(--bronze);
+        color: var(--candle);
         font-weight: 600;
         white-space: nowrap;
         pointer-events: none;
@@ -86,8 +87,8 @@
       .walk-keys kbd {
         display: grid;
         place-content: center;
-        background: #57291d;
-        border: 2px solid #e68a39;
+        background: var(--walnut);
+        border: 2px solid var(--gilt);
         border-bottom-width: 4px;
         color: #fff0aa;
         font:
