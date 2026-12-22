@@ -5,3 +5,4 @@ test-results
 reference-photos
 .local-libs
 brain/shots/*-vs-ref.png
+.local-models
