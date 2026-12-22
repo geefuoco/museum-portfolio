@@ -150,4 +150,4 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 
 2026-12-22 - Orchestrated the open issues with parallel agents, one PR each. Merged PRs 39 to 46. The user approved the Exhibit copy in PR 44. GitHub can report a false conflict on a branch that was merged with another open branch. If `git merge-tree` is clean, adding a merge of `main` clears it.
 
-2026-12-22 - Merged PRs 47 to 53. Two merges seconds apart let an older deploy overwrite a newer one, so a newer push now cancels the older CI run (PR 53). GitHub Pages is still set to build from the `main` branch as well, which can briefly publish the source files after a merge. Only the user can change that, in Settings > Pages.
+2026-12-22 - Merged PRs 47 to 53. Two merges seconds apart let an older deploy overwrite a newer one, so a newer push now cancels the older CI run (PR 53). GitHub Pages also built from the `main` branch, which could briefly publish the source files after a merge. The user switched its source to GitHub Actions the same day.
