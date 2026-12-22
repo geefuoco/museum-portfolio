@@ -5,9 +5,11 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 **Where the issues stand**
 
 - Merged: Exhibit pages (6), Catalogue look (7), real Exhibit entries (8), art manifest (11), Room Layout core (12), Display resolution (13), occupied Displays only (14), Plaques (15), Museum entrance (16), Exhibit deep links (17), Live Exhibits (22).
-- In progress: Rooms joined by doors (18), on `issue-18-rooms`. PR 54 makes the Avatar walk 1.25 times faster, as the user asked.
+- In progress: Rooms joined by doors (18) is PR 56. The closed Room behind the arch (19), the Cornerstone (24), reduced motion (25) and drafts of the Founder Statue (23) are under way. New art waits for the user's approval before it merges.
+- The Avatar walks 1.25 times faster (PR 54), as the user asked.
+- No Lobby in v1 (20): the user decided to start Visitors in the main gallery.
 - Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
-- Waiting on the user: the real name, bio and email in `data/profile.json`, and who draws the final art (26).
+- Waiting on the user: the bio in `data/profile.json` (the name and email are in), and who draws the final art (26).
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
 
