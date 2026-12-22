@@ -10,8 +10,8 @@
   "height": 9,
   "tilewidth": 40,
   "tileheight": 40,
-  "nextlayerid": 4,
-  "nextobjectid": 12,
+  "nextlayerid": 5,
+  "nextobjectid": 13,
   "tilesets": [],
   "layers": [
     {
@@ -168,6 +168,29 @@
           "y": 83,
           "width": 117,
           "height": 128,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "plaques",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        {
+          "id": 12,
+          "name": "cornerstone",
+          "type": "",
+          "x": 424,
+          "y": 137,
+          "width": 23,
+          "height": 19,
           "rotation": 0,
           "visible": true
         }

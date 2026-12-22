@@ -1,3 +1,5 @@
+import cornerstone from "../data/cornerstone.json";
+import { renderCornerstone } from "./core/cornerstone";
 import type { Exhibit } from "./core/exhibit";
 import { renderExhibitArticle } from "./core/exhibit-article";
 import { showVideos } from "./exhibit-video";
@@ -6,6 +8,7 @@ import { smallTouchScreen } from "./small-touch-screen";
 export interface Plaque {
   isOpen(): boolean;
   open(exhibit: Exhibit): void;
+  openCornerstone(): void;
 }
 
 export function createPlaque(
@@ -49,6 +52,11 @@ export function createPlaque(
     return link;
   }
 
+  function show() {
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
   dialog.addEventListener("close", () => {
     dialog.classList.remove("running");
     details.replaceChildren();
@@ -68,9 +76,13 @@ export function createPlaque(
           : runButton(exhibit.title, embed);
         details.querySelector(".tagline")?.after(tryIt);
       }
-      if (!dialog.open) dialog.showModal();
+      show();
       showVideos(details);
-      dialog.scrollTop = 0;
+    },
+    openCornerstone() {
+      title.textContent = cornerstone.title;
+      details.innerHTML = renderCornerstone(cornerstone);
+      show();
     },
   };
 }

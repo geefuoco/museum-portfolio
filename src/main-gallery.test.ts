@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import rooms from "../data/rooms.json";
 import type { Point } from "./core/geometry";
+import { targetWithinReach } from "./core/interaction";
 import { loadMuseum } from "./core/museum";
 import type { Heading } from "./core/stride";
 import { clearEmptyDisplays } from "./core/placement";
@@ -47,6 +48,19 @@ it.each<[string, Point, Heading, Point]>([
   ["the desk along the wall", { x: 606, y: 230 }, "down", { x: 606, y: 244 }],
 ])("stops the Avatar at %s", (_, from, command, stop) => {
   expect(walkUntilBlocked(from, command)).toEqual(stop);
+});
+
+it("keeps the Cornerstone within reach of the back wall and away from the way to the Displays", () => {
+  const room = loadedRoom();
+  const standing = walkUntilBlocked({ x: 435, y: 240 }, "up");
+  expect(standing).toEqual({ x: 435, y: 172 });
+  expect(targetWithinReach(standing, [], room.plaques)?.name).toBe("cornerstone");
+  for (const passing of [
+    { x: 344, y: 172 },
+    { x: 435, y: 200 },
+    { x: 490, y: 200 },
+  ])
+    expect(targetWithinReach(passing, [], room.plaques)).toBeNull();
 });
 
 it("lets the Avatar walk to the wall where a Display is empty", () => {

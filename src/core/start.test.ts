@@ -39,7 +39,7 @@ const frame: ResolvedDisplay = {
 const displays = [plinth, frame];
 
 function study(...collision: Rect[]): MuseumRoom {
-  return { id: "study", layout: "study", collision, doors: [], displays };
+  return { id: "study", layout: "study", collision, doors: [], displays, plaques: [] };
 }
 
 const wall = { x: 0, y: 0, width: 640, height: 60 };

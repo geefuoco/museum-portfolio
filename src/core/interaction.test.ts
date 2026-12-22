@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Exhibit } from "./exhibit";
-import { displayAt, displayWithinReach } from "./interaction";
+import { displayAt, displayWithinReach, targetAt, targetWithinReach } from "./interaction";
 import type { ResolvedDisplay } from "./placement";
 
 const exhibit: Exhibit = {
@@ -58,4 +58,25 @@ it("finds the occupied Display under a point", () => {
   expect(displayAt({ x: 99, y: 120 }, [empty, plinth])).toBeNull();
   expect(displayAt({ x: 120, y: 151 }, [empty, plinth])).toBeNull();
   expect(displayAt({ x: 180, y: 120 }, [empty, plinth])).toBeNull();
+});
+
+const cornerstone = {
+  name: "cornerstone" as const,
+  area: { x: 170, y: 100, width: 20, height: 10 },
+};
+
+it("reaches the Cornerstone from as far as a Display, and no further", () => {
+  expect(targetWithinReach({ x: 180, y: 134 }, [], [cornerstone])).toBe(cornerstone);
+  expect(targetWithinReach({ x: 180, y: 135 }, [], [cornerstone])).toBeNull();
+});
+
+it("prefers a Display within reach, which shows a cue, to a nearer Cornerstone", () => {
+  expect(targetWithinReach({ x: 160, y: 105 }, [plinth], [cornerstone])).toBe(plinth);
+  expect(targetWithinReach({ x: 165, y: 105 }, [plinth], [cornerstone])).toBe(cornerstone);
+});
+
+it("finds the Display or the Cornerstone under a point", () => {
+  expect(targetAt({ x: 101, y: 149 }, [plinth], [cornerstone])).toBe(plinth);
+  expect(targetAt({ x: 171, y: 109 }, [plinth], [cornerstone])).toBe(cornerstone);
+  expect(targetAt({ x: 171, y: 111 }, [plinth], [cornerstone])).toBeNull();
 });

@@ -29,6 +29,8 @@ Each Display of the Room Layout has an entry under `pedestals`, keyed by the Dis
 
 Move `centre` and `glints` when new art moves the pedestal. The Display's own area is in the Room Layout, in `data/room-layouts/`.
 
+The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar right of the arch, around column 435 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
+
 ## Avatar sheet
 
 One transparent sheet, under `avatar`. Every frame has the size in `frame`, with no gaps between frames.

@@ -48,7 +48,7 @@ function png(width: number, height: number) {
 function room(layout: string, ...displays: string[]): MuseumRoom {
   const area = { x: 0, y: 0, width: 1, height: 1 };
   const named = displays.map((name) => ({ name, area }));
-  return { id: `${layout}-room`, layout, collision: [], doors: [], displays: named };
+  return { id: `${layout}-room`, layout, collision: [], doors: [], displays: named, plaques: [] };
 }
 
 function check(rooms: MuseumRoom[], replaced: Record<string, Uint8Array | null> = {}) {

@@ -7,6 +7,7 @@ import {
   PAINTING_WIDTH,
 } from "../../src/core/painting.ts";
 import { balcony } from "./station/balcony.mjs";
+import { cornerstone } from "./station/cornerstone.mjs";
 import { furniture } from "./station/furniture.mjs";
 import { exhibits, pedestals } from "./station/exhibits.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
@@ -22,6 +23,7 @@ function gallery(daylight, displays) {
   atmosphere(displays);
   focus();
   bloom();
+  cornerstone();
   return pixels.slice();
 }
 function save(file, swatches, w, h) {
