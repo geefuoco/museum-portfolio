@@ -13,6 +13,7 @@ import { width, height, pixels } from "./station/pixels.mjs";
 import { room } from "./station/room.mjs";
 import { atmosphere, backdrop, decorate, focus, bloom } from "./station/lighting.mjs";
 import { writeRgbaPng, writeRgbPng } from "./png.mjs";
+const FAINT = 8;
 function gallery(daylight, displays) {
   room();
   backdrop(daylight, displays);
@@ -56,6 +57,9 @@ function lightAdded(from, to) {
   }
   return light;
 }
+function lightLost(from, to) {
+  return Math.max(...[16, 8, 0].map((bits) => ((from >> bits) & 255) - ((to >> bits) & 255)));
+}
 function layers(cx, piece) {
   const pedestal = gallery(true, [{ cx }]);
   const still = gallery(true, [{ cx, piece, frame: 0 }]);
@@ -72,7 +76,7 @@ function layers(cx, piece) {
     const open = frames.find((frame) => !covers(frame, i));
     if (!open) return 0;
     const added = lightAdded(color, open.lit[i]);
-    if (added === null) pedestal[i] = open.lit[i];
+    if (added === null && lightLost(color, open.lit[i]) <= FAINT) pedestal[i] = open.lit[i];
     return added ?? 0;
   });
   const sheet = Array(PAINTING_SHEET.width * PAINTING_SHEET.height).fill(null);
