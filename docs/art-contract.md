@@ -8,9 +8,9 @@ What each image of the Museum must be, so its art can be changed by replacing fi
 - **Crisp:** whole pixels on one grid, no soft or half-transparent edges, no stray pixels. Draw at the native size and never resize a finished image. The Museum enlarges its art by whole numbers, so a soft edge shows as a blurred block.
 - The balcony is the one approved exception. It is a foreground out of focus, so its edges are soft and the renderer enlarges it slightly to leave room for it to shift as the Avatar walks.
 
-## Files of a Room
+## Files of a Room Layout
 
-Each Room has an entry under `rooms`, keyed by its Room id. All paths are in `src/render/`.
+Each Room Layout has an entry under `layouts`, keyed by its name. Rooms that use the same Room Layout share its art, so another such Room needs no new files. All paths are in `src/render/`.
 
 | Manifest entry | What it shows                                                            | Background  |
 | -------------- | ------------------------------------------------------------------------ | ----------- |
@@ -20,7 +20,7 @@ Each Room has an entry under `rooms`, keyed by its Room id. All paths are in `sr
 
 `floorShade` is what shows inside the Avatar's shadow, so it must line up with `image` pixel for pixel.
 
-Each Display of the Room has an entry under `pedestals`, keyed by the Display's name in the Room Layout:
+Each Display of the Room Layout has an entry under `pedestals`, keyed by the Display's name in the Room Layout:
 
 - `image`: the pedestal and the light and shade it adds, on a transparent layer the size of the Room. It is drawn only when the Display holds an Exhibit.
 - `shade`: the same change to `floorShade`, on a transparent layer the size of that strip.
@@ -56,3 +56,28 @@ The Founder Statue and signage have no art yet. Each adds its own manifest entry
 4. Run `npm run e2e`. Its screenshots fail when the art has changed on purpose. Look at the new image, then refresh them with `npx playwright test --update-snapshots`.
 
 Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
+
+## Add a Room
+
+`data/rooms.json` lists the Rooms. The first is where the Visitor starts. Each has an `id`, the `layout` it uses and, under `doors`, where its doors lead. A door left out stays closed.
+
+1. For a new Room Layout, export it from Tiled to `data/room-layouts/`, name it in [src/room-layouts.ts](../src/room-layouts.ts) and add its art to the manifest. To reuse a Room Layout, skip this step. A door's rectangle must reach the floor the Avatar can walk on.
+2. Add the Room to `data/rooms.json` and join a pair of doors, one entry on each side:
+
+```json
+[
+  {
+    "id": "main-gallery",
+    "layout": "main-gallery",
+    "doors": { "back-arch": { "room": "annex", "name": "back-arch" } }
+  },
+  {
+    "id": "annex",
+    "layout": "main-gallery",
+    "doors": { "back-arch": { "room": "main-gallery", "name": "back-arch" } }
+  }
+]
+```
+
+3. Place Exhibits in it through `display` in `data/exhibits.json`.
+4. Run `npm run build`. It lists every mistake in the Rooms, their doors and their art.

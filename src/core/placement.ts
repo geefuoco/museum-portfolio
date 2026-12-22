@@ -28,7 +28,7 @@ export function resolveDisplays(exhibits: Exhibit[], rooms: Room[]): PlacementRe
   return errors.length > 0 ? { ok: false, errors } : { ok: true, displays };
 }
 
-export function clearEmptyDisplays(room: Room, displays: ResolvedDisplay[]): Room {
+export function clearEmptyDisplays<R extends Room>(room: R, displays: ResolvedDisplay[]): R {
   const empty = displays
     .filter((display) => display.room === room.id && !display.exhibit)
     .map(({ name }) => name);

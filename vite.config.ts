@@ -10,15 +10,16 @@ import { checkPainting } from "./src/core/painting";
 import { renderSiteFooter } from "./src/core/site-footer";
 import { parseProfile, renderProfile } from "./src/core/profile";
 import { resolveDisplays } from "./src/core/placement";
-import type { Room } from "./src/core/room";
-import { mainGallery } from "./src/main-gallery";
+import { loadMuseum, type MuseumRoom } from "./src/core/museum";
 import { findArtErrors } from "./src/render/art-files";
+import { roomLayouts } from "./src/room-layouts";
 
 const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
 const root = fileURLToPath(new URL(".", import.meta.url));
 const contentDir = join(root, process.env.SITE_CONTENT ?? "");
 const profilePath = join(contentDir, "data/profile.json");
 const exhibitsPath = join(contentDir, "data/exhibits.json");
+const roomsPath = join(contentDir, "data/rooms.json");
 const publicDir = join(contentDir, "public");
 const catalogueEntry = fileURLToPath(new URL("./index.html", import.meta.url));
 const museumEntry = fileURLToPath(new URL("./museum/index.html", import.meta.url));
@@ -35,13 +36,14 @@ function isFile(path: string): boolean {
   }
 }
 
-function readRooms(): Room[] {
-  if (!mainGallery.ok) {
+function readRooms(): MuseumRoom[] {
+  const museum = loadMuseum(JSON.parse(readFileSync(roomsPath, "utf8")), roomLayouts);
+  if (!museum.ok) {
     throw new Error(
-      `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
+      `Invalid Rooms in ${relative(root, roomsPath)} or data/room-layouts:\n${museum.errors.join("\n")}`,
     );
   }
-  return [mainGallery.room];
+  return museum.rooms;
 }
 
 function readExhibits(): Exhibit[] {
@@ -160,9 +162,9 @@ function exhibitPages(): Plugin {
   };
 }
 
-function roomLayouts(): Plugin {
+function rooms(): Plugin {
   return {
-    name: "room-layouts",
+    name: "rooms",
     buildStart() {
       readRooms();
     },
@@ -200,7 +202,7 @@ export default defineConfig({
     catalogueListing(),
     museumMarkup(),
     exhibitPages(),
-    roomLayouts(),
+    rooms(),
     artManifest(),
   ],
 });

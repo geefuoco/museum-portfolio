@@ -21,5 +21,16 @@
     "painting": "exhibits/painting.png",
     "display": { "room": "main-gallery", "name": "east-pedestal" },
     "embed": "https://example.com/product/"
+  },
+  {
+    "id": "annex-exhibit",
+    "title": "Annex Exhibit",
+    "tagline": "An Exhibit in the second Room.",
+    "description": "The Visitor walks through the arch to find it.",
+    "links": { "repo": "https://github.com/example/annex-exhibit" },
+    "media": { "screenshot": "exhibits/screenshot.svg" },
+    "tech": ["TypeScript"],
+    "painting": "exhibits/annex-painting.png",
+    "display": { "room": "annex", "name": "east-pedestal" }
   }
 ]

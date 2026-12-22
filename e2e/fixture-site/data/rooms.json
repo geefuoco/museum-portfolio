@@ -1,0 +1,12 @@
+[
+  {
+    "id": "main-gallery",
+    "layout": "main-gallery",
+    "doors": { "back-arch": { "room": "annex", "name": "back-arch" } }
+  },
+  {
+    "id": "annex",
+    "layout": "main-gallery",
+    "doors": { "back-arch": { "room": "main-gallery", "name": "back-arch" } }
+  }
+]

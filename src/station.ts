@@ -1,13 +1,12 @@
 import { drawList } from "./core/draw-list";
 import { displayAt, displayWithinReach } from "./core/interaction";
-import { clearEmptyDisplays } from "./core/placement";
+import type { MuseumRoom } from "./core/museum";
 import { startAt } from "./core/start";
 import { type Heading, settleStep, groundDistance, walkFrame } from "./core/stride";
-import { walk } from "./core/walk";
-import { mainGallery } from "./main-gallery";
-import { museumDisplays } from "./museum-displays";
+import { takeStep, type Visit } from "./core/visit";
+import { furnishedMuseum } from "./museum-displays";
 import type { Plaque } from "./plaque";
-import { stationRenderer } from "./render/station";
+import { layer, roomPainter } from "./render/station";
 
 const bindings = new Map<string, Heading>([
   ["arrowleft", "left"],
@@ -19,6 +18,8 @@ const bindings = new Map<string, Heading>([
   ["w", "up"],
   ["s", "down"],
 ]);
+
+const FADE = 250;
 
 function fitStation(canvas: HTMLCanvasElement) {
   const dpr = window.devicePixelRatio;
@@ -33,15 +34,22 @@ export async function openStation(
   siteRoot: string,
   onWalk: () => void,
 ) {
-  if (!mainGallery.ok) throw Error(mainGallery.errors.join("\n"));
-  if (!museumDisplays.ok) throw Error(museumDisplays.errors.join("\n"));
-  const { displays } = museumDisplays;
-  const room = clearEmptyDisplays(mainGallery.room, displays);
-  const paint = await stationRenderer(canvas, displays, siteRoot);
+  if (!furnishedMuseum.ok) throw Error(furnishedMuseum.errors.join("\n"));
+  const { rooms, displays: everyDisplay } = furnishedMuseum;
+  const displaysIn = ({ id }: MuseumRoom) => everyDisplay.filter(({ room }) => room === id);
+  const painterFor = (room: MuseumRoom) => roomPainter(room.layout, displaysIn(room), siteRoot);
+  const start = startAt(location.pathname, rooms, everyDisplay);
+  let visit: Visit = { room: start.room, avatar: start.avatar, barred: new Set() };
+  let displays = displaysIn(visit.room);
+  let paint = await painterFor(visit.room);
+  canvas.width = 1280;
+  canvas.height = 720;
+  const context = canvas.getContext("2d");
+  if (!context) throw Error("Canvas unavailable");
+  const ctx = context;
+  ctx.imageSmoothingEnabled = false;
   fitStation(canvas);
   window.addEventListener("resize", () => fitStation(canvas));
-  const start = startAt(location.pathname, room, displays);
-  let { avatar } = start;
   const commands = new Set<Heading>();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lastDraw = 0;
@@ -50,6 +58,36 @@ export async function openStation(
   let idleSince = performance.now();
   let frame = 0;
   let stopping: number | null = null;
+  let entering = false;
+  let fade: { from: HTMLCanvasElement; since: number } | null = null;
+  async function enterRoom(next: Visit) {
+    entering = true;
+    try {
+      const painter = await painterFor(next.room);
+      const from = layer(canvas.width, canvas.height);
+      from.drawImage(canvas, 0, 0);
+      paint = painter;
+      fade = { from: from.canvas, since: performance.now() };
+      visit = next;
+      displays = displaysIn(next.room);
+    } catch (error) {
+      console.error(error);
+      visit = { ...visit, barred: new Set(commands) };
+    }
+    entering = false;
+    wake();
+  }
+  function drawFade(now: number) {
+    if (!fade) return;
+    const left = 1 - (now - fade.since) / FADE;
+    if (left <= 0 || reduced.matches) {
+      fade = null;
+      return;
+    }
+    ctx.globalAlpha = Math.min(1, left);
+    ctx.drawImage(fade.from, 0, 0);
+    ctx.globalAlpha = 1;
+  }
   function wake() {
     if (!frame) frame = requestAnimationFrame(update);
   }
@@ -61,15 +99,20 @@ export async function openStation(
   function update(now: number) {
     frame = 0;
     if (!canvas.isConnected) return;
-    const active = commands.size || walked;
+    const active = commands.size || walked || fade;
     if (now <= last || (!active && !reduced.matches && now - lastDraw < 50)) {
       wake();
       return;
     }
     lastDraw = now;
     if (plaque.isOpen()) commands.clear();
-    const from = avatar.position;
-    avatar = walk(avatar, room, commands, (now - last) / 1000);
+    const from = visit.avatar.position;
+    if (!entering) {
+      const next = takeStep(visit, rooms, commands, (now - last) / 1000);
+      if (next.room === visit.room) visit = next;
+      else void enterRoom(next);
+    }
+    const { room, avatar } = visit;
     last = now;
     const { position: feet, heading: facing } = avatar;
     const x = feet.x - from.x;
@@ -95,6 +138,7 @@ export async function openStation(
 
     if (pose !== null) idleSince = now;
     paint(
+      ctx,
       drawList({
         displays,
         avatar,
@@ -104,6 +148,8 @@ export async function openStation(
         reducedMotion: reduced.matches,
       }),
     );
+    drawFade(now);
+    canvas.dataset.room = room.id;
     canvas.dataset.x = String(Math.round(feet.x));
     canvas.dataset.y = String(Math.round(feet.y));
     canvas.dataset.facing = facing;
@@ -122,6 +168,7 @@ export async function openStation(
       commands.add(command);
     } else {
       commands.delete(command);
+      visit = { ...visit, barred: new Set([...visit.barred].filter((held) => held !== command)) };
       wake();
     }
   }
@@ -131,7 +178,7 @@ export async function openStation(
     const [target] = event.composedPath();
     const onControl = target instanceof Element && target.matches("a, button");
     if (event.key.toLowerCase() !== "e" && (event.key !== "Enter" || onControl)) return;
-    const display = displayWithinReach(avatar.position, displays);
+    const display = displayWithinReach(visit.avatar.position, displays);
     if (!display) return;
     event.preventDefault();
     plaque.open(display.exhibit);
@@ -158,9 +205,10 @@ export async function openStation(
   });
   reduced.addEventListener("change", wake);
   paint(
+    ctx,
     drawList({
       displays,
-      avatar,
+      avatar: visit.avatar,
       walkFrame: null,
       seconds: 0,
       idleSeconds: 0,
