@@ -147,3 +147,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-22 — PR 37 merged. Checked all open issues: none meets every criterion yet. On `exhibit-art`, four agents each drew one piece for the two projects, replacing the skull, geode and landscape paintings. Moved the crystal glints in `src/render/station.ts` to the glass dish and the apple. The user approved the art.
 
 2026-12-22 — Removed click and tap walking, with the pathing only they used, and added the fading WASD hint (`src/walk-hint.ts`). Updated the spec to match.
+
+2026-12-22 - Orchestrated the open issues with parallel agents, one PR each. Merged PRs 39, 40, 41, 42, 43 and 45. The user approved the Exhibit copy in PR 44. GitHub can report a false conflict on a branch that was merged with another open branch. If `git merge-tree` is clean, adding a merge of `main` clears it.
