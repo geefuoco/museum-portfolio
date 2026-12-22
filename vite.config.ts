@@ -11,6 +11,7 @@ import { parseProfile, renderProfile } from "./src/core/profile";
 import { resolveDisplays } from "./src/core/placement";
 import type { Room } from "./src/core/room";
 import { mainGallery } from "./src/main-gallery";
+import { findArtErrors } from "./src/render/art-files";
 
 const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -151,6 +152,22 @@ function roomLayouts(): Plugin {
   };
 }
 
+function artManifest(): Plugin {
+  return {
+    name: "art-manifest",
+    transformIndexHtml(html, { path }) {
+      if (path !== "/museum/index.html") {
+        return html;
+      }
+      const errors = findArtErrors(readRooms());
+      if (errors.length > 0) {
+        throw new Error(`Invalid Museum art in src/render/art.ts:\n${errors.join("\n")}`);
+      }
+      return html;
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
   publicDir,
@@ -161,5 +178,5 @@ export default defineConfig({
       input: { catalogue: catalogueEntry, museum: museumEntry },
     },
   },
-  plugins: [catalogueHeader(), catalogueListing(), exhibitPages(), roomLayouts()],
+  plugins: [catalogueHeader(), catalogueListing(), exhibitPages(), roomLayouts(), artManifest()],
 });

@@ -1,11 +1,5 @@
-import {
-  IDLE_HOLDS,
-  idleFrame,
-  headings,
-  type Heading,
-  VISITOR_CELL,
-  VISITOR_SCALE,
-} from "../core/stride";
+import { idleFrame, type Heading, VISITOR_SCALE } from "../core/stride";
+import { museumArt } from "./art";
 
 export function drawVisitor(
   ctx: CanvasRenderingContext2D,
@@ -15,17 +9,17 @@ export function drawVisitor(
   scale = VISITOR_SCALE,
   idleSeconds = 0,
 ) {
-  const row = headings.indexOf(facing);
-  const { width, height, x, y } = VISITOR_CELL;
+  const { rows, idleFrames, anchor } = museumArt.avatar;
+  const { width, height } = museumArt.avatar.frame;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
     sheet,
-    (frame === null ? idleFrame(idleSeconds) : IDLE_HOLDS.length + frame) * width,
-    row * height,
+    (frame === null ? idleFrame(idleSeconds) : idleFrames + frame) * width,
+    rows.indexOf(facing) * height,
     width,
     height,
-    -x * scale,
-    -y * scale,
+    -anchor.x * scale,
+    -anchor.y * scale,
     width * scale,
     height * scale,
   );
