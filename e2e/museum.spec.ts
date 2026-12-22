@@ -13,14 +13,18 @@ test("Museum preview draws the lit fixture Room at a whole-number scale", async 
   await expect(canvas).toHaveScreenshot("lit-fixture-room.png", GPU_ROUNDING_TOLERANCE);
 });
 
-test("station gallery walks to a floor tap and responds to the keyboard", async ({ page }) => {
+test("station gallery responds to the keyboard and ignores mouse clicks", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./museum/");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
+  await page.addStyleTag({ content: "#walk-hint { display: none }" });
   await expect(canvas).toHaveScreenshot("station.png", { maxDiffPixels: 150 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(canvas).toHaveAttribute("data-x", "320");
   await canvas.click({ position: { x: 750, y: 636 } });
-  await expect(canvas).toHaveAttribute("data-facing", "right");
+  await page.waitForTimeout(400);
+  await expect(canvas).toHaveAttribute("data-x", "320");
   await expect(canvas).toHaveAttribute("data-moving", "false");
   await page.keyboard.down("w");
   await expect(canvas).toHaveAttribute("data-facing", "up");
@@ -28,17 +32,39 @@ test("station gallery walks to a floor tap and responds to the keyboard", async 
   await expect(canvas).toHaveAttribute("data-moving", "false");
 });
 
-test("touch coordinates follow the letterboxed room in portrait", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+test("the walking hint greets a Visitor and fades once they walk", async ({ page }) => {
+  await page.goto("./museum/");
+  const hint = page.locator("#walk-hint");
+  await expect(hint).toBeVisible();
+  await expect(hint.locator("kbd:visible")).toHaveText(["W", "A", "S", "D"]);
+  await page.waitForTimeout(1500);
+  await expect(hint).toBeVisible();
+  await page.keyboard.press("d", { delay: 200 });
+  await expect(hint).toBeHidden({ timeout: 3000 });
+});
+
+test("the walking hint fades on its own when the Visitor stays still", async ({ page }) => {
+  await page.goto("./museum/");
+  const hint = page.locator("#walk-hint");
+  await expect(hint).toBeVisible();
+  await expect(hint).toBeHidden({ timeout: 12_000 });
+});
+
+test("a touch Visitor sees no keyboard hint and tapping does not walk", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
   await page.goto("./museum/");
   const canvas = page.locator("#museum");
-  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await expect(canvas).toHaveAttribute("data-x", "320");
+  await expect(page.locator("#walk-hint")).toBeHidden();
   await canvas.tap({ position: { x: 84, y: 145 } });
-  await expect(canvas).toHaveAttribute("data-moving", "true");
-  await expect(canvas).toHaveAttribute("data-facing", "left");
-  await expect(canvas).toHaveAttribute("data-moving", "false");
-  await expect(canvas).toHaveAttribute("data-facing", "left");
-  await page.close();
+  await page.waitForTimeout(400);
+  await expect(canvas).toHaveAttribute("data-x", "320");
+  await context.close();
 });
 
 test("keyboard diagonals move on both axes with the horizontal walk and settle on release", async ({

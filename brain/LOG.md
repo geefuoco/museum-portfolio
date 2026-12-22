@@ -145,3 +145,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-22 — The user flagged a lone dark pixel in the hair. Filled it with brown in both side views, plus three like it in the front view. Rebuilt the sources and refreshed the shots and recording.
 
 2026-12-22 — PR 37 merged. Checked all open issues: none meets every criterion yet. On `exhibit-art`, four agents each drew one piece for the two projects, replacing the skull, geode and landscape paintings. Moved the crystal glints in `src/render/station.ts` to the glass dish and the apple. The user approved the art.
+
+2026-12-22 — Removed click and tap walking, with the pathing only they used, and added the fading WASD hint (`src/walk-hint.ts`). Updated the spec to match.

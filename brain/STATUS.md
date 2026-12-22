@@ -17,12 +17,12 @@ Updated 2026-12-22. `station-gallery` was merged in PR 37. Work continues on bra
 The [current source](../references/lamplight/sprites/visitor-four.aseprite), [walk viewer](../references/lamplight/walk.html) and [Aseprite workflow](visual/aseprite.md) use four rows. Each starts with twelve timed idle frames followed by eight walking poses. The visitor and room use 2× scale. The 48×80 anchor is (24, 76).
 
 - **What the visitor looks like now:** `src/render/walk.png`, and nothing else. Older characters, rooms, walk studies and their scripts were deleted on 2026-12-22. What was wrong with them is in [known mistakes](visual/known-mistakes.md).
-- Open /museum/ for the Canvas 2D diorama. Use arrows, WASD, click or tap. The earlier WebGL scene remains at /museum/?fixture.
+- Open /museum/ for the Canvas 2D diorama. Walk with arrows or WASD. Clicks and taps do not walk, and a touchscreen D-pad is stretch issue 38. A WASD hint shows on entry and fades after the first step or 8 seconds. The earlier WebGL scene remains at /museum/?fixture.
 - Run node brain/tools/station.mjs with Node 24 to rebuild the lit gallery, the unlit floor strip and the foreground balcony in src/render/. The architecture, perspective floor, exhibits and lighting are in brain/tools/station/. Both sunlight passes share the pane geometry from src/core/sunlight.ts. The renderer projects the current pose into the unlit strip to cast a moving shadow.
 - Edit the layered source, save, then use `node brain/tools/walk.mjs` with Node 24 and Steam Aseprite to update src/render/walk.png and [the pose sheet](shots/station-walk.png).
 - Run `node brain/tools/aseprite/check.mjs` to check that the live PNG and proof match the Aseprite source. Run `node brain/tools/walk-review.mjs` with the dev server on port 5173 to record /tmp/museum-walk.webm. The [new recording](shots/visitor-four-gallery.webm) shows all four walks and diagonal travel.
 - src/core/gallery.ts bounds the floor in 640×360 coordinates. Canvas output is 1280×720. The room uses integer scaling when at least 2× fits. Smaller displays fit the viewport. Reduced motion keeps the lighting, idle pose and foreground still. Exhibits use simplified collision bounds. Interactive Displays, working exits and project paintings are deferred.
-- Verified with 162 unit tests, 10 browser tests, lint, typecheck, production build and the Aseprite export check.
+- Verified with 159 unit tests, 12 browser tests, lint, typecheck, production build and the Aseprite export check.
 
 ## Earlier (2026-12-15): user says the hand-drawn Avatar "isn't working"
 

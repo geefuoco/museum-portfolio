@@ -1,4 +1,5 @@
 import { openStation } from "./station";
+import { showWalkHint } from "./walk-hint";
 import { fixtureRoomFrame, fixtureRoomLighting } from "./fixture-room";
 import { WebGLRenderer, WebGLUnavailableError } from "./render/webgl-renderer";
 
@@ -30,13 +31,16 @@ if (canvas instanceof HTMLCanvasElement) {
   if (new URLSearchParams(location.search).has("fixture")) startMuseum(canvas);
   else {
     canvas.classList.add("station");
-    canvas.setAttribute(
-      "aria-label",
-      "The Lamplight Museum. Walk with arrow keys, WASD, or tap the floor.",
-    );
-    void openStation(canvas).catch((error) => {
-      console.error(error);
-      startMuseum(canvas);
-    });
+    canvas.setAttribute("aria-label", "The Lamplight Museum. Walk with arrow keys or WASD.");
+    const hint = document.getElementById("walk-hint");
+    let fadeHint = () => {};
+    void openStation(canvas, () => fadeHint())
+      .then(() => {
+        if (hint) fadeHint = showWalkHint(hint);
+      })
+      .catch((error) => {
+        console.error(error);
+        startMuseum(canvas);
+      });
   }
 }

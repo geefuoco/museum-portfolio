@@ -47,8 +47,8 @@ The museum repo is itself a code sample and is held to the same discipline as th
 ### Moving around
 
 18. As a keyboard Visitor, I want to move the Avatar with WASD or the arrow keys, so that movement feels natural.
-19. As a mouse Visitor, I want to click a spot or a Display to have the Avatar walk there, so that I can explore without the keyboard.
-20. As a touch Visitor, I want to tap a spot or a Display to have the Avatar walk there, so that the Museum works on a phone without an on-screen joystick.
+19. As a new Visitor, I want to be shown the walking keys when I arrive, so that I know how to explore. The hint then fades away.
+20. As a touch Visitor, I want to view the Museum and reach every Exhibit through the Catalogue, so that I miss nothing on a phone. Walking by touch is stretch work (D-pad).
 21. As a Visitor, I want the Avatar to be blocked by walls and objects, so that the Museum feels solid.
 22. As a Visitor, I want to move between Rooms, so that I can explore the whole Museum.
 23. As a Visitor who prefers reduced motion, I want animation and transitions minimised, so that the Museum is comfortable to use.
@@ -62,7 +62,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 28. As a keyboard Visitor, I want focus to move into an open Plaque and back to the Museum when I close it, with Escape closing it, so that I never lose my place.
 29. As a desktop Visitor viewing a Live Exhibit, I want "Run it here" to open the real product in a near-fullscreen overlay, so that I can try it without leaving the Museum.
 30. As a desktop Visitor leaving a Live Exhibit, I want Escape or a close button to return me to the same spot in the Museum, so that I can keep exploring.
-31. As a small-screen touch Visitor viewing a Live Exhibit, I want "Open live site" instead of an embedded overlay, so that I get the product full size and its controls don't clash with tap-to-walk.
+31. As a small-screen touch Visitor viewing a Live Exhibit, I want "Open live site" instead of an embedded overlay, so that I get the product full size.
 32. As a Visitor, I want Displays with no Exhibit to be invisible, so that a partly filled Room never looks unfinished or cluttered.
 
 ### Rooms
@@ -104,13 +104,12 @@ The museum repo is itself a code sample and is held to the same discipline as th
   3. **Full museum**: the remaining v1 scope:
      - The Lobby, Main gallery and one Under Construction gallery.
      - Moving between Rooms.
-     - Click and tap to walk.
      - Live Exhibits.
      - The Founder Statue and the Cornerstone.
      - Reduced motion.
      - Replacing every placeholder with the author's own art.
      - Switching the root URL to land in the Museum.
-- Stretch issues (unmilestoned, labelled `stretch`): wings by category, ambient sound (off by default, with a toggle), day/night lighting, and GoatCounter analytics.
+- Stretch issues (unmilestoned, labelled `stretch`): wings by category, ambient sound (off by default, with a toggle), day/night lighting, a D-pad for touchscreens, and GoatCounter analytics.
 
 ### Room model prototype (open decision)
 
@@ -129,7 +128,6 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - Proximity and interaction triggers.
   - Resolving each Exhibit to its Display.
   - Deriving Under Construction.
-  - Walk-to-target pathing for click and tap.
   - Validating the Exhibit, profile and Room Layout data.
 
   It is driven by input commands and a time step, and exposes the resulting state. Lint rejects DOM and framework imports in it.
@@ -137,7 +135,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - The pure step turns world state into an ordered draw list: what to draw and where, including layering such as the Avatar above the floor and below walls in front of it.
   - The thin step paints that draw list to a canvas.
 - **DOM layer**: plain TypeScript and DOM for Plaques, the Live Exhibit overlay, the Catalogue button and the skip link. It handles focus management and Escape to close.
-- **Input**: keyboard (WASD or arrows, E or Enter), and mouse and touch (click or tap to walk, click or tap a Display to interact), translated into core commands.
+- **Input**: keyboard (WASD or arrows, E or Enter), and mouse and touch (click or tap a Display to interact), translated into core commands.
 - **Site generation**: at build time, generate the Catalogue and one static page per Exhibit at `/exhibit/<id>/`. Each Exhibit page carries its own title, description and preview image in its meta tags, plus that Exhibit's content as plain HTML. The Museum loads on top and reads its starting Exhibit from the path. Hash routes are not used.
 - All asset paths are relative, so the site works under the `/museum-portfolio/` project path.
 
@@ -213,7 +211,6 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - **Seam 1: core public API (Vitest).** Covers:
   - Movement and collision against small hand-written Room Layout fixtures.
   - Interaction triggers by proximity.
-  - Walk-to-target for click and tap.
   - Display resolution.
   - The derived Under Construction state, including a Room opening when its first Exhibit is added.
   - Data validation: every failure case in the data contracts, each with a clear message.
@@ -223,7 +220,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - Each Exhibit page carries its own share preview meta tags.
   - An Exhibit deep link opens that Exhibit.
   - Opening and closing a Plaque by keyboard, with focus returned.
-  - Click to walk.
+  - Mouse clicks and taps do not walk.
   - The Live Exhibit overlay opens and closes.
   - The skip link reaches the Catalogue.
   - One screenshot test of a small fixture Room covers the canvas-painting step.
@@ -237,12 +234,11 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - An About room, a contact desk, a resume PDF, LinkedIn, phone, location or any personal detail beyond a short bio and email.
 - A contact form, or any backend or third-party service, in v1.
 - Exhibits that place themselves by coordinates, and Rooms generated to fit the number of Exhibits.
-- A virtual joystick.
 - An embedded Live Exhibit overlay on small touch screens.
 - Hash-based routing.
 - Game or UI frameworks.
 - AI-generated art.
-- Stretch work, which is tracked separately with the `stretch` label: wings by category, ambient sound, day/night lighting, and analytics.
+- Stretch work, which is tracked separately with the `stretch` label: wings by category, ambient sound, day/night lighting, a touchscreen D-pad, and analytics.
 
 ## Further Notes
 

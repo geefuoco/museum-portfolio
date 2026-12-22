@@ -7,8 +7,7 @@ import {
   groundDistance,
   walkFrame,
 } from "./core/stride";
-import { floorPoint, stepVisitor } from "./core/gallery";
-import type { Point } from "./core/geometry";
+import { floorPoint } from "./core/gallery";
 import { stationRenderer } from "./render/station";
 
 const directions = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
@@ -26,13 +25,12 @@ function fitStation(canvas: HTMLCanvasElement) {
   canvas.style.height = scale >= 2 ? `${(360 * scale) / dpr}px` : "";
 }
 
-export async function openStation(canvas: HTMLCanvasElement) {
+export async function openStation(canvas: HTMLCanvasElement, onWalk: () => void) {
   const draw = await stationRenderer(canvas);
   fitStation(canvas);
   window.addEventListener("resize", () => fitStation(canvas));
   let feet = { x: 320, y: 318 };
   let facing: Heading = "down";
-  let goal: Point | null = null;
   const keys = new Set<string>();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lastDraw = 0;
@@ -45,12 +43,13 @@ export async function openStation(canvas: HTMLCanvasElement) {
     if (!frame) frame = requestAnimationFrame(update);
   }
   function beginWalk() {
-    if (!goal && !keys.size) last = performance.now();
+    if (!keys.size) last = performance.now();
+    onWalk();
     wake();
   }
   function update(now: number) {
     frame = 0;
-    const active = keys.size || goal || walked;
+    const active = keys.size || walked;
     if (now <= last || (!active && !reduced.matches && now - lastDraw < 50)) {
       wake();
       return;
@@ -58,23 +57,17 @@ export async function openStation(canvas: HTMLCanvasElement) {
     lastDraw = now;
     const distance = Math.min(0.05, (now - last) / 1000) * SPEED;
     last = now;
-    let next: Point;
-    if (goal) {
-      next = stepVisitor(feet, goal, distance);
-      if (next.x === goal.x && next.y === goal.y) goal = null;
-    } else {
-      const dx = Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"));
-      const dy = Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp"));
-      const travel = distance / Math.max(1, Math.hypot(dx, dy));
-      const y = floorPoint({ x: feet.x, y: feet.y + dy * travel * DEPTH }).y;
-      const candidate = floorPoint({ x: feet.x + dx * travel, y });
-      next = candidate.y === y ? candidate : { x: feet.x, y };
-    }
+    const dx = Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"));
+    const dy = Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp"));
+    const travel = distance / Math.max(1, Math.hypot(dx, dy));
+    const row = floorPoint({ x: feet.x, y: feet.y + dy * travel * DEPTH }).y;
+    const candidate = floorPoint({ x: feet.x + dx * travel, y: row });
+    const next = candidate.y === row ? candidate : { x: feet.x, y: row };
     const x = next.x - feet.x;
     const y = next.y - feet.y;
     if (x || y) facing = heading(x, y);
     feet = next;
-    const moving = Boolean(goal || keys.size);
+    const moving = keys.size > 0;
     const advancing = Boolean(x || y);
     let pose: number | null = null;
     if (advancing) {
@@ -118,7 +111,6 @@ export async function openStation(canvas: HTMLCanvasElement) {
     event.preventDefault();
     if (event.type === "keydown") {
       beginWalk();
-      goal = null;
       keys.add(code);
     } else {
       keys.delete(code);
@@ -129,17 +121,7 @@ export async function openStation(canvas: HTMLCanvasElement) {
   window.addEventListener("keyup", key);
   window.addEventListener("blur", () => {
     keys.clear();
-    goal = null;
     wake();
-  });
-  canvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
-    const rect = canvas.getBoundingClientRect();
-    beginWalk();
-    goal = floorPoint({
-      x: (640 * (event.clientX - rect.left)) / rect.width,
-      y: (360 * (event.clientY - rect.top)) / rect.height,
-    });
   });
   reduced.addEventListener("change", wake);
   draw(feet, facing, null, 0, reduced.matches);
