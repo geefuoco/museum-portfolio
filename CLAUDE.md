@@ -28,7 +28,7 @@ Vite + strict TypeScript project with no runtime dependencies. Run `npm install`
 - `npm run format:check`: Prettier check. `npm run format` rewrites files.
 - `npm test`: Vitest unit tests (`src/**/*.test.ts`).
 - `npm run build`: typecheck, then production build to `dist/`. Asset paths are relative (`base: './'`) so the build works under `/museum-portfolio/`.
-- `npm run e2e`: Playwright smoke journeys against the production build (`vite preview` on port 4173).
+- `npm run e2e`: Playwright smoke journeys against the production build (`vite preview` on port 4173). A second build on port 4174 takes its data and assets from `e2e/fixture-site` through the `SITE_CONTENT` variable.
 
 ### Conventions
 

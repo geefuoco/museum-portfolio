@@ -23,15 +23,15 @@ async function openMuseum(page: Page) {
   return canvas;
 }
 
-async function walkToWestPedestal(page: Page) {
+async function walkToPedestal(page: Page, side: "west" | "east") {
   const canvas = page.locator("#museum");
   await page.keyboard.down("w");
   await expect
     .poll(async () => Number((await canvas.getAttribute("data-y")) ?? NaN))
     .toBeLessThan(235);
   await page.keyboard.up("w");
-  await page.keyboard.down("a");
-  await expect(canvas).toHaveAttribute("data-display", "west-pedestal", { timeout: 10_000 });
+  await page.keyboard.down(side === "west" ? "a" : "d");
+  await expect(canvas).toHaveAttribute("data-display", `${side}-pedestal`, { timeout: 10_000 });
 }
 
 test("walking up to a Display shows a cue, and the keyboard opens and closes its Plaque", async ({
@@ -42,7 +42,7 @@ test("walking up to a Display shows a cue, and the keyboard opens and closes its
   const plaque = page.getByRole("dialog", { name: exhibit.title });
   await page.keyboard.press("e");
   await expect(plaque).toBeHidden();
-  await walkToWestPedestal(page);
+  await walkToPedestal(page, "west");
   await page.keyboard.up("a");
   await expect(canvas).toHaveAttribute("data-moving", "false");
   await expect(page).toHaveScreenshot("display-cue.png", {
@@ -77,7 +77,7 @@ test("walking up to a Display shows a cue, and the keyboard opens and closes its
 
 test("the Avatar stays put while a Plaque is open and after it closes", async ({ page }) => {
   const canvas = await openMuseum(page);
-  await walkToWestPedestal(page);
+  await walkToPedestal(page, "west");
   await page.keyboard.press("e");
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(canvas).toHaveAttribute("data-moving", "false");
@@ -126,4 +126,56 @@ test("tapping a Display in portrait opens a Plaque that scrolls to its links", a
   await expect(plaque.getByRole("button", { name: "Close" })).toBeInViewport();
   await expect(canvas).toHaveAttribute("data-x", "320");
   await context.close();
+});
+
+test.describe("with an Exhibit on both pedestals", () => {
+  test.use({ baseURL: "http://localhost:4174/" });
+
+  for (const { side, key, title } of [
+    { side: "west", key: "a", title: "Still Exhibit" },
+    { side: "east", key: "d", title: "Moving Exhibit" },
+  ] as const) {
+    test(`the ${side} pedestal opens the Plaque of its own Exhibit`, async ({ page }) => {
+      await openMuseum(page);
+      await walkToPedestal(page, side);
+      await page.keyboard.up(key);
+      await page.keyboard.press("e");
+      const plaque = page.getByRole("dialog", { name: title });
+      await expect(plaque).toBeVisible();
+      await expect
+        .poll(() =>
+          plaque
+            .getByRole("img", { name: `Screenshot of ${title}` })
+            .evaluate((image: HTMLImageElement) => image.naturalWidth),
+        )
+        .toBeGreaterThan(0);
+    });
+  }
+
+  test("a Plaque plays its video, and closing it stops the video", async ({ page }) => {
+    const canvas = await openMuseum(page);
+    await canvas.click({ position: { x: 1125, y: 260 } });
+    const video = page
+      .getByRole("dialog", { name: "Moving Exhibit" })
+      .getByLabel("Video of Moving Exhibit");
+    await video.scrollIntoViewIfNeeded();
+    await expect(video).toHaveJSProperty("paused", false);
+    const playing = await video.elementHandle();
+    await page.keyboard.press("Escape");
+    await expect
+      .poll(() => playing?.evaluate((it) => it instanceof HTMLVideoElement && it.paused))
+      .toBe(true);
+  });
+
+  test("a Plaque's video waits for the Visitor when reduced motion is requested", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const canvas = await openMuseum(page);
+    await canvas.click({ position: { x: 1125, y: 260 } });
+    const video = page.getByLabel("Video of Moving Exhibit");
+    await video.scrollIntoViewIfNeeded();
+    await expect.poll(() => video.evaluate((it: HTMLVideoElement) => it.readyState)).toBe(4);
+    await expect(video).toHaveJSProperty("paused", true);
+  });
 });

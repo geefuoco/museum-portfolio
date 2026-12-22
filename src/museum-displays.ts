@@ -1,4 +1,4 @@
-import exhibits from "../data/exhibits.json";
+import exhibits from "#content/exhibits.json";
 import { parseExhibits } from "./core/exhibit";
 import { type PlacementResult, resolveDisplays } from "./core/placement";
 import { mainGallery } from "./main-gallery";

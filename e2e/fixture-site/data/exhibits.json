@@ -1,0 +1,24 @@
+[
+  {
+    "id": "still-exhibit",
+    "title": "Still Exhibit",
+    "tagline": "An Exhibit without a video.",
+    "description": "It stands before the moving one.",
+    "links": { "repo": "https://github.com/example/still-exhibit" },
+    "media": { "screenshot": "exhibits/screenshot.svg" },
+    "tech": ["TypeScript"],
+    "painting": "exhibits/painting.svg",
+    "display": { "room": "main-gallery", "name": "west-pedestal" }
+  },
+  {
+    "id": "moving-exhibit",
+    "title": "Moving Exhibit",
+    "tagline": "An Exhibit with a video.",
+    "description": "Its video waits until a Visitor scrolls near.",
+    "links": { "repo": "https://github.com/example/moving-exhibit", "live": "https://example.com" },
+    "media": { "screenshot": "exhibits/screenshot.svg", "video": "exhibits/loop.webm" },
+    "tech": ["TypeScript"],
+    "painting": "exhibits/painting.svg",
+    "display": { "room": "main-gallery", "name": "east-pedestal" }
+  }
+]

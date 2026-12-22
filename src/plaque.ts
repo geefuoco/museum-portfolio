@@ -1,5 +1,6 @@
 import type { Exhibit } from "./core/exhibit";
-import { renderExhibitDetails } from "./core/exhibit-details";
+import { renderExhibitArticle } from "./core/exhibit-article";
+import { showVideos } from "./exhibit-video";
 
 export interface Plaque {
   isOpen(): boolean;
@@ -8,8 +9,8 @@ export interface Plaque {
 
 export function createPlaque(dialog: HTMLDialogElement, museum: HTMLElement): Plaque {
   const title = dialog.querySelector("h2");
-  const details = dialog.querySelector("article");
-  if (!title || !details) throw Error("The Plaque needs a heading and an article");
+  const details = dialog.querySelector(".plaque-details");
+  if (!title || !details) throw Error("The Plaque needs a heading and a place for its details");
   dialog.addEventListener("close", () => {
     details.replaceChildren();
     museum.focus();
@@ -18,8 +19,9 @@ export function createPlaque(dialog: HTMLDialogElement, museum: HTMLElement): Pl
     isOpen: () => dialog.open,
     open(exhibit) {
       title.textContent = exhibit.title;
-      details.innerHTML = renderExhibitDetails(exhibit, "../");
+      details.innerHTML = renderExhibitArticle(exhibit, "../", "");
       if (!dialog.open) dialog.showModal();
+      showVideos(details);
       dialog.scrollTop = 0;
     },
   };

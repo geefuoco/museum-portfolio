@@ -1,0 +1,278 @@
+@import "./tokens.css";
+@import "./exhibit.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--night);
+  font: 1.0625rem/1.6 var(--font-body);
+}
+
+body > header,
+body > main,
+body > footer {
+  max-width: 66rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+
+body > header,
+body > footer {
+  background: var(--midnight);
+  color: var(--parchment);
+}
+
+body > main {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  background: var(--parchment);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--midnight);
+  outline-offset: 4px;
+}
+
+header a,
+footer a {
+  color: var(--lamplight);
+}
+
+header a:hover,
+footer a:hover {
+  background: var(--lamplight);
+  color: var(--midnight);
+}
+
+header a:focus-visible,
+footer a:focus-visible {
+  outline-color: var(--candle);
+}
+
+.cover {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+.cover h1 {
+  color: var(--candle);
+  font-size: clamp(3.25rem, 11vw, 6rem);
+  line-height: 0.85;
+}
+
+.cover h2 {
+  margin-top: 1.25rem;
+  color: var(--lamplight);
+  font-size: 2rem;
+}
+
+.cover p {
+  max-width: 38rem;
+  margin-top: 0.5rem;
+}
+
+.cover::before {
+  content: "";
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 1.5rem;
+  background: url("./compass.svg");
+}
+
+@media (min-width: 48rem) {
+  .cover {
+    position: relative;
+    padding-right: calc(256px + 6rem);
+  }
+
+  .cover::before {
+    position: absolute;
+    right: 4rem;
+    top: calc(50% - 128px);
+    width: 256px;
+    height: 256px;
+    margin: 0;
+  }
+}
+
+.way-back {
+  padding-block: 1rem;
+}
+
+body > main::before,
+body > footer::before {
+  content: "";
+  display: block;
+  height: 28px;
+  margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4rem));
+  background: url("./floor-band.svg") center / 32px 28px repeat-x;
+}
+
+body > main {
+  padding-top: 0;
+}
+
+body > main > * {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+body > footer {
+  padding-bottom: 1.5rem;
+}
+
+body > footer p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+
+section > h2 {
+  font-size: 3rem;
+}
+
+.exhibits > li:first-child {
+  margin-top: 1rem;
+}
+
+.entrance {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  background: var(--midnight);
+  color: var(--parchment);
+  box-shadow:
+    inset 0 0 0 4px var(--bronze),
+    inset 0 0 0 6px var(--night);
+}
+
+.entrance img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+.entrance h2 {
+  color: var(--candle);
+  font-size: 2.25rem;
+}
+
+.entrance p {
+  margin-top: 0.75rem;
+}
+
+.preview-mark {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  border: 2px solid var(--lamplight);
+  color: var(--lamplight);
+  font-size: 1.25rem;
+  vertical-align: middle;
+}
+
+.entrance .enter {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--lamplight);
+  color: var(--midnight);
+}
+
+.entrance .enter:hover {
+  background: var(--candle);
+  text-decoration-thickness: 4px;
+}
+
+.entrance .enter:focus-visible {
+  outline-color: var(--candle);
+}
+
+.exhibits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: exhibit;
+}
+
+.exhibits > li {
+  counter-increment: exhibit;
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 4px double var(--walnut);
+}
+
+.exhibits h3 {
+  font-size: 2.25rem;
+}
+
+.exhibits h3::before {
+  content: counter(exhibit);
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 0.4em;
+  padding: 0.1em 0.3em;
+  background: var(--midnight);
+  color: var(--lamplight);
+  text-align: center;
+}
+
+.exhibits h3 a {
+  font-weight: 400;
+}
+
+.exhibit-label h1 {
+  font-size: clamp(2.75rem, 9vw, 4.5rem);
+  line-height: 0.9;
+}
+
+.exhibit-page {
+  max-width: 48rem;
+}
+
+@media (min-width: 48rem) {
+  .entrance {
+    grid-template-columns: 348px 1fr;
+    gap: 2.5rem;
+  }
+
+  .exhibits article {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .exhibits > li:nth-child(even) .exhibit-media {
+    order: -1;
+  }
+}

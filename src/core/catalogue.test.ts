@@ -20,15 +20,16 @@ const pixelTracker: Exhibit = {
 describe("renderCatalogue", () => {
   it("lists one Exhibit with its title, tagline, description, tech, screenshot, repo and live links", () => {
     expect(renderCatalogue([pixelTracker])).toBe(
-      "<section><h2>Exhibits</h2><ol><li><article>" +
+      '<section><h2>Exhibits</h2><ol class="exhibits" role="list"><li><article><div class="exhibit-label">' +
         '<h3><a href="./exhibit/pixel-tracker/">Pixel Tracker</a></h3>' +
-        "<p>Habits as pixel-art quests.</p>" +
+        '<p class="tagline">Habits as pixel-art quests.</p>' +
         "<p>A habit tracker that turns daily goals into a pixel-art adventure.</p>" +
-        "<ul><li>TypeScript</li><li>Vite</li></ul>" +
+        '<ul class="tech" role="list"><li>TypeScript</li><li>Vite</li></ul>' +
+        '<p class="exhibit-links"><a href="https://github.com/example/pixel-tracker">Source<span class="visually-hidden"> of Pixel Tracker</span></a> ' +
+        '<a href="https://pixel-tracker.example.com">Live site<span class="visually-hidden"> of Pixel Tracker</span></a></p></div>' +
+        '<div class="exhibit-media">' +
         '<img src="./exhibits/pixel-tracker/screenshot.png" alt="Screenshot of Pixel Tracker">' +
-        '<p><a href="https://github.com/example/pixel-tracker">Source</a> ' +
-        '<a href="https://pixel-tracker.example.com">Live site</a></p>' +
-        "</article></li></ol></section>",
+        "</div></article></li></ol></section>",
     );
   });
 
@@ -38,7 +39,7 @@ describe("renderCatalogue", () => {
       links: { repo: "https://github.com/example/pixel-tracker" },
     };
     expect(renderCatalogue([withoutLive])).toContain(
-      '<p><a href="https://github.com/example/pixel-tracker">Source</a></p>',
+      '<p class="exhibit-links"><a href="https://github.com/example/pixel-tracker">Source<span class="visually-hidden"> of Pixel Tracker</span></a></p>',
     );
     expect(renderCatalogue([withoutLive])).not.toContain("Live site");
   });
@@ -50,15 +51,16 @@ describe("renderCatalogue", () => {
       tech: ["<b>Vite</b>"],
     };
     expect(renderCatalogue([hostile])).toBe(
-      "<section><h2>Exhibits</h2><ol><li><article>" +
+      '<section><h2>Exhibits</h2><ol class="exhibits" role="list"><li><article><div class="exhibit-label">' +
         '<h3><a href="./exhibit/pixel-tracker/">Tracker &lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;</a></h3>' +
-        "<p>Habits as pixel-art quests.</p>" +
+        '<p class="tagline">Habits as pixel-art quests.</p>' +
         "<p>A habit tracker that turns daily goals into a pixel-art adventure.</p>" +
-        "<ul><li>&lt;b&gt;Vite&lt;/b&gt;</li></ul>" +
+        '<ul class="tech" role="list"><li>&lt;b&gt;Vite&lt;/b&gt;</li></ul>' +
+        '<p class="exhibit-links"><a href="https://github.com/example/pixel-tracker">Source<span class="visually-hidden"> of Tracker &lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;</span></a> ' +
+        '<a href="https://pixel-tracker.example.com">Live site<span class="visually-hidden"> of Tracker &lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;</span></a></p></div>' +
+        '<div class="exhibit-media">' +
         '<img src="./exhibits/pixel-tracker/screenshot.png" alt="Screenshot of Tracker &lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;">' +
-        '<p><a href="https://github.com/example/pixel-tracker">Source</a> ' +
-        '<a href="https://pixel-tracker.example.com">Live site</a></p>' +
-        "</article></li></ol></section>",
+        "</div></article></li></ol></section>",
     );
   });
 });
