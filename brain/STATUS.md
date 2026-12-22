@@ -9,7 +9,7 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 - The Avatar walks 1.25 times faster (PR 54), as the user asked.
 - No Lobby in v1 (20): the user decided to start Visitors in the main gallery.
 - Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
-- Waiting on the user: the real name, bio and email in `data/profile.json`, and who draws the final art (26).
+- Waiting on the user: the bio in `data/profile.json` (the name and email are in), and who draws the final art (26).
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
 
