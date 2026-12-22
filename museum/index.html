@@ -6,6 +6,7 @@
     <title>The Lamplight Museum</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../src/styles/tokens.css" />
+    <link rel="stylesheet" href="../src/styles/exhibit.css" />
     <style>
       html,
       body {
@@ -31,8 +32,67 @@
         width: min(100vw, 177.777778vh);
         height: min(100vh, 56.25vw);
       }
+      canvas:focus-visible {
+        outline: 3px solid var(--lamplight);
+        outline-offset: -3px;
+      }
       a {
         color: var(--lamplight);
+      }
+      .plaque {
+        box-sizing: border-box;
+        width: min(42rem, 100vw - 1.5rem);
+        max-height: calc(100dvh - 1.5rem);
+        padding: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding-top: 7rem;
+        background: var(--parchment);
+        border: 4px solid var(--bronze);
+        color: var(--night);
+        font: 1.0625rem/1.6 var(--font-body);
+        overflow-wrap: anywhere;
+      }
+      .plaque::backdrop {
+        background: rgb(7 7 14 / 70%);
+      }
+      .plaque header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 1.25rem;
+        background: var(--midnight);
+        border-bottom: 4px solid var(--bronze);
+      }
+      .plaque h2 {
+        margin: 0;
+        color: var(--candle);
+        font: 400 2.25rem/1 var(--font-heading);
+      }
+      .plaque button {
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        background: var(--lamplight);
+        border: 0;
+        color: var(--midnight);
+        font: inherit;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .plaque button:hover {
+        background: var(--candle);
+      }
+      .plaque button:focus-visible {
+        outline: 3px solid var(--candle);
+        outline-offset: 4px;
+      }
+      .plaque-details {
+        padding: 1.25rem;
       }
       .skip-link {
         position: absolute;
@@ -151,6 +211,13 @@
           </span>
         </p>
       </noscript>
+      <dialog class="plaque" id="plaque" aria-labelledby="plaque-title">
+        <header>
+          <h2 id="plaque-title"></h2>
+          <form method="dialog"><button>Close</button></form>
+        </header>
+        <div class="plaque-details"></div>
+      </dialog>
     </main>
     <script type="module" src="../src/museum.ts"></script>
   </body>
