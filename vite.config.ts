@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
 import { parseExhibits } from "./src/core/exhibit";
 import { parseProfile, renderProfileHeader } from "./src/core/profile";
+import { mainGallery } from "./src/main-gallery";
 
 const profilePath = fileURLToPath(new URL("./data/profile.json", import.meta.url));
 const exhibitsPath = fileURLToPath(new URL("./data/exhibits.json", import.meta.url));
@@ -66,6 +67,19 @@ function catalogueListing(): Plugin {
   };
 }
 
+function roomLayouts(): Plugin {
+  return {
+    name: "room-layouts",
+    buildStart() {
+      if (!mainGallery.ok) {
+        throw new Error(
+          `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
   build: {
@@ -74,5 +88,5 @@ export default defineConfig({
       input: { catalogue: catalogueEntry, museum: museumEntry },
     },
   },
-  plugins: [catalogueHeader(), catalogueListing()],
+  plugins: [catalogueHeader(), catalogueListing(), roomLayouts()],
 });
