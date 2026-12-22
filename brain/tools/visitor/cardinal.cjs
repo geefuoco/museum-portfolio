@@ -389,7 +389,7 @@ function walk(view, phase) {
   const planes = profile(p);
   if (view === 4) {
     for (const layer of Object.values(planes)) for (const row of layer) row.reverse();
-    // Preserve the asymmetric fringe and the D2 hair part on the left view.
+    // The left view has its own tuft. Its hair otherwise mirrors the right view.
     const d = drawing();
     copy(d, cell(4), 0, 28, "Head", fall[p]);
     planes.Head = d.planes.Head;

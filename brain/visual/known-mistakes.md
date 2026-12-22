@@ -9,6 +9,8 @@ For what good looks like, use `src/render/walk.png` (visitor), `src/render/stati
 - **Soft, muddy sprites.** Downsampled traces had about 30 colours, half-tone outlines and colour leaking past edges. Use a solid dark outline and a few flat shades per part. A high similarity score did not make them look good.
 - **Redrawing an approved design freehand.** The 30×48 redraw lost the concept's face and proportions. Fit the approved concept to a grid, then correct individual pixels.
 - **Swapping the character.** Do not bring back the blue hoodie, blue coat, courier or short, big-headed designs. The visitor is the taller guy in the ochre jacket.
+- **A diagonal streak in the left-facing hair.** Extra strokes painted a hair parting over the mirrored head and read as stray pixels. Keep hair in connected clumps, and compare the left and right heads side by side.
+- **Lone pixels in the hair.** One dark pixel touching no other dark pixel looks like an error. Fill it with the colour around it.
 - **Stray ink on the face.** A second dark row under the jaw read as a mark on the chin.
 
 ## Movement

@@ -139,3 +139,7 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-22 — The user deleted `archive/` and asked for the rest to be cleaned up. Removed superseded screenshots, the eight-direction sprite scripts and the M1 scripts. Kept 11 shots of the current visitor and room. Added [known mistakes](visual/known-mistakes.md).
 
 2026-12-22 — Redrew the legs in both side walks with fixed bone lengths and one rotating shoe. Compared the new sheet with the old one: only the side walks changed. Checked planted feet against floor marks and captured both directions in the gallery. The Aseprite round trip, 162 unit tests and 10 browser tests passed. Refreshed the recording and walk preview. The user approved the result.
+
+2026-12-22 — The user flagged a diagonal streak in the left-facing hair. Removed the parting strokes from `angles.json`, so the left hair mirrors the right and keeps its own tuft. Rebuilt D2 and the four-direction source. Only the left-facing frames changed. Refreshed the shots and recording.
+
+2026-12-22 — The user flagged a lone dark pixel in the hair. Filled it with brown in both side views, plus three like it in the front view. Rebuilt the sources and refreshed the shots and recording.
