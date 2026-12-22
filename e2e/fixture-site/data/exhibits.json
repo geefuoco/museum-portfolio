@@ -19,6 +19,7 @@
     "media": { "screenshot": "exhibits/screenshot.svg", "video": "exhibits/loop.webm" },
     "tech": ["TypeScript"],
     "painting": "exhibits/painting.svg",
-    "display": { "room": "main-gallery", "name": "east-pedestal" }
+    "display": { "room": "main-gallery", "name": "east-pedestal" },
+    "embed": "https://example.com/product/"
   }
 ]
