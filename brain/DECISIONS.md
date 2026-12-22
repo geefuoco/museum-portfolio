@@ -25,3 +25,25 @@ Appended. Each entry: date, decision, why, who decided.
 - **Open, for the user:** keep the Museum fully code-drawn, or allow hand-made or generated pixel-art sprites to match STYLE-REF more closely. Not decided. See `visual/iteration-3-review.md`.
 - **ADRs removed.** `docs/adr/` (0001 own engine and code-drawn pixels, 0002 static pages per Exhibit) is deleted because the ADRs were constraining the visual work and "poisoning the context". Useful, non-binding facts are kept in `context/former-adrs.md`. References in CLAUDE.md, `docs/agents/domain.md`, spec.md, art-direction and the eslint message are removed. Decisions now live only here. User decided, 2026-12-13.
 - **Art direction trimmed, not deleted.** Kept the world brief, reference workflow and lock rules (they describe the target look). Removed the prescriptive drawing rules (code-only, every pixel on a ramp, banded light, native resolution), now non-binding in `context/rendering-today.md`. Lock rule now: the reference wins, except light stays physically consistent. User: keep it if it makes sense; orchestrator judged which parts do. 2026-12-13.
+
+## 2026-12-15
+
+- **The target look is clean and crisp pixel art, for all the art.** A solid dark outline, a few flat shades per part and no colour bleeding past edges. Traces that stay soft or muddy are not good enough even when their SSIM is high. User decided.
+- **The Avatar is hand-drawn, not traced.** The trace could not be made crisp, and deriving poses from one trace detached the arm and distorted the face. User asked for crisp; orchestrator chose to hand-draw.
+- **Art comes from an image model plus deterministic cleanup, not from an LLM placing pixels or tracing STYLE-REF.** The user generates assets in the Gemini app (free), and `pixelize.mjs` converts them to patterns on our ramps, so lighting keeps working. This answers open question 4 (sprite images allowed): yes, as generated images converted to patterns. User approved ("go for it") after the research summary.
+
+## 2026-12-20
+
+- **Visitor art and motion.** The user chose [irbrandonl’s combat example](https://www.reddit.com/r/ClaudeGameDev/comments/1ynjpuw/feedback_for_my_in_game_visuals/) as the stronger quality reference. Use the [Heron demo](https://www.spriterelay.com/play/heron/) for pose construction and registration. The user rejected the current visitor and reopened the choice of art tools. The [iteration plan](visual/visitor-plan.md) keeps technical verification separate from visual acceptance.
+
+- **Visitor proportions.** The user liked the [ochre jacket concept](../references/lamplight/sprites/visitor-d1-concept.png) and prioritized a faithful likeness over keeping any specific grid. The [D1 sizes](visual/visitor-d1.md) are experiments. No final size, design or eye treatment is approved.
+
+- **A selected for the museum.** The user liked both D1 designs and chose the taller A. Keep the [archived pair](visual/visitor-d1.md) intact and work from a copy of A. Eye treatment and motion remain open.
+
+- **D2 to M1.** The user liked the [turnaround](../references/lamplight/visitor-d2.html) and asked to proceed with the up-left walk. Keep A's proportions and D2 likeness through the movement study.
+
+## 2026-12-22
+
+- The user retired diagonal walk artwork after M1C. Show four walks and idle. Any horizontal movement uses the corresponding profile, including diagonals. Preserve travel on both axes. See [four-direction notes](visual/visitor-four.md).
+
+- **Rejected art is deleted, not kept as bad examples.** A model that opens an outdated image may copy it. Lessons are kept as text in [known mistakes](visual/known-mistakes.md). This covers design B, the archived D1 pair, all retired walks and the old screenshots, and replaces the earlier note to keep the D1 pair. User decided.

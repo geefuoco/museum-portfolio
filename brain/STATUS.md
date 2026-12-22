@@ -1,6 +1,42 @@
 # Status
 
-Updated 2026-12-13.
+Updated 2026-12-22. Work continues on branch `station-gallery`; `stylized-pixel-renderer` was merged in PR 36.
+
+## Walkable station gallery
+
+**Open issue · Both side walks.** The user reports that the foot and ankle deform at the peak of the stride, making the motion look uncanny. The cuff overhang was addressed separately. [Resume with the side-walk review](visual/visitor-four.md#foot-and-ankle-deformation-at-peak-stride).
+
+**Four-direction visitor is in the gallery with the side-walk cuffs revised.** [Recording](shots/visitor-four-gallery.webm) · [Walks](shots/visitor-four-walk.gif) · [Idle](shots/visitor-four-idle.gif) · [Current notes](visual/visitor-four.md) · [Iteration plan](visual/visitor-plan.md). The user retired the eight-direction animation plan after M1C. Keep diagonal travel with left or right artwork.
+
+The [current source](../references/lamplight/sprites/visitor-four.aseprite), [walk viewer](../references/lamplight/walk.html) and [Aseprite workflow](visual/aseprite.md) use four rows. Each starts with twelve timed idle frames followed by eight walking poses. The visitor and room use 2× scale. The 48×80 anchor is (24, 76).
+
+- **What the visitor looks like now:** `src/render/walk.png`, and nothing else. Older characters, rooms, walk studies and their scripts were deleted on 2026-12-22. What was wrong with them is in [known mistakes](visual/known-mistakes.md).
+- Open /museum/ for the Canvas 2D diorama. Use arrows, WASD, click or tap. The earlier WebGL scene remains at /museum/?fixture.
+- Run node brain/tools/station.mjs with Node 24 to rebuild the lit gallery, the unlit floor strip and the foreground balcony in src/render/. The architecture, perspective floor, exhibits and lighting are in brain/tools/station/. Both sunlight passes share the pane geometry from src/core/sunlight.ts. The renderer projects the current pose into the unlit strip to cast a moving shadow.
+- Edit the layered source, save, then use `node brain/tools/walk.mjs` with Node 24 and Steam Aseprite to update src/render/walk.png and [the pose sheet](shots/station-walk.png).
+- Run `node brain/tools/aseprite/check.mjs` to check that the live PNG and proof match the Aseprite source. Run `node brain/tools/walk-review.mjs` with the dev server on port 5173 to record /tmp/museum-walk.webm. The [new recording](shots/visitor-four-gallery.webm) shows all four walks and diagonal travel.
+- src/core/gallery.ts bounds the floor in 640×360 coordinates. Canvas output is 1280×720. The room uses integer scaling when at least 2× fits. Smaller displays fit the viewport. Reduced motion keeps the lighting, idle pose and foreground still. Exhibits use simplified collision bounds. Interactive Displays, working exits and project paintings are deferred.
+- Verified with 162 unit tests, 10 browser tests, lint, typecheck, production build and the Aseprite export check.
+
+## Earlier (2026-12-15): user says the hand-drawn Avatar "isn't working"
+
+The renders are not improving. The user asked for research on free methods for high-quality, non-slop art with LLMs (findings in `visual/research-ai-art.md`), then said "go for it" on the Gemini pipeline.
+
+Pipeline state:
+
+- `brain/tools/pixelize.mjs`: turns a fake-pixel image (AI render, magenta background) into a crisp pattern snapped to our ramps. It detects the art-pixel grid, takes a majority vote per cell over a k-means palette, drops the background and can add an optional outline. `brain/tools/pixelize-selftest.mjs` blurs and JPEG-compresses a ~24x upscale of the Avatar and checks it is recovered: 21x40 exact grid, 615/615 on the right ramp, 569/615 on the exact shade. On STYLE-REF itself the grid has to be given (`--cell 2.1`) and the result is weak (hair merges into the parquet), which is why we need clean generated sources.
+- Prompts and steps for the user: `visual/gemini-prompts.md`. The free Gemini API has no image quota (2026), so the user generates in the Gemini app and saves the PNGs to `references/generated/<name>.png`.
+- The user then said they prefer the agent to work without their input. Local generation is set up (`visual/local-generation.md`): stable-diffusion.cpp on the CPU, with SDXL, the Pixel Art XL LoRA and the LCM LoRA, driven by `brain/tools/regen.mjs` (image to image from the current sprite at 8x, then pixelize). Results: not better than what we have (`shots/regen-before-after.png`). Next autonomous candidate: FLUX.2-klein-4B with a pixel-art LoRA. The Gemini-app route (`visual/gemini-prompts.md`) still stands if the user is willing.
+
+## Goal from the user (2026-12-15): clean, crisp art everywhere
+
+The user wants a clean, crisp pixel-art look for all the art, not just the Avatar: a solid dark outline, few flat shades per part, no colour leaking past edges, nothing soft or muddy. The traced props and room parts have the same soft, many-colour, half-tone-outline look the Avatar trace had. Start with the Avatar (done), then do the same cleanup on the other traced art.
+
+## Last finished: crisp hand-drawn Avatar (2026-12-15)
+
+The traced Avatar is replaced by hand-drawn pixel art in `src/core/avatar-art.ts` (17 materials, outline `ink` 2, blue `jacket` hoodie). There is a new test that every pose is closed in outline. Details are in the Avatar section of `visual/areas/traced.md`; the preview tool is `brain/tools/sprite.mjs`. Checks: typecheck, lint, 148 unit tests and 4 e2e pass (snapshot refreshed). Shots `avatar-crisp-2`, `avatar-crisp-room`.
+
+Next: apply the same approach to the traced props and room parts (`src/core/traced/`). Either hand-clean each trace into a few flat shades with a closed outline, or add a tracer pass that posterises to 2-3 shades per ramp and closes the outline.
 
 ## Last finished: iteration 3, 640x360 with 9-shade ramps
 
@@ -24,7 +60,7 @@ Every curiosity and furniture piece is a trace (`src/core/traced/`), each kept o
 
 ## Next candidates
 
-1. **Tracer upgrades (done 2026-12-14, uncommitted, tracer agent)**: new `trace.mjs` flags (holes, patch, mirror, fringe, outline, fill, auto-trim, save-config), a reproducible script per trace in `tools/traces/`, re-traced stanchion, armillary, pedestal, fern. Results and rejected variants in `visual/areas/traced.md`; final shot `shots/tracer-3.png`.
+1. **Tracer upgrades (done 2026-12-14, tracer agent)**: new `trace.mjs` flags (holes, patch, mirror, fringe, outline, fill, auto-trim, save-config), a reproducible script per trace in `tools/traces/`, re-traced stanchion, armillary, pedestal, fern. Results and rejected variants in `visual/areas/traced.md`; final shot `shots/tracer-3.png`.
 2. **Trace more of the room (done 2026-12-14: arch, window, wainscot, parquet, rim, Avatar front pose; coarse diff 6)**: arch, windows, wainscot panel, parquet block, room rim; and the Avatar from the reference's blue-hoodie boy (keep walk animation in mind).
 3. **Baked light**: traced objects carry the reference's light; check they still look right if lighting changes (night, other rooms).
 4. Open user questions above still stand (what reads off, how they view it, close-up references, sprites).
