@@ -7,6 +7,7 @@ import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
 import { renderSiteFooter } from "./src/core/site-footer";
 import { parseProfile, renderProfile } from "./src/core/profile";
+import { mainGallery } from "./src/main-gallery";
 
 const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -111,6 +112,19 @@ function exhibitPages(): Plugin {
   };
 }
 
+function roomLayouts(): Plugin {
+  return {
+    name: "room-layouts",
+    buildStart() {
+      if (!mainGallery.ok) {
+        throw new Error(
+          `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
+        );
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
   publicDir,
@@ -120,5 +134,5 @@ export default defineConfig({
       input: { catalogue: catalogueEntry, museum: museumEntry },
     },
   },
-  plugins: [catalogueHeader(), catalogueListing(), exhibitPages()],
+  plugins: [catalogueHeader(), catalogueListing(), exhibitPages(), roomLayouts()],
 });
