@@ -5,7 +5,9 @@ import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
 import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
+import { resolveDisplays } from "./src/core/placement";
 import { parseProfile, renderProfileHeader } from "./src/core/profile";
+import type { Room } from "./src/core/room";
 import { mainGallery } from "./src/main-gallery";
 
 const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
@@ -27,12 +29,25 @@ function isFile(path: string): boolean {
   }
 }
 
+function readRooms(): Room[] {
+  if (!mainGallery.ok) {
+    throw new Error(
+      `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
+    );
+  }
+  return [mainGallery.room];
+}
+
 function readExhibits(): Exhibit[] {
   const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
     isFile(join(publicDir, path)),
   );
   if (!result.ok) {
     throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
+  }
+  const placement = resolveDisplays(result.exhibits, readRooms());
+  if (!placement.ok) {
+    throw new Error(`Invalid placement in data/exhibits.json:\n${placement.errors.join("\n")}`);
   }
   return result.exhibits;
 }
@@ -106,11 +121,7 @@ function roomLayouts(): Plugin {
   return {
     name: "room-layouts",
     buildStart() {
-      if (!mainGallery.ok) {
-        throw new Error(
-          `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
-        );
-      }
+      readRooms();
     },
   };
 }
