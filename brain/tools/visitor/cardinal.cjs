@@ -28,61 +28,141 @@ function rest(view, i) {
   return d.planes;
 }
 
-// Row centres for contact, weight, passing and lift. Second half is the other foot.
-// Each boot is planted for two full drawings and rolls over the toe before leaving.
+// Contact, weight, passing, heel off, push, tuck, swing, reach. Second half of
+// the cycle is the other foot.
 const fall = [0, 1, 0, -1, 0, 1, 0, -1];
-const shin = [
-  [24, 29, 34, 65],
-  [24, 28, 28, 65],
-  [23, 23, 22, 65],
-  [22, 20, 16, 64],
-  [22, 18, 11, 62],
-  [22, 19, 11, 60],
-  [24, 26, 19, 60],
-  [24, 29, 28, 62],
-];
-const boots = [
-  // Heel, flat, roll, toe, swing.
-  "......####/.#####wwww#/#wwwwTTwww#/#wwwwww+++#/#www++++##./#++++###.../#####......",
-  ".#######.../.#wwTTw###./.#wwwwwwww##/#wwwwwTTwww#/#wwwwwwwwww#/#++++++++++#/############",
-  ".######...../#wwTTww#..../#wwwwww###../#wwwwwTTww##/#++wwwwwwww#/.##++++++++#/...#########",
-  "..####...../.#wTTw#..../#wwwww#..../#wwwwww#.../#++wwTTw#../.##++wwww#./...##+www#./.....#+++#./......###..",
-  "...####..../..#wTTw#.../.#wwwww#.../#wwwwww#.../#++wwwTT#../.##+wwww#../...#+wwww#./....#+www#./.....#+++#./......###..",
-  "..#####..../.#wTTww#.../#wwwwww#.../#wwwwwTT##./#++wwwwwww#/.##++++www#/...####+++#/.......###.",
-];
-// The rolled hem follows the shin into the boot. The upper edge stays inside
-// the trouser silhouette, even on the steep angle as the rear heel lifts.
-const heelHem = "#bDDD###/####CCC#/#CCCCCC#/.#######";
-const flatHem = "########/#CCCCCC#/#CCCCCC#/########";
-const rollHem = ".########/#CCCCCC#/#CCCCCC#/########";
-const swingHem = "..####DD#/..#CC###/..#CCCC#/..######";
-const hems = [heelHem, flatHem, flatHem, rollHem, swingHem, swingHem, swingHem, flatHem];
-
 const centre = (a, b, step, total) => Math.round(a + ((b - a) * step) / total);
+
+// One leg for the whole profile cycle: fixed thigh, shin and shoe. Only the
+// joints turn. Coordinates are pixel edges, so the floor is the edge below row 71.
+const BONE = 12.2;
+const FLOOR = 72;
+// Shoe outline from the heel's lower corner, with y up. It matches the D2 shoe.
+const SHOE = [
+  [0, 0],
+  [12.4, 0],
+  [13, 0.8],
+  [13, 3],
+  [10.4, 4.4],
+  [8.2, 6],
+  [1, 6],
+  [0, 4],
+];
+const ANKLE = [4.6, 5.6];
+// The toes stay down while the heel starts to rise.
+const BALL = 8.5;
+// pitch is positive with the heel up. pin holds a point of the sole on the floor,
+// six columns farther back each drawing. air places the ankle during the swing.
+const steps = [
+  { pitch: -15, pin: [0, 30], hip: 0.6 },
+  { pitch: 0, pin: [0, 24], hip: 0.5 },
+  { pitch: 0, pin: [0, 18], hip: 0 },
+  { pitch: 18, pin: [BALL, 12 + BALL], hip: -0.5, flat: true },
+  { pitch: 39, pin: [12.6, 18], hip: 0.3 },
+  { pitch: 50, air: [14.8, 61.2], hip: 0.3 },
+  { pitch: 28, air: [22.6, 62], hip: 0 },
+  { pitch: 0, air: [30.6, 64], hip: 0.5 },
+];
+function turn([x, y], degrees) {
+  const r = (degrees * Math.PI) / 180;
+  return [x * Math.cos(r) + y * Math.sin(r), x * Math.sin(r) - y * Math.cos(r)];
+}
+function pose(p) {
+  const { pitch, pin, air, hip: sway, flat } = steps[p];
+  const reach = turn(ANKLE, pitch);
+  const from = pin && turn([pin[0], 0], pitch);
+  const ankle = air ?? [pin[1] - from[0] + reach[0], FLOOR - from[1] + reach[1]];
+  const hip = [24 + sway, 42.6 + fall[p]];
+  const dx = ankle[0] - hip[0],
+    dy = ankle[1] - hip[1],
+    span = Math.hypot(dx, dy);
+  if (span > 2 * BONE) throw Error(`Leg stretches at pose ${p}: ${span}`);
+  const bend = Math.sqrt(BONE ** 2 - (span / 2) ** 2);
+  const knee = [
+    (hip[0] + ankle[0]) / 2 + (dy / span) * bend,
+    (hip[1] + ankle[1]) / 2 - (dx / span) * bend,
+  ];
+  const heel = [ankle[0] - reach[0], ankle[1] - reach[1]];
+  return { hip, knee, ankle, heel, pitch, toes: flat && pin[1] - pin[0] };
+}
+function inside(shape, x, y) {
+  let hit = false;
+  for (const [i, [ax, ay]] of shape.entries()) {
+    const [bx, by] = shape.at(i - 1);
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit;
+  }
+  return hit;
+}
+// Fill a pixel when at least half of it is covered, then ink the inner edge.
+function raster(covers) {
+  const out = Array.from({ length: 80 }, () => Array(48).fill(false));
+  for (let y = 36; y < 76; y++)
+    for (let x = 0; x < 48; x++) {
+      let n = 0;
+      for (let j = 0; j < 6; j++)
+        for (let i = 0; i < 6; i++) if (covers(x + (i + 0.5) / 6, y + (j + 0.5) / 6)) n++;
+      out[y][x] = n >= 18;
+    }
+  // Drop single pixels that poke out of a knee, heel or toe.
+  return out.map((row, y) =>
+    row.map(
+      (on, x) =>
+        on && [out[y - 1]?.[x], out[y + 1]?.[x], row[x - 1], row[x + 1]].filter(Boolean).length > 1,
+    ),
+  );
+}
+const edge = (m, x, y) => !m[y - 1]?.[x] || !m[y + 1]?.[x] || !m[y][x - 1] || !m[y][x + 1];
+function along([ax, ay], [bx, by], x, y) {
+  const l = Math.hypot(bx - ax, by - ay),
+    ux = (bx - ax) / l,
+    uy = (by - ay) / l;
+  return [(x - ax) * ux + (y - ay) * uy, (x - ax) * uy - (y - ay) * ux, l];
+}
 function profileLeg(d, p, near) {
   const side = near ? "Left" : "Right",
     leg = side + " leg",
     shoe = side + " shoe";
-  const [hip, knee, ankle, bottom] = shin[p];
-  const y0 = 43 + fall[p],
-    bend = [54, 55, 55, 54, 53, 52, 51, 52][p];
-  for (let y = y0; y < bottom - 3; y++) {
-    const x =
-      y <= bend
-        ? centre(hip, knee, y - y0, bend - y0)
-        : centre(knee, ankle, y - bend, bottom - 2 - bend);
-    const w = y < bend - 1 || (y > bend && p === 5) ? 5 : 4;
-    d.band(leg, y, x - w, x + 3, near ? 11 : 12);
-    if (near) {
-      d.line(leg, y, x - w + 1, x - w + (y <= bend ? 2 : 1), 12);
-      if (y === bend || y === bend + 1) d.line(leg, y, x - 2, x - 1, 12);
+  const { hip, knee, ankle, heel, pitch, toes } = pose(p);
+  // Shoe coordinates, with y up, for a point on the cel.
+  const local = (x, y) => {
+    if (toes && x - toes > BALL) return [x - toes, FLOOR - y];
+    const [u, v] = turn([x - heel[0], heel[1] - y], -pitch);
+    return [u, -v];
+  };
+  const level = Math.abs(ankle[0] - knee[0]) < 0.4 * (ankle[1] - knee[1]);
+  const cloth = raster((x, y) => {
+    const [t, w, l] = along(hip, knee, x, y);
+    if (t >= -1 && t <= l && Math.abs(w) <= 4.5) return true;
+    const [u, v, m] = along(knee, ankle, x, y);
+    const end = level ? y <= ankle[1] - 0.4 : u <= m - 0.4;
+    if (u >= 0 && end && Math.abs(v) <= 4.2) return true;
+    return Math.hypot(x - knee[0], y - knee[1]) <= 4;
+  });
+  const sole = raster((x, y) => inside(SHOE, ...local(x, y)));
+  for (let y = 36; y < 76; y++)
+    for (let x = 0; x < 48; x++) {
+      if (sole[y][x]) {
+        const [u, v] = local(x + 0.5, y + 0.5);
+        const lace = u > 5 && u < 9.7 && Math.abs(v - 4.5 + (u - 6) * 0.45) < 0.62;
+        const c = edge(sole, x, y) ? 1 : v < 2 ? (near ? 15 : 8) : lace ? (near ? 9 : 10) : 14;
+        d.dot(shoe, x, y, c);
+      }
+      if (!cloth[y][x]) continue;
+      const [u, v, m] = along(knee, ankle, x + 0.5, y + 0.5);
+      // A nearly upright shin keeps a level hem. A leaning one turns it square to the shin.
+      const cuff = level ? ankle[1] - 0.4 - y - 0.5 : m - 0.4 - u;
+      const hem = u > 4 && cuff < 4;
+      if (hem) {
+        const c = edge(cloth, x, y) || cuff > 3 || cuff < 1 ? 1 : near ? 13 : 11;
+        d.dot(shoe, x, y, c);
+        continue;
+      }
+      const [, w] = along(hip, knee, x + 0.5, y + 0.5);
+      const back = u > 0 ? v : w;
+      const crease = near && Math.abs(u) < 1 && back < 1;
+      const c = edge(cloth, x, y) ? 1 : !near || back < -1.8 || crease ? 12 : 11;
+      d.dot(leg, x, y, c);
     }
-  }
-  const toe = [0, 1, 1, 2, 4, 4, 3, 5][p];
-  const hem = near ? hems[p] : hems[p].replaceAll("D", "b").replaceAll("C", "D");
-  d.stamp(shoe, ankle - 4, bottom - 3, hem);
-  const stamp = near ? boots[toe] : boots[toe].replaceAll("T", "t").replaceAll("+", "x");
-  d.stamp(shoe, ankle - 4, bottom, stamp);
 }
 
 // Profile: arms swing from under the shoulder seam, elbows lead the cuffs.
@@ -103,6 +183,11 @@ function profileArm(d, p, near) {
     hand = side + " hand";
   let [shoulder, elbow, wrist, cuff] = sleeve[p];
   const offset = near ? 0 : 2;
+  // Keep part of the far hand in view as it clears the front thigh.
+  if (!near && (p === 3 || p === 6)) {
+    elbow += 1;
+    wrist += p === 3 ? 3 : 4;
+  }
   const dy = fall[p],
     tilt = Math.sign(wrist - elbow);
   for (let y = 30; y <= cuff; y++) {
@@ -149,7 +234,6 @@ function profile(p) {
   profileLeg(d, p, true);
   profileArm(d, (p + 4) % 8, false);
   profileArm(d, p, true);
-  if (p === 3 || p === 7) d.dot(p === 3 ? "Left leg" : "Right leg", 15, 51, 1);
   return d.planes;
 }
 

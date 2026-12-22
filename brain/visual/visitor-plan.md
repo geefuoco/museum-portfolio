@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**Next priority · Left and right walks.** Investigate the [foot and ankle deformation at peak stride](visitor-four.md#foot-and-ankle-deformation-at-peak-stride). Both directions remain open after the cuff correction.
+**Done · Left and right walks.** The user approved the redraw on 2026-12-22. See [what changed](visitor-four.md#foot-and-ankle-deformation-at-peak-stride).
 
 The user wants an original casual chibi guy visiting a museum. They prefer the quality of art **and animation** in [the first combat post](https://www.reddit.com/r/ClaudeGameDev/comments/1ynjpuw/feedback_for_my_in_game_visuals/). The [Heron post](https://www.reddit.com/r/ClaudeGameDev/comments/1ypas27/building_a_304frame_8direction_pixelart_character/) informs how to construct and review poses. Keep our own character, outfit and gestures. Read [evidence and limits](visitor-sources.md) before choosing tools.
 

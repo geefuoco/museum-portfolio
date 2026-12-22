@@ -4,7 +4,7 @@ Updated 2026-12-22. Work continues on branch `station-gallery`; `stylized-pixel-
 
 ## Walkable station gallery
 
-**Open issue · Both side walks.** The user reports that the foot and ankle deform at the peak of the stride, making the motion look uncanny. The cuff overhang was addressed separately. [Resume with the side-walk review](visual/visitor-four.md#foot-and-ankle-deformation-at-peak-stride).
+**Approved · Both side walks.** The legs were redrawn on 2026-12-22 to fix the foot and ankle deforming at peak stride. [What changed](visual/visitor-four.md#foot-and-ankle-deformation-at-peak-stride).
 
 **Four-direction visitor is in the gallery with the side-walk cuffs revised.** [Recording](shots/visitor-four-gallery.webm) · [Walks](shots/visitor-four-walk.gif) · [Idle](shots/visitor-four-idle.gif) · [Current notes](visual/visitor-four.md) · [Iteration plan](visual/visitor-plan.md). The user retired the eight-direction animation plan after M1C. Keep diagonal travel with left or right artwork.
 

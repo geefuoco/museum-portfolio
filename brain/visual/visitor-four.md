@@ -6,9 +6,12 @@
 
 ## Foot and ankle deformation at peak stride
 
-The user reports that the foot and ankle visibly deform at peak stride in both the left and right walks. The cuff overhang was corrected in the previous pass. The exact frames and cause of this remaining distortion are unconfirmed.
+**Fixed on 2026-12-22 and approved by the user.** Each pose used a separately drawn shoe. It was 12 pixels long when planted and 8 or 9 at push-off, and the cuff and shin shrank with it. The rear ankle also stayed at the same column for two drawings, then jumped eight.
 
-In the [walk viewer](../../references/lamplight/walk.html), disable Travel and step through both profiles with onion skin. Compare the poses before, during and after each peak, including the loop boundary. Track the heel, toe and ankle against the shin on both legs. Check whether the shoe changes shape or the ankle shifts away from the shin as the foot rotates. Confirm any correction at normal speed in the gallery.
+- The side leg in [cardinal.cjs](../tools/visitor/cardinal.cjs) is now one thigh, one shin and one shoe of fixed size. Only the joints turn. The shoe outline follows the standing D2 shoe. `steps` holds the shoe pitch and floor point for each pose, and the build fails if a leg would have to stretch.
+- The heel, sole and toe hold their floor position from heel strike to push-off. The toes stay flat as the heel starts to rise.
+- A nearly upright shin has a level cuff. A leaning shin turns the cuff with it. The far hand stays partly in view as it clears the front thigh.
+- To adjust the walk, change the numbers in `steps` rather than painting a new shoe. Front, back and idle drawings did not change.
 
 ## Motion
 
@@ -16,7 +19,7 @@ I inspected the public WALK and IDLE previews on the right of [ZeggyGames’ tem
 
 - The four resting views match D2 columns 1, 3, 5 and 7 exactly. The head keeps its asymmetry when switching profiles. Cells are 48×80, with feet at (24, 76) and 2× display scale. Idle is a 4.4 second sequence of timed holds, including repeats. Shoulders rise first, the head follows by one native pixel, then a short blink on the way back to rest. The rear view has no eye changes. The shoes stay fixed. Reduced motion uses the first pose.
 - The walking rows share right-foot contact, load, pass and reach, then repeat with the other foot. One stride covers 48 ground units at 56 units per second. The gallery advances by distance. Aseprite rounds to 107 ms per drawing and GIFs round to 110 ms. The gallery recording shows the actual game cadence.
-- The first side pass cramped the recovering shin between knee and cuff. Moved the knee higher, redrew the cuff angle and gave the heel, planted sole, roll and toe their own shapes. The sleeve starts under the shoulder and the elbow leads the wrist. Front and rear have separate shoe depths, palms and sleeve overlap. A single pixel of lateral shift carries the upper body toward the planted leg. The renderer adds no bounce. Offset the left and up rows by half a cycle so turns keep the same leading foot.
+- The sleeve starts under the shoulder and the elbow leads the wrist. Front and rear have separate shoe depths, palms and sleeve overlap. A single pixel of lateral shift carries the upper body toward the planted leg. The renderer adds no bounce. Offset the left and up rows by half a cycle so turns keep the same leading foot.
 - Horizontal displacement always wins for facing. This includes steep click paths with only a little horizontal travel. The original normalized keyboard and waypoint movement still uses both coordinates. The profile is a visual convention on diagonals, so it cannot depict exact foot contact along the depth axis. Watch that tradeoff at ordinary speed before revisiting it.
 
 ## Reproduction and review

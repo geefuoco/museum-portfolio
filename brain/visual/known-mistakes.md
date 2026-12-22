@@ -4,10 +4,6 @@ What the user rejected or flagged, in words. The images were deleted on purpose:
 
 For what good looks like, use `src/render/walk.png` (visitor), `src/render/station-gallery.png` (room) and `references/STYLE-REF.jpeg` (style target).
 
-## Still open
-
-- **Side walks:** the foot and ankle deform at peak stride. See [the review steps](visitor-four.md#foot-and-ankle-deformation-at-peak-stride).
-
 ## Look
 
 - **Soft, muddy sprites.** Downsampled traces had about 30 colours, half-tone outlines and colour leaking past edges. Use a solid dark outline and a few flat shades per part. A high similarity score did not make them look good.
@@ -22,6 +18,7 @@ For what good looks like, use `src/render/walk.png` (visitor), `src/render/stati
 - **Hands popping in and out.** Move the wrist gradually behind the body. Do not show both hands outside the coat on every pose.
 - **A second arm sticking out in profile.** Hide the far arm behind the jacket at rest.
 - **Flat airborne boots and pointed knees.** Draw knee, shin, cuff and shoe together, and pitch the shoe through the swing.
+- **A different shoe in every pose.** Separately drawn shoes changed size, so the foot seemed to melt at peak stride. Rotate one shoe of fixed size and keep it locked to the floor while planted.
 - **Trouser cuffs as tilted rectangles.** Shape the cuff to the ankle angle in each pose.
 - **Floating or birdlike heads.** Keep the head registered to the collar. One sprite pixel of sideways drift is visible at game size.
 - **Diagonal walk drawings.** Three attempts looked artificial and the user retired them. Diagonal travel uses the left or right walk.

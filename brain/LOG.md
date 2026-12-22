@@ -137,3 +137,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-22 — The user asked for outdated reference images to be purged or archived so models do not mistake them for current art. Moved 60 superseded files from `references/lamplight/` to `archive/lamplight/` and repointed links. Kept the current visitor source, its D1 A and D2 inputs, the walk viewer and STYLE-REF. The Aseprite check now uses visitor-four instead of up-left.
 
 2026-12-22 — The user deleted `archive/` and asked for the rest to be cleaned up. Removed superseded screenshots, the eight-direction sprite scripts and the M1 scripts. Kept 11 shots of the current visitor and room. Added [known mistakes](visual/known-mistakes.md).
+
+2026-12-22 — Redrew the legs in both side walks with fixed bone lengths and one rotating shoe. Compared the new sheet with the old one: only the side walks changed. Checked planted feet against floor marks and captured both directions in the gallery. The Aseprite round trip, 162 unit tests and 10 browser tests passed. Refreshed the recording and walk preview. The user approved the result.
