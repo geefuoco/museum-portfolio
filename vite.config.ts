@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
 import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
+import { checkPainting } from "./src/core/painting";
 import { renderSiteFooter } from "./src/core/site-footer";
 import { parseProfile, renderProfile } from "./src/core/profile";
 import { resolveDisplays } from "./src/core/placement";
@@ -48,6 +49,14 @@ function readExhibits(): Exhibit[] {
   if (!result.ok) {
     throw new Error(
       `Invalid exhibits in ${relative(root, exhibitsPath)}:\n${result.errors.join("\n")}`,
+    );
+  }
+  const paintingErrors = result.exhibits.flatMap(({ id, painting }) =>
+    checkPainting(id, readFileSync(join(publicDir, painting))),
+  );
+  if (paintingErrors.length > 0) {
+    throw new Error(
+      `Invalid paintings in ${relative(root, exhibitsPath)}:\n${paintingErrors.join("\n")}`,
     );
   }
   const placement = resolveDisplays(result.exhibits, readRooms());

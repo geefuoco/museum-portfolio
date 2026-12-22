@@ -1,0 +1,20 @@
+[
+  {
+    "id": "lone-exhibit",
+    "title": "Lone Exhibit",
+    "tagline": "The only Exhibit in the Room.",
+    "description": "The Display across from it is empty.",
+    "links": {
+      "repo": "https://github.com/example/lone-exhibit"
+    },
+    "media": {
+      "screenshot": "exhibits/screenshot.svg"
+    },
+    "tech": ["TypeScript"],
+    "painting": "exhibits/painting.png",
+    "display": {
+      "room": "main-gallery",
+      "name": "east-pedestal"
+    }
+  }
+]

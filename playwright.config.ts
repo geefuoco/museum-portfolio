@@ -14,7 +14,7 @@ export default defineConfig({
     },
     {
       command:
-        "npx vite build --outDir node_modules/.fixture-site && npx vite preview node_modules --outDir .fixture-site --port 4174 --strictPort",
+        "npx vite build --outDir node_modules/.fixture-site && SITE_CONTENT=e2e/one-display-site npx vite build --outDir node_modules/.fixture-site/one-display && npx vite preview node_modules --outDir .fixture-site --port 4174 --strictPort",
       env: { SITE_CONTENT: "e2e/fixture-site" },
       url: "http://localhost:4174/",
       reuseExistingServer: !process.env.CI,

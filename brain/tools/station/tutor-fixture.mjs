@@ -1,5 +1,5 @@
 import { box, dot, line, oval, poly, ink } from "./pixels.mjs";
-export const tutorGlow = [[586, 116, 26, 30, 0x3f8fd0, 0.16]];
+export const tutorGlow = () => [[23, 116, 26, 30, 0x3f8fd0, 0.16]];
 const size = 5;
 const depth = 3;
 const sprite = [
@@ -19,6 +19,19 @@ const sprite = [
   "....KK.KK....",
 ];
 const finished = [13, 13, 7, 7, 7, 8, 8, 9, 10, 12, 13, 13, 13, 13];
+const nextBlock = 5;
+const touching = [-2, 2];
+const resting = [0, 0];
+const steps = [
+  { tip: resting, placed: false },
+  { tip: touching, placed: false },
+  { tip: touching, placed: true },
+  { tip: resting, placed: true },
+  { tip: resting, placed: true },
+  { tip: resting, placed: true },
+  { tip: touching, placed: true },
+  { tip: touching, placed: false },
+];
 const paints = {
   K: [0x5a1230, 0x7e2040, 0x2e0a1c],
   D: [0xae1c3c, 0xc83048, 0x7a1230],
@@ -45,11 +58,11 @@ function face(x, y, [base, light, low]) {
 function shell(x, y) {
   for (let i = 0; i <= depth; i++) box(x + i - 1, y - i - 1, size + 2, size + 2, ink);
 }
-function cells(left, top, wanted, action) {
+function cells(left, top, placed, wanted, action) {
   sprite.forEach((row, j) => {
+    const built = finished[j] + Number(placed && j === nextBlock);
     for (let i = row.length - 1; i >= 0; i--)
-      if (row[i] !== "." && i < finished[j] === wanted)
-        action(left + i * size, top + j * size, row[i]);
+      if (row[i] !== "." && i < built === wanted) action(left + i * size, top + j * size, row[i]);
   });
 }
 function guide(x, y, kind) {
@@ -73,20 +86,21 @@ function loose(x, y, [base, light, low]) {
   sides(x, y, [base, light, low]);
   box(x, y, size, size, base);
 }
-export function tutorFixture(cx) {
+export function tutorFixture(cx, frame) {
+  const { tip, placed } = steps[frame];
   const left = cx - 32;
   const top = 88;
   oval(cx, 158, 38, 2, 0x161019);
-  cells(left, top, false, guide);
-  cells(left, top, true, shell);
-  cells(left, top, true, (x, y, kind) => sides(x, y, paints[kind]));
-  cells(left, top, true, (x, y, kind) => face(x, y, paints[kind]));
-  pencil(left + 45, 114);
+  cells(left, top, placed, false, guide);
+  cells(left, top, placed, true, shell);
+  cells(left, top, placed, true, (x, y, kind) => sides(x, y, paints[kind]));
+  cells(left, top, placed, true, (x, y, kind) => face(x, y, paints[kind]));
+  pencil(left + 45 + tip[0], 114 + tip[1]);
   for (const [x, y, kind] of [
-    [520, 153, "H"],
-    [530, 154, "R"],
-    [588, 154, "D"],
-    [598, 153, "K"],
+    [-43, 153, "H"],
+    [-33, 154, "R"],
+    [25, 154, "D"],
+    [35, 153, "K"],
   ])
-    loose(x, y, paints[kind]);
+    loose(cx + x, y, paints[kind]);
 }

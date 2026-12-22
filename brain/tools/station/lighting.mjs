@@ -1,7 +1,5 @@
 import { pixels, width, height } from "./pixels.mjs";
 import { region, grain, hash, blend, add, halo, clamp, rgb } from "./materials.mjs";
-import { lifeGlow } from "./life-fixture.mjs";
-import { tutorGlow } from "./tutor-fixture.mjs";
 import { sunlight, SUN } from "../../../src/core/sunlight.ts";
 
 const span = (t, w) => Math.exp(-((t / w) ** 2));
@@ -21,7 +19,7 @@ function sunlightOnStone() {
     return add(c, 0xffab52, value * (0.2 + (c >> 16) / 236));
   });
 }
-export function backdrop(daylightOn) {
+export function backdrop(daylightOn, displays) {
   region(0, 0, width, height, (x, y, c) => {
     const center = span(x - 320, 220);
     const window = span(Math.abs(x - 320) - 168, 58);
@@ -46,7 +44,7 @@ export function backdrop(daylightOn) {
     halo(x, 42, 56, 61, 0xf07c25, 0.22);
     halo(x, 42, 23, 30, 0xff9d31, 0.55);
   }
-  for (const x of [77, 563]) {
+  for (const { cx: x } of displays) {
     shadow(x, 199, 74, 22, 0.91);
     shadow(x, 202, 57, 9, 0.95);
     for (const i of [-48, 48]) shadow(x + i, 209, 15, 6, 0.93);
@@ -93,7 +91,7 @@ export function decorate(paint, front = false) {
     return c;
   });
 }
-export function atmosphere() {
+export function atmosphere(displays) {
   for (const x of [152, 487]) {
     region(x - 60, 0, 185, 243, (i, j, c) => {
       const u = i - x;
@@ -108,7 +106,8 @@ export function atmosphere() {
   }
   halo(585, 265, 74, 74, 0xff9122, 0.24);
   halo(586, 265, 30, 24, 0xffb137, 0.41);
-  for (const glow of [...lifeGlow, ...tutorGlow]) halo(...glow);
+  for (const { cx, piece, frame } of displays)
+    for (const [dx, ...glow] of piece?.glow(frame) ?? []) halo(cx + dx, ...glow);
   region(0, 0, width, height, (x, y, c) => {
     const xEdge = Math.abs(x - 320) / 320,
       yEdge = Math.abs(y - 185) / 183;
