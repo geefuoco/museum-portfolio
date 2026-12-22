@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const GPU_ROUNDING_TOLERANCE = { maxDiffPixelRatio: 0.005 };
 
@@ -215,4 +215,51 @@ test("idle breath moves the visitor's head while the soles stay planted", async 
   expect((await sample()).shoes).toEqual(rest.shoes);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(async () => (await sample()).head).toEqual(rest.head);
+});
+
+test.describe("with an Exhibit only on the east pedestal", () => {
+  const eastPiece = { x: 1050, y: 240, width: 152, height: 76 };
+
+  async function sample(page: Page, area: typeof eastPiece) {
+    return page.locator("#museum").evaluate((el, { x, y, width, height }) => {
+      const ctx = el instanceof HTMLCanvasElement && el.getContext("2d");
+      if (!ctx) throw Error("Missing gallery");
+      return Array.from(ctx.getImageData(x, y, width, height).data);
+    }, area);
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("http://localhost:4174/one-display/museum/");
+    await expect(page.locator("#museum")).toHaveAttribute("data-ready", "true");
+    await page.addStyleTag({ content: "#walk-hint { display: none }" });
+  });
+
+  test("the empty Display is not drawn", async ({ page }) => {
+    await expect(page.locator("#museum")).toHaveScreenshot("empty-display.png", {
+      maxDiffPixels: 150,
+    });
+  });
+
+  test("the Avatar walks through the place of the empty Display", async ({ page }) => {
+    const canvas = page.locator("#museum");
+    await page.keyboard.down("w");
+    await expect
+      .poll(async () => Number((await canvas.getAttribute("data-y")) ?? NaN))
+      .toBeLessThan(205);
+    await page.keyboard.up("w");
+    await page.keyboard.down("a");
+    await expect(canvas).toHaveAttribute("data-x", "34", { timeout: 10_000 });
+    await expect(canvas).toHaveAttribute("data-display", "");
+  });
+
+  test("the piece loops, and rests on its first frame under reduced motion", async ({ page }) => {
+    const still = await sample(page, eastPiece);
+    await page.waitForTimeout(1000);
+    expect(await sample(page, eastPiece)).toEqual(still);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(() => sample(page, eastPiece)).not.toEqual(still);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => sample(page, eastPiece)).toEqual(still);
+  });
 });

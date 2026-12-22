@@ -5,9 +5,13 @@ export interface NamedArea {
   area: Rect;
 }
 
+export interface Obstacle extends Rect {
+  display?: string;
+}
+
 export interface Room {
   id: string;
-  collision: Rect[];
+  collision: Obstacle[];
   doors: NamedArea[];
   displays: NamedArea[];
 }
@@ -19,12 +23,11 @@ export function loadRoom(id: string, input: unknown): RoomResult {
     return { ok: false, errors: ["Room Layout must be a Tiled map with a list of layers"] };
   }
   const errors: string[] = [];
-  const room = {
-    id,
-    collision: readLayer(input.layers, "collision", errors).map(({ area }) => area),
-    doors: readNamedLayer(input.layers, "doors", errors),
-    displays: readNamedLayer(input.layers, "displays", errors),
-  };
+  const obstacles = readLayer(input.layers, "collision", errors);
+  const doors = readNamedLayer(input.layers, "doors", errors);
+  const displays = readNamedLayer(input.layers, "displays", errors);
+  const collision = obstacles.map((obstacle) => readObstacle(obstacle, displays, errors));
+  const room = { id, collision, doors, displays };
   return errors.length > 0 ? { ok: false, errors } : { ok: true, room };
 }
 
@@ -53,8 +56,28 @@ function readLayer(layers: unknown[], name: string, errors: string[]) {
       return [];
     }
     const { x, y, width, height } = object;
-    return [{ position: index + 1, name: object.name, area: { x, y, width, height } }];
+    const area = { x, y, width, height };
+    return [{ position: index + 1, name: object.name, area, properties: object.properties }];
   });
+}
+
+function readObstacle(
+  { position, area, properties }: ReturnType<typeof readLayer>[number],
+  displays: NamedArea[],
+  errors: string[],
+): Obstacle {
+  const property = Array.isArray(properties)
+    ? properties.filter(isObject).find(({ name }) => name === "display")
+    : undefined;
+  if (!property) return area;
+  const display = displays.find(({ name }) => name === property.value);
+  if (!display) {
+    errors.push(
+      `Room Layout layer "collision" object #${position} belongs to Display ${JSON.stringify(property.value)}, but there is no such Display`,
+    );
+    return area;
+  }
+  return { ...area, display: display.name };
 }
 
 function readNamedLayer(layers: unknown[], layer: string, errors: string[]): NamedArea[] {
@@ -75,7 +98,7 @@ function readNamedLayer(layers: unknown[], layer: string, errors: string[]): Nam
   });
 }
 
-function isRectangle(value: unknown): value is Rect & { name: unknown } {
+function isRectangle(value: unknown): value is Rect & { name: unknown; properties?: unknown } {
   return (
     isObject(value) &&
     [value.x, value.y, value.width, value.height].every(Number.isFinite) &&

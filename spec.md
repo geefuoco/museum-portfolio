@@ -147,7 +147,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - `tech`: a list of technologies.
   - `links`: `repo`, plus an optional `live`.
   - `media`: `screenshot`, plus an optional `video` (short, muted, looping WebM or MP4).
-  - `painting`: the looping pixel-art sprite shown on its Display, which follows the art contract.
+  - `painting`: the looping pixel-art sprite shown on its Display, which follows the art contract. It is one 1512x160 PNG: 8 frames of 168x160 in a row, the first being the still, then one cell with the light the piece casts, which is added to the Room behind it.
   - `display`: a Display address made of a Room id and a Display name.
   - `embed`: an optional URL. Having one is what makes the Exhibit a Live Exhibit.
 

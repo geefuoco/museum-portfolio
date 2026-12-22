@@ -22,7 +22,7 @@ export function displayAt(point: Point, displays: ResolvedDisplay[]): OccupiedDi
   return displays.filter(isOccupied).find(({ area }) => distanceTo(area, point) === 0) ?? null;
 }
 
-function isOccupied(display: ResolvedDisplay): display is OccupiedDisplay {
+export function isOccupied(display: ResolvedDisplay): display is OccupiedDisplay {
   return display.exhibit !== null;
 }
 

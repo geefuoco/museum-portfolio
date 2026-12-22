@@ -1,4 +1,6 @@
+import { drawList } from "./core/draw-list";
 import { displayAt, displayWithinReach } from "./core/interaction";
+import { clearEmptyDisplays } from "./core/placement";
 import { type Heading, settleStep, groundDistance, walkFrame } from "./core/stride";
 import { type Avatar, walk } from "./core/walk";
 import { mainGallery } from "./main-gallery";
@@ -27,9 +29,9 @@ function fitStation(canvas: HTMLCanvasElement) {
 export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onWalk: () => void) {
   if (!mainGallery.ok) throw Error(mainGallery.errors.join("\n"));
   if (!museumDisplays.ok) throw Error(museumDisplays.errors.join("\n"));
-  const { room } = mainGallery;
   const { displays } = museumDisplays;
-  const draw = await stationRenderer(canvas);
+  const room = clearEmptyDisplays(mainGallery.room, displays);
+  const paint = await stationRenderer(canvas, displays);
   fitStation(canvas);
   window.addEventListener("resize", () => fitStation(canvas));
   let avatar: Avatar = { position: { x: 320, y: 318 }, heading: "down" };
@@ -84,20 +86,20 @@ export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onW
     }
 
     if (pose !== null) idleSince = now;
-    const display = displayWithinReach(feet, displays);
-    draw(
-      feet,
-      facing,
-      pose,
-      reduced.matches ? 0 : now / 1000,
-      reduced.matches,
-      reduced.matches ? 0 : (now - idleSince) / 1000,
-      display?.area,
+    paint(
+      drawList({
+        displays,
+        avatar,
+        walkFrame: pose,
+        seconds: now / 1000,
+        idleSeconds: (now - idleSince) / 1000,
+        reducedMotion: reduced.matches,
+      }),
     );
     canvas.dataset.x = String(Math.round(feet.x));
     canvas.dataset.y = String(Math.round(feet.y));
     canvas.dataset.facing = facing;
-    canvas.dataset.display = display?.name ?? "";
+    canvas.dataset.display = displayWithinReach(feet, displays)?.name ?? "";
     canvas.dataset.moving = String(pose !== null);
     if (!reduced.matches || (moving && advancing) || pose !== null) wake();
   }
@@ -145,7 +147,16 @@ export async function openStation(canvas: HTMLCanvasElement, plaque: Plaque, onW
     wake();
   });
   reduced.addEventListener("change", wake);
-  draw(avatar.position, avatar.heading, null, 0, reduced.matches);
+  paint(
+    drawList({
+      displays,
+      avatar,
+      walkFrame: null,
+      seconds: 0,
+      idleSeconds: 0,
+      reducedMotion: reduced.matches,
+    }),
+  );
   if (!reduced.matches) wake();
   canvas.dataset.ready = "true";
 }

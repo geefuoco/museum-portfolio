@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Exhibit } from "./exhibit";
-import { resolveDisplays } from "./placement";
+import { clearEmptyDisplays, resolveDisplays } from "./placement";
 import type { Room } from "./room";
 
 const wallFrame = { x: 10, y: 0, width: 20, height: 15 };
@@ -87,4 +87,14 @@ describe("resolveDisplays", () => {
       ],
     });
   });
+});
+
+it("clears only the obstacles that belong to an empty Display", () => {
+  const wall = { x: 0, y: 0, width: 100, height: 5 };
+  const frameRope = { x: 8, y: 0, width: 24, height: 20, display: "wall-frame" };
+  const plinthRope = { x: 55, y: 25, width: 22, height: 28, display: "plinth" };
+  const study = { ...room("study"), collision: [wall, frameRope, plinthRope] };
+  const placed = resolveDisplays([exhibit("pixel-tracker", "study", "plinth")], [study]);
+  if (!placed.ok) throw Error(placed.errors.join("\n"));
+  expect(clearEmptyDisplays(study, placed.displays).collision).toEqual([wall, plinthRope]);
 });

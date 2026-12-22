@@ -1,16 +1,24 @@
+import { mkdirSync } from "node:fs";
+import {
+  PAINTING_FRAMES,
+  PAINTING_HEIGHT,
+  PAINTING_SHEET,
+  PAINTING_TOP,
+  PAINTING_WIDTH,
+} from "../../src/core/painting.ts";
 import { balcony } from "./station/balcony.mjs";
 import { furniture } from "./station/furniture.mjs";
-import { exhibits } from "./station/exhibits.mjs";
+import { exhibits, pedestals } from "./station/exhibits.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
 import { room } from "./station/room.mjs";
 import { atmosphere, backdrop, decorate, focus, bloom } from "./station/lighting.mjs";
-import { writeRgbPng } from "./png.mjs";
-function gallery(daylight) {
+import { writeRgbaPng, writeRgbPng } from "./png.mjs";
+function gallery(daylight, displays) {
   room();
-  backdrop(daylight);
-  decorate(exhibits);
+  backdrop(daylight, displays);
+  decorate(() => exhibits(displays));
   decorate(furniture, true);
-  atmosphere();
+  atmosphere(displays);
   focus();
   bloom();
   return pixels.slice();
@@ -20,7 +28,82 @@ function save(file, swatches, w, h) {
   swatches.forEach((color, i) => data.writeUIntBE(color, i * 3, 3));
   writeRgbPng("src/render/" + file + ".png", w, h, data);
 }
+function saveLayer(file, swatches, w, h) {
+  const data = Buffer.alloc(w * h * 4);
+  swatches.forEach((color, i) => {
+    if (color !== null) data.writeUInt32BE(((color << 8) | 255) >>> 0, i * 4);
+  });
+  writeRgbaPng(file, w, h, data);
+}
+const floorStrip = (swatches) => swatches.subarray(width * 160, width * 240);
+const changes = (from, to) => Array.from(to, (color, i) => (color === from[i] ? null : color));
+function near(marked, i, reach) {
+  for (let y = -reach; y <= reach; y++)
+    for (let x = -reach; x <= reach; x++) if (marked[i + y * width + x]) return true;
+  return false;
+}
+function artwork(cx, piece, frame) {
+  pixels.fill(0);
+  piece.draw(cx, frame);
+  return pixels.slice();
+}
+function lightAdded(from, to) {
+  let light = 0;
+  for (const bits of [16, 8, 0]) {
+    const added = ((to >> bits) & 255) - ((from >> bits) & 255);
+    if (added < 0) return null;
+    light |= added << bits;
+  }
+  return light;
+}
+function layers(cx, piece) {
+  const pedestal = gallery(true, [{ cx }]);
+  const still = gallery(true, [{ cx, piece, frame: 0 }]);
+  const stillArt = artwork(cx, piece, 0);
+  const frames = Array.from({ length: PAINTING_FRAMES }, (_, frame) => {
+    const art = artwork(cx, piece, frame);
+    const moved = art.map((color, i) => Number(color !== stillArt[i]));
+    const lit = gallery(true, [{ cx, piece, frame }]);
+    return { art, lit: still.map((color, i) => (near(moved, i, 3) ? lit[i] : color)) };
+  });
+  const covers = ({ art }, i) =>
+    art[i] || art[i - 1] || art[i + 1] || art[i - width] || art[i + width];
+  const light = pedestal.map((color, i) => {
+    const open = frames.find((frame) => !covers(frame, i));
+    if (!open) return 0;
+    const added = lightAdded(color, open.lit[i]);
+    if (added === null) pedestal[i] = open.lit[i];
+    return added ?? 0;
+  });
+  const sheet = Array(PAINTING_SHEET.width * PAINTING_SHEET.height).fill(null);
+  const left = cx - PAINTING_WIDTH / 2;
+  pedestal.forEach((color, i) => {
+    const x = (i % width) - left;
+    const y = Math.floor(i / width) - PAINTING_TOP;
+    const inside = x >= 0 && x < PAINTING_WIDTH && y >= 0 && y < PAINTING_HEIGHT;
+    const put = (cell, value) => {
+      if (!inside) throw Error(`The piece reaches past its painting at ${x}, ${y}`);
+      sheet[y * PAINTING_SHEET.width + cell * PAINTING_WIDTH + x] = value;
+    };
+    frames.forEach((frame, cell) => {
+      if (covers(frame, i) || lightAdded(color, frame.lit[i]) !== light[i]) put(cell, frame.lit[i]);
+    });
+    if (light[i]) put(PAINTING_FRAMES, light[i]);
+  });
+  return { pedestal, sheet };
+}
 balcony();
-const shade = gallery(false);
-save("station-shade", shade.subarray(width * 160, width * 240), width, 80);
-save("station-gallery", gallery(true), width, height);
+const shade = gallery(false, []);
+save("station-shade", floorStrip(shade), width, 80);
+const empty = gallery(true, []);
+save("station-gallery", empty, width, height);
+mkdirSync("src/render/pedestals", { recursive: true });
+for (const [name, { cx, exhibit, piece }] of Object.entries(pedestals)) {
+  const { pedestal, sheet } = layers(cx, piece);
+  const file = "src/render/pedestals/" + name;
+  saveLayer(file + ".png", changes(empty, pedestal), width, height);
+  const strip = changes(floorStrip(shade), floorStrip(gallery(false, [{ cx }])));
+  saveLayer(file + "-shade.png", strip, width, 80);
+  const painting = `public/exhibits/${exhibit}/painting.png`;
+  saveLayer(painting, sheet, PAINTING_SHEET.width, PAINTING_SHEET.height);
+}
