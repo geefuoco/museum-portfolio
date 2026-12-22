@@ -52,13 +52,13 @@ it.each<[string, Point, Heading, Point]>([
 
 it("keeps the Cornerstone within reach of the back wall and away from the way to the Displays", () => {
   const room = loadedRoom();
-  const standing = walkUntilBlocked({ x: 435, y: 240 }, "up");
-  expect(standing).toEqual({ x: 435, y: 172 });
+  const standing = walkUntilBlocked({ x: 205, y: 240 }, "up");
+  expect(standing).toEqual({ x: 205, y: 172 });
   expect(targetWithinReach(standing, [], room.plaques)?.name).toBe("cornerstone");
   for (const passing of [
-    { x: 344, y: 172 },
-    { x: 435, y: 200 },
-    { x: 490, y: 200 },
+    { x: 296, y: 172 },
+    { x: 205, y: 200 },
+    { x: 150, y: 200 },
   ])
     expect(targetWithinReach(passing, [], room.plaques)).toBeNull();
 });
