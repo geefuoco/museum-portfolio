@@ -1,4 +1,5 @@
 import { renderMuseum } from "./core/museum-markup";
+import { reducedMotion } from "./exhibit-video";
 import { openMuseum } from "./open-museum";
 import exhibitStyles from "./styles/exhibit.css?inline";
 import museumStyles from "./styles/museum.css?inline";
@@ -44,7 +45,7 @@ export async function prepareMuseum() {
     for (const content of document.body.children) content.toggleAttribute("inert", false);
     scrollTo(0, scrolled);
     returnTo?.focus({ preventScroll: true });
-    for (const video of playing) void video.play();
+    if (!reducedMotion.matches) for (const video of playing) void video.play();
   }
 
   if (heading) heading.tabIndex = -1;
