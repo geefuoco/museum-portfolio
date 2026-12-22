@@ -37,7 +37,11 @@ it.each<[string, Point, Heading, Point]>([
   ["the bench", { x: 320, y: 318 }, "left", { x: 195, y: 318 }],
   ["the desk", { x: 320, y: 318 }, "right", { x: 485, y: 318 }],
   ["the west rope from the side", { x: 320, y: 200 }, "left", { x: 150, y: 200 }],
-  ["the east rope from the side", { x: 320, y: 200 }, "right", { x: 490, y: 200 }],
+  ["the east rope from the side", { x: 470, y: 200 }, "right", { x: 490, y: 200 }],
+  ["the Founder Statue from the left", { x: 320, y: 200 }, "right", { x: 394, y: 200 }],
+  ["the Founder Statue from the right", { x: 480, y: 200 }, "left", { x: 466, y: 200 }],
+  ["the Founder Statue from the front", { x: 430, y: 240 }, "up", { x: 430, y: 212 }],
+  ["the wall beside the Founder Statue", { x: 394, y: 240 }, "up", { x: 394, y: 172 }],
   ["the west rope from the front", { x: 85, y: 230 }, "up", { x: 85, y: 219 }],
   ["the east rope from the front", { x: 555, y: 230 }, "up", { x: 555, y: 219 }],
   ["the bench from behind", { x: 85, y: 230 }, "down", { x: 85, y: 244 }],
@@ -61,6 +65,17 @@ it("keeps the Cornerstone within reach of the back wall and away from the way to
     { x: 150, y: 200 },
   ])
     expect(targetWithinReach(passing, [], room.plaques)).toBeNull();
+});
+
+it("puts the Founder Statue within reach from its front and both sides", () => {
+  const { plaques } = loadedRoom();
+  for (const beside of [
+    { x: 430, y: 212 },
+    { x: 394, y: 180 },
+    { x: 466, y: 180 },
+  ])
+    expect(targetWithinReach(beside, [], plaques)?.name).toBe("founder-statue");
+  expect(targetWithinReach({ x: 320, y: 318 }, [], plaques)).toBeNull();
 });
 
 it("lets the Avatar walk to the wall where a Display is empty", () => {

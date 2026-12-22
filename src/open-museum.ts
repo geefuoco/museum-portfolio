@@ -13,7 +13,7 @@ export async function openMuseum(root: ParentNode, siteRoot: string) {
   canvas.setAttribute("role", "application");
   canvas.setAttribute(
     "aria-label",
-    "The Lamplight Museum. Walk with arrow keys or WASD. Press E or Enter at a Display to open its Plaque.",
+    "The Lamplight Museum. Walk with arrow keys or WASD. Press E or Enter at a Display or the Founder Statue to open its Plaque.",
   );
   let fadeHint = () => {};
   const plaque = createPlaque(dialog, canvas, siteRoot);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Exhibit } from "./exhibit";
 import type { Rect } from "./geometry";
-import { displayWithinReach } from "./interaction";
+import { targetWithinReach } from "./interaction";
 import type { ResolvedDisplay } from "./placement";
 import type { MuseumRoom } from "./museum";
 import { startAt } from "./start";
@@ -80,7 +80,17 @@ it("stands beside a Display whose front is blocked, facing it", () => {
 it("stands where its own Display is the nearest one", () => {
   const neighbour = { ...frame, area: { x: 100, y: 160, width: 40, height: 20 } };
   const { avatar } = startAt("/exhibit/pixel-tracker/", [study(ropes)], [neighbour, plinth]);
-  expect(displayWithinReach(avatar.position, [neighbour, plinth])).toBe(plinth);
+  expect(targetWithinReach(avatar.position, [neighbour, plinth], [])).toBe(plinth);
+});
+
+it("stands where the Founder Statue is not nearer than its Display", () => {
+  const statue = {
+    name: "founder-statue" as const,
+    area: { x: 100, y: 160, width: 40, height: 20 },
+  };
+  const room = { ...study(ropes), plaques: [statue] };
+  const { avatar } = startAt("/exhibit/pixel-tracker/", [room], displays);
+  expect(targetWithinReach(avatar.position, displays, [statue])).toBe(plinth);
 });
 
 it("opens the Exhibit from the entrance when nowhere near its Display can be walked", () => {

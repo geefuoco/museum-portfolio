@@ -43,6 +43,13 @@ export const museumArt = {
           glints: [[543, 116, 2.1]],
         },
       },
+      founderStatue: {
+        image: { file: new URL("./founder-statue/marble-book.png", import.meta.url), ...screen },
+        shade: {
+          file: new URL("./founder-statue/marble-book-shade.png", import.meta.url),
+          ...floor,
+        },
+      },
     },
   },
 } satisfies ArtManifest;

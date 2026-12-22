@@ -132,6 +132,16 @@ describe("loadRoom", () => {
     );
   });
 
+  it("loads the Founder Statue beside the Cornerstone", () => {
+    const statue = { ...foundation, name: "founder-statue", x: 90 };
+    const layers = [collision, doors, displays, objects("plaques", foundation, statue)];
+    const result = loadRoom("study", { type: "map", layers });
+    expect(result.ok && result.room.plaques.map(({ name }) => name)).toEqual([
+      "cornerstone",
+      "founder-statue",
+    ]);
+  });
+
   it("rejects a Plaque that is not one the Museum has", () => {
     const layers = [
       collision,

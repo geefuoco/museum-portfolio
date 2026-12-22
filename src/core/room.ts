@@ -6,7 +6,7 @@ export interface NamedArea {
 }
 
 export interface PlaqueArea extends NamedArea {
-  name: "cornerstone";
+  name: "cornerstone" | "founder-statue";
 }
 
 export interface Obstacle extends Rect {
@@ -88,7 +88,7 @@ function readObstacle(
 
 function readPlaques(layers: unknown[], errors: string[]): PlaqueArea[] {
   return readNamedLayer(layers, "plaques", errors).flatMap(({ name, area }) => {
-    if (name === "cornerstone") return [{ name, area }];
+    if (name === "cornerstone" || name === "founder-statue") return [{ name, area }];
     errors.push(`Room Layout layer "plaques" has no Plaque to open at "${name}"`);
     return [];
   });

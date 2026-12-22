@@ -54,7 +54,7 @@ export function backdrop(daylightOn, displays) {
   shadow(54, 327, 36, 12, 0.87);
   for (const x of [96, 173]) shadow(x, 330, 17, 7, 0.93);
 }
-function shadow(x, y, w, h, k) {
+export function shadow(x, y, w, h, k) {
   region(x - w, y - h, w * 2 + 1, h * 2 + 1, (i, j, c) =>
     blend(c, 0x0f0d19, k * clamp(1 - ((i - x) / w) ** 2 - ((j - y) / h) ** 2)),
   );

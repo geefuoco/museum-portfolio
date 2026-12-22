@@ -25,11 +25,17 @@ export interface PedestalArt {
   glints: [x: number, y: number, delay: number][];
 }
 
+export interface StatueArt {
+  image: ArtImage;
+  shade: ArtImage;
+}
+
 export interface RoomLayoutArt {
   image: ArtImage;
   floorShade: ArtImage;
   balcony: ArtImage;
   pedestals: Record<string, PedestalArt>;
+  founderStatue?: StatueArt;
 }
 
 export interface ArtManifest {
@@ -44,13 +50,23 @@ export function checkArt(manifest: ArtManifest, rooms: MuseumRoom[], read: ReadA
   const oneRoomPerLayout = new Map(rooms.map((room) => [room.layout, room])).values();
   return [
     ...images.flatMap((image) => checkImage(image, read)),
-    ...[...oneRoomPerLayout].flatMap((room) => checkPedestals(room, manifest)),
+    ...[...oneRoomPerLayout].flatMap((room) => [
+      ...checkPedestals(room, manifest),
+      ...checkStatue(room, manifest),
+    ]),
   ];
 }
 
-function layoutImages({ image, floorShade, balcony, pedestals }: RoomLayoutArt): ArtImage[] {
+function layoutImages({
+  image,
+  floorShade,
+  balcony,
+  pedestals,
+  founderStatue,
+}: RoomLayoutArt): ArtImage[] {
   const layers = Object.values(pedestals).flatMap((pedestal) => [pedestal.image, pedestal.shade]);
-  return [image, floorShade, balcony, ...layers];
+  const statue = founderStatue ? [founderStatue.image, founderStatue.shade] : [];
+  return [image, floorShade, balcony, ...layers, ...statue];
 }
 
 function checkImage(image: ArtImage, read: ReadArt): string[] {
@@ -69,4 +85,10 @@ function checkPedestals({ layout, displays }: MuseumRoom, { layouts }: ArtManife
         `Display "${name}" in Room Layout "${layout}" has no pedestal art, but every Display must have some. ` +
         `Pedestals found: ${drawn.join(", ") || "none"}`,
     );
+}
+
+function checkStatue({ layout, plaques }: MuseumRoom, { layouts }: ArtManifest): string[] {
+  const stands = plaques.some(({ name }) => name === "founder-statue");
+  if (!stands || !layouts[layout] || layouts[layout].founderStatue) return [];
+  return [`Room Layout "${layout}" has a Founder Statue, but no art for it`];
 }

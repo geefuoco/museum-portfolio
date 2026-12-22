@@ -10,6 +10,7 @@ import { balcony } from "./station/balcony.mjs";
 import { furniture } from "./station/furniture.mjs";
 import { exhibits, pedestals } from "./station/exhibits.mjs";
 import { cornerstone } from "./station/cornerstone.mjs";
+import { founderStatue } from "./station/founder-statue.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
 import { room } from "./station/room.mjs";
 import { atmosphere, backdrop, decorate, focus, bloom } from "./station/lighting.mjs";
@@ -113,3 +114,8 @@ for (const [name, { cx, exhibit, piece }] of Object.entries(pedestals)) {
   const painting = `public/exhibits/${exhibit}/painting.png`;
   saveLayer(painting, sheet, PAINTING_SHEET.width, PAINTING_SHEET.height);
 }
+mkdirSync("src/render/founder-statue", { recursive: true });
+const statue = founderStatue(empty, floorStrip(shade));
+const marble = "src/render/founder-statue/marble-book";
+saveLayer(marble + ".png", changes(empty, statue.lit), width, height);
+saveLayer(marble + "-shade.png", changes(floorStrip(shade), statue.unlit), width, 80);

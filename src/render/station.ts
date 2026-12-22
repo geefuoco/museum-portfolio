@@ -1,4 +1,4 @@
-import type { ArtImage, ArtManifest, PedestalArt } from "../core/art";
+import type { ArtImage, ArtManifest, PedestalArt, StatueArt } from "../core/art";
 import type { AvatarPose, Drawing } from "../core/draw-list";
 import { isOccupied, type OccupiedDisplay } from "../core/interaction";
 import { PAINTING_FRAMES, PAINTING_HEIGHT, PAINTING_TOP, PAINTING_WIDTH } from "../core/painting";
@@ -111,6 +111,11 @@ function directLight(x: number, y: number) {
   return total / 54;
 }
 
+async function loadStatue({ image, shade }: StatueArt) {
+  const [statue, cast] = await Promise.all([loadArt(image), loadArt(shade)]);
+  return { image: statue, shade: cast };
+}
+
 async function loadDisplay(
   { name, exhibit }: OccupiedDisplay,
   pedestals: Record<string, PedestalArt>,
@@ -155,11 +160,12 @@ function drawPainting(
 export async function roomPainter(layout: string, displays: ResolvedDisplay[], siteRoot: string) {
   const art = layouts[layout];
   const occupied = displays.filter(isOccupied);
-  const [room, sheet, near, unlitFloor, loaded] = await Promise.all([
+  const [room, sheet, near, unlitFloor, statue, loaded] = await Promise.all([
     loadArt(art.image),
     loadArt(museumArt.avatar),
     loadArt(art.balcony),
     loadArt(art.floorShade),
+    art.founderStatue && loadStatue(art.founderStatue),
     Promise.all(occupied.map((display) => loadDisplay(display, art.pedestals, siteRoot))),
   ]);
   const shown = new Map(loaded.map((display, i) => [occupied[i].name, display]));
@@ -172,6 +178,7 @@ export async function roomPainter(layout: string, displays: ResolvedDisplay[], s
   const shade = layer(640, 80);
   shade.drawImage(unlitFloor, 0, 0);
   for (const display of loaded) shade.drawImage(display.shade, 0, 0);
+  if (statue) shade.drawImage(statue.shade, 0, 0);
 
   function posed({ position, heading, walkFrame, idleSeconds }: AvatarPose) {
     sprite.clearRect(0, 0, 112, 168);
@@ -194,6 +201,11 @@ export async function roomPainter(layout: string, displays: ResolvedDisplay[], s
     stage.drawImage(art.pedestal, 0, 0);
     drawPainting(stage, art.painting, art.centre, frame);
     glints(stage, seconds, art.glints);
+  }
+
+  function drawStatue() {
+    if (!statue) throw Error(`Room Layout "${layout}" has no art for its Founder Statue`);
+    stage.drawImage(statue.image, 0, 0);
   }
 
   function drawShadow(pose: AvatarPose) {
@@ -232,6 +244,8 @@ export async function roomPainter(layout: string, displays: ResolvedDisplay[], s
         return stage.drawImage(room, 0, 0);
       case "display":
         return drawDisplay(drawing);
+      case "statue":
+        return drawStatue();
       case "shadow":
         return drawShadow(drawing.pose);
       case "air":

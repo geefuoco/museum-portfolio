@@ -46,6 +46,14 @@ function isEmailAddress(value: unknown): value is string {
 }
 
 export function renderProfile(profile: Profile): string {
+  return `<h2>${escapeHtml(profile.name)}</h2>${renderBioAndEmail(profile)}`;
+}
+
+export function renderFounder(profile: Profile): string {
+  return `<article><div class="exhibit-label">${renderBioAndEmail(profile)}</div></article>`;
+}
+
+function renderBioAndEmail(profile: Profile): string {
   const email = escapeHtml(profile.email);
-  return `<h2>${escapeHtml(profile.name)}</h2><p>${escapeHtml(profile.bio)}</p><p><a href="mailto:${email}">${email}</a></p>`;
+  return `<p>${escapeHtml(profile.bio)}</p><p><a href="mailto:${email}">${email}</a></p>`;
 }

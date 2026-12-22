@@ -22,6 +22,7 @@ function display(name: string, x: number, shown: Exhibit | null): ResolvedDispla
 function world(changes: Partial<World> = {}): World {
   return {
     displays: [display("plinth", 40, exhibit), display("alcove", 400, exhibit)],
+    plaques: [],
     avatar: { position: { x: 320, y: 318 }, heading: "down" },
     walkFrame: null,
     seconds: 0,
@@ -48,6 +49,34 @@ it("layers the Room, its Displays, the Avatar and the balcony from back to front
 it("puts the cue for a Display within reach in front of everything", () => {
   const list = drawList(world({ avatar: { position: { x: 60, y: 160 }, heading: "up" } }));
   expect(list.at(-1)).toEqual({ kind: "cue", area: { x: 40, y: 100, width: 40, height: 50 } });
+});
+
+const statue = { name: "founder-statue" as const, area: { x: 300, y: 100, width: 40, height: 90 } };
+const cornerstone = {
+  name: "cornerstone" as const,
+  area: { x: 200, y: 130, width: 20, height: 20 },
+};
+
+it("stands the Founder Statue behind the Avatar and its shadow", () => {
+  expect(kinds(world({ plaques: [statue, cornerstone] }))).toEqual([
+    "room",
+    "display",
+    "display",
+    "statue",
+    "shadow",
+    "air",
+    "avatar",
+    "balcony",
+  ]);
+});
+
+it("shows a cue for the Founder Statue within reach, and none for the Cornerstone", () => {
+  const near = (x: number) =>
+    drawList(
+      world({ plaques: [statue, cornerstone], avatar: { position: { x, y: 172 }, heading: "up" } }),
+    );
+  expect(near(345).at(-1)).toEqual({ kind: "cue", area: statue.area });
+  expect(near(210).some(({ kind }) => kind === "cue")).toBe(false);
 });
 
 it("draws nothing for an empty Display, even with the Avatar beside it", () => {

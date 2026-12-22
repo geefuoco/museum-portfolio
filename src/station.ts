@@ -1,11 +1,5 @@
 import { drawList } from "./core/draw-list";
-import {
-  displayAt,
-  displayWithinReach,
-  type Target,
-  targetAt,
-  targetWithinReach,
-} from "./core/interaction";
+import { isHidden, type Target, targetAt, targetWithinReach } from "./core/interaction";
 import type { MuseumRoom } from "./core/museum";
 import { startAt } from "./core/start";
 import { type Heading, settleStep, groundDistance, walkFrame } from "./core/stride";
@@ -147,6 +141,7 @@ export async function openStation(
       ctx,
       drawList({
         displays,
+        plaques: room.plaques,
         avatar,
         walkFrame: pose,
         seconds: now / 1000,
@@ -159,7 +154,8 @@ export async function openStation(
     canvas.dataset.x = String(Math.round(feet.x));
     canvas.dataset.y = String(Math.round(feet.y));
     canvas.dataset.facing = facing;
-    canvas.dataset.display = displayWithinReach(feet, displays)?.name ?? "";
+    const reached = targetWithinReach(feet, displays, room.plaques);
+    canvas.dataset.display = reached && "exhibit" in reached ? reached.name : "";
     canvas.dataset.moving = String(pose !== null);
     if (!reduced.matches || (moving && advancing) || pose !== null) wake();
   }
@@ -191,7 +187,8 @@ export async function openStation(
   }
   function openPlaque(target: Target) {
     if ("exhibit" in target) plaque.open(target.exhibit);
-    else plaque.openCornerstone();
+    else if (target.name === "cornerstone") plaque.openCornerstone();
+    else plaque.openFounderStatue();
   }
   function roomPoint({ clientX, clientY }: MouseEvent) {
     const { left, top, width, height } = canvas.getBoundingClientRect();
@@ -204,7 +201,8 @@ export async function openStation(
     if (target) openPlaque(target);
   });
   canvas.addEventListener("pointermove", (event) => {
-    canvas.style.cursor = displayAt(roomPoint(event), displays) ? "pointer" : "";
+    const target = targetAt(roomPoint(event), displays, visit.room.plaques);
+    canvas.style.cursor = target && !isHidden(target) ? "pointer" : "";
   });
   window.addEventListener("keydown", interact);
   window.addEventListener("keydown", key);
@@ -218,6 +216,7 @@ export async function openStation(
     ctx,
     drawList({
       displays,
+      plaques: visit.room.plaques,
       avatar: visit.avatar,
       walkFrame: null,
       seconds: 0,

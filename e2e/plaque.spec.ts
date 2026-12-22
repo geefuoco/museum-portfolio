@@ -26,9 +26,9 @@ async function openMuseum(page: Page) {
 async function walkToPedestal(page: Page, side: "west" | "east") {
   const canvas = page.locator("#museum");
   await page.keyboard.down("w");
-  await expect
-    .poll(async () => Number((await canvas.getAttribute("data-y")) ?? NaN))
-    .toBeLessThan(235);
+  await page.waitForFunction(
+    () => Number(document.querySelector<HTMLElement>("#museum")?.dataset.y) < 235,
+  );
   await page.keyboard.up("w");
   await page.keyboard.down(side === "west" ? "a" : "d");
   await expect(canvas).toHaveAttribute("data-display", `${side}-pedestal`, { timeout: 10_000 });

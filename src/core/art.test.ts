@@ -26,6 +26,10 @@ const manifest: ArtManifest = {
           glints: [],
         },
       },
+      founderStatue: {
+        image: { file: { href: "statue.png" }, width: 16, height: 9 },
+        shade: { file: { href: "statue-shade.png" }, width: 16, height: 2 },
+      },
     },
   },
 };
@@ -37,6 +41,8 @@ const files: Record<string, Uint8Array> = {
   "balcony.png": png(16, 9),
   "plinth.png": png(16, 9),
   "plinth-shade.png": png(16, 2),
+  "statue.png": png(16, 9),
+  "statue-shade.png": png(16, 2),
 };
 
 function png(width: number, height: number) {
@@ -67,6 +73,8 @@ it.each([
   ["balcony.png", png(9, 16), "balcony.png is 9x16, but must be a 16x9 PNG"],
   ["plinth.png", null, "plinth.png is missing, but must be a 16x9 PNG"],
   ["plinth-shade.png", png(8, 2), "plinth-shade.png is 8x2, but must be a 16x2 PNG"],
+  ["statue.png", null, "statue.png is missing, but must be a 16x9 PNG"],
+  ["statue-shade.png", png(16, 9), "statue-shade.png is 16x9, but must be a 16x2 PNG"],
 ])("rejects a bad %s", (name, file, error) => {
   expect(check([room("hall", "plinth")], { [name]: file })).toEqual([error]);
 });
@@ -79,6 +87,22 @@ it("rejects a Display without pedestal art", () => {
   expect(check([room("hall", "plinth", "alcove")])).toEqual([
     'Display "alcove" in Room Layout "hall" has no pedestal art, but every Display must have some. Pedestals found: plinth',
   ]);
+});
+
+it("rejects a Founder Statue without art, and asks none of the Cornerstone", () => {
+  const area = { x: 0, y: 0, width: 1, height: 1 };
+  const bare = { ...manifest.layouts.hall };
+  delete bare.founderStatue;
+  const artless = { ...manifest, layouts: { hall: bare } };
+  const errorsWith = (name: "founder-statue" | "cornerstone") =>
+    checkArt(artless, [{ ...room("hall", "plinth"), plaques: [{ name, area }] }], ({ href }) => ({
+      name: href,
+      bytes: files[href],
+    }));
+  expect(errorsWith("founder-statue")).toEqual([
+    'Room Layout "hall" has a Founder Statue, but no art for it',
+  ]);
+  expect(errorsWith("cornerstone")).toEqual([]);
 });
 
 it("rejects a Room Layout without art", () => {
