@@ -16,12 +16,9 @@ async function openMuseum(page: Page) {
 }
 
 async function walkToTheArch(page: Page) {
+  const asked = page.waitForRequest(annexArt);
   await page.keyboard.down("w");
-  await expect
-    .poll(async () => Number((await page.locator("#museum").getAttribute("data-y")) ?? NaN), {
-      timeout: 10_000,
-    })
-    .toBeLessThan(174);
+  await asked;
 }
 
 async function watchForBlankFrames(page: Page) {

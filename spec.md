@@ -164,6 +164,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 ### Rooms and Displays
 
 - Every Room is an instance of a Room Layout and has its own id. A Room Layout may be used by many Rooms or by just one. Gallery layouts come in a small set, for example 2 and 3 Displays. The Lobby is a layout used once.
+- `data/rooms.json` lists the Rooms: each names its Room Layout and which door of another Room each of its doors leads to.
 - Room Layouts are authored in Tiled and exported as JSON. Collision, doors or openings, and named Displays are object layers. Test fixtures may be hand-written.
 - A Room with Displays but no Exhibits is Under Construction. That state is derived from the data and never flagged by hand. A Room without Displays, such as the Lobby, is never Under Construction.
 - A Display with no Exhibit is not drawn and cannot be interacted with.

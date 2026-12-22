@@ -168,6 +168,7 @@ export async function openStation(
       commands.add(command);
     } else {
       commands.delete(command);
+      visit = { ...visit, barred: new Set([...visit.barred].filter((held) => held !== command)) };
       wake();
     }
   }
