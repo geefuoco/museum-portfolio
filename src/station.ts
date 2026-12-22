@@ -1,3 +1,4 @@
+import { openRooms, ropedOffDoors } from "./core/construction";
 import { drawList } from "./core/draw-list";
 import { isHidden, type Target, targetAt, targetWithinReach } from "./core/interaction";
 import type { MuseumRoom } from "./core/museum";
@@ -37,7 +38,9 @@ export async function openStation(
   if (!furnishedMuseum.ok) throw Error(furnishedMuseum.errors.join("\n"));
   const { rooms, displays: everyDisplay } = furnishedMuseum;
   const displaysIn = ({ id }: MuseumRoom) => everyDisplay.filter(({ room }) => room === id);
-  const painterFor = (room: MuseumRoom) => roomPainter(room.layout, displaysIn(room), siteRoot);
+  const open = openRooms(rooms, everyDisplay);
+  const painterFor = (room: MuseumRoom) =>
+    roomPainter(room.layout, displaysIn(room), ropedOffDoors(room, open), siteRoot);
   const start = startAt(location.pathname, rooms, everyDisplay);
   let visit: Visit = { room: start.room, avatar: start.avatar, barred: new Set() };
   let displays = displaysIn(visit.room);
@@ -108,7 +111,7 @@ export async function openStation(
     if (plaque.isOpen()) commands.clear();
     const from = visit.avatar.position;
     if (!entering) {
-      const next = takeStep(visit, rooms, commands, (now - last) / 1000);
+      const next = takeStep(visit, open, commands, (now - last) / 1000);
       if (next.room === visit.room) visit = next;
       else void enterRoom(next);
     }
@@ -142,6 +145,7 @@ export async function openStation(
       drawList({
         displays,
         plaques: room.plaques,
+        ropedOff: ropedOffDoors(room, open),
         avatar,
         walkFrame: pose,
         seconds: now / 1000,
@@ -217,6 +221,7 @@ export async function openStation(
     drawList({
       displays,
       plaques: visit.room.plaques,
+      ropedOff: ropedOffDoors(visit.room, open),
       avatar: visit.avatar,
       walkFrame: null,
       seconds: 0,

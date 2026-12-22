@@ -38,6 +38,8 @@ Each Display of the Room Layout has an entry under `pedestals`, keyed by the Dis
 
 Move `centre` and `glints` when new art moves the pedestal. The Display's own area is in the Room Layout, in `data/room-layouts/`.
 
+Each door of the Room Layout has an entry under `barriers`, keyed by the door's name: the rope, stanchions and construction sign that stand in front of it, with their shadow, on a transparent layer the size of the Room. It is drawn, behind the Avatar, only while the door leads to a Room that is Under Construction. Keep it above the row where the Avatar stops, so the Avatar always stands in front of it. Every door needs one, even if it leads nowhere yet.
+
 ## Avatar sheet
 
 One transparent sheet, under `avatar`. Every frame has the size in `frame`, with no gaps between frames.
@@ -64,7 +66,7 @@ The sign to the Catalogue has no art yet. It adds its own manifest entry when it
 3. Run `npm run dev` and look at the Museum. The check covers the format and size, not how the art looks.
 4. Run `npm run e2e`. Its screenshots fail when the art has changed on purpose. Look at the new image, then refresh them with `npx playwright test --update-snapshots`.
 
-Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the Founder Statue and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
+Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the barriers, the Founder Statue and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
 
 ## Add a Room
 
@@ -88,5 +90,5 @@ Some of these files are written by the drawing tools: `brain/tools/station.mjs` 
 ]
 ```
 
-3. Place Exhibits in it through `display` in `data/exhibits.json`.
+3. Place Exhibits in it through `display` in `data/exhibits.json`. Until it holds one, a Room with Displays is Under Construction: its doors are roped off and the Avatar cannot enter. An Exhibit may not stand in a Room that can only be reached through one Under Construction.
 4. Run `npm run build`. It lists every mistake in the Rooms, their doors and their art.

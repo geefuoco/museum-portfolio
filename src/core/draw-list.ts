@@ -8,6 +8,7 @@ import type { Avatar } from "./walk";
 export interface World {
   displays: ResolvedDisplay[];
   plaques: PlaqueArea[];
+  ropedOff: string[];
   avatar: Avatar;
   walkFrame: number | null;
   seconds: number;
@@ -24,6 +25,7 @@ export type Drawing =
   | { kind: "room" }
   | { kind: "display"; name: string; frame: number; seconds: number }
   | { kind: "statue" }
+  | { kind: "barrier"; door: string }
   | { kind: "shadow"; pose: AvatarPose }
   | { kind: "air"; seconds: number }
   | { kind: "avatar"; pose: AvatarPose }
@@ -31,7 +33,7 @@ export type Drawing =
   | { kind: "cue"; area: Rect };
 
 export function drawList(world: World): Drawing[] {
-  const { displays, plaques, avatar, walkFrame, reducedMotion } = world;
+  const { displays, plaques, ropedOff, avatar, walkFrame, reducedMotion } = world;
   const seconds = reducedMotion ? 0 : world.seconds;
   const idleSeconds = reducedMotion ? 0 : world.idleSeconds;
   const pose = { ...avatar, walkFrame, idleSeconds };
@@ -47,6 +49,7 @@ export function drawList(world: World): Drawing[] {
     ...plaques
       .filter(({ name }) => name === "founder-statue")
       .map(() => ({ kind: "statue" as const })),
+    ...ropedOff.map((door) => ({ kind: "barrier" as const, door })),
     { kind: "shadow", pose },
     { kind: "air", seconds },
     { kind: "avatar", pose },

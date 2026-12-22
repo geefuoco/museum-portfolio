@@ -157,17 +157,29 @@ function drawPainting(
   cell(frame);
 }
 
-export async function roomPainter(layout: string, displays: ResolvedDisplay[], siteRoot: string) {
+async function loadBarrier(door: string, barriers: Record<string, ArtImage>) {
+  if (!Object.hasOwn(barriers, door)) throw Error(`Door "${door}" has no barrier art`);
+  return [door, await loadArt(barriers[door])] as const;
+}
+
+export async function roomPainter(
+  layout: string,
+  displays: ResolvedDisplay[],
+  ropedOff: string[],
+  siteRoot: string,
+) {
   const art = layouts[layout];
   const occupied = displays.filter(isOccupied);
-  const [room, sheet, near, unlitFloor, statue, loaded] = await Promise.all([
+  const [room, sheet, near, unlitFloor, statue, loaded, barred] = await Promise.all([
     loadArt(art.image),
     loadArt(museumArt.avatar),
     loadArt(art.balcony),
     loadArt(art.floorShade),
     art.founderStatue && loadStatue(art.founderStatue),
     Promise.all(occupied.map((display) => loadDisplay(display, art.pedestals, siteRoot))),
+    Promise.all(ropedOff.map((door) => loadBarrier(door, art.barriers))),
   ]);
+  const barriers = new Map(barred);
   const shown = new Map(loaded.map((display, i) => [occupied[i].name, display]));
   const stage = layer(640, 360);
   const sprite = layer(112, 168);
@@ -208,6 +220,12 @@ export async function roomPainter(layout: string, displays: ResolvedDisplay[], s
     stage.drawImage(statue.image, 0, 0);
   }
 
+  function drawBarrier(door: string) {
+    const barrier = barriers.get(door);
+    if (!barrier) throw Error(`The barrier of door "${door}" was not loaded`);
+    stage.drawImage(barrier, 0, 0);
+  }
+
   function drawShadow(pose: AvatarPose) {
     const { x, y } = posed(pose);
     if (y >= 245) return;
@@ -246,6 +264,8 @@ export async function roomPainter(layout: string, displays: ResolvedDisplay[], s
         return drawDisplay(drawing);
       case "statue":
         return drawStatue();
+      case "barrier":
+        return drawBarrier(drawing.door);
       case "shadow":
         return drawShadow(drawing.pose);
       case "air":

@@ -50,6 +50,9 @@ export const museumArt = {
           ...floor,
         },
       },
+      barriers: {
+        "back-arch": { file: new URL("./barriers/back-arch.png", import.meta.url), ...screen },
+      },
     },
   },
 } satisfies ArtManifest;

@@ -106,13 +106,18 @@ function checkDoors(room: MuseumRoom, rooms: MuseumRoom[]): string[] {
   });
 }
 
-function findUnreachable(rooms: MuseumRoom[]): string[] {
-  const [start] = rooms;
-  const reached = new Set([start.id]);
+export function roomsReachedFrom(start: string, rooms: MuseumRoom[]): Set<string> {
+  const reached = new Set([start]);
   for (const id of reached) {
     const room = rooms.find((candidate) => candidate.id === id);
     for (const { to } of room?.doors ?? []) if (to) reached.add(to.room);
   }
+  return reached;
+}
+
+function findUnreachable(rooms: MuseumRoom[]): string[] {
+  const [start] = rooms;
+  const reached = roomsReachedFrom(start.id, rooms);
   return rooms
     .filter(({ id }) => !reached.has(id))
     .map(

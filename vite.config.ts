@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
+import { cutOffRooms } from "./src/core/construction";
 import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
 import { renderMuseum } from "./src/core/museum-markup";
@@ -63,10 +64,14 @@ function readExhibits(): Exhibit[] {
       `Invalid paintings in ${relative(root, exhibitsPath)}:\n${paintingErrors.join("\n")}`,
     );
   }
-  const placement = resolveDisplays(result.exhibits, readRooms());
-  if (!placement.ok) {
+  const museumRooms = readRooms();
+  const placement = resolveDisplays(result.exhibits, museumRooms);
+  const placementErrors = placement.ok
+    ? cutOffRooms(museumRooms, placement.displays)
+    : placement.errors;
+  if (placementErrors.length > 0) {
     throw new Error(
-      `Invalid placement in ${relative(root, exhibitsPath)}:\n${placement.errors.join("\n")}`,
+      `Invalid placement in ${relative(root, exhibitsPath)}:\n${placementErrors.join("\n")}`,
     );
   }
   return result.exhibits;

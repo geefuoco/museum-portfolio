@@ -30,6 +30,9 @@ const manifest: ArtManifest = {
         image: { file: { href: "statue.png" }, width: 16, height: 9 },
         shade: { file: { href: "statue-shade.png" }, width: 16, height: 2 },
       },
+      barriers: {
+        gate: { file: { href: "gate.png" }, width: 16, height: 9 },
+      },
     },
   },
 };
@@ -43,6 +46,7 @@ const files: Record<string, Uint8Array> = {
   "plinth-shade.png": png(16, 2),
   "statue.png": png(16, 9),
   "statue-shade.png": png(16, 2),
+  "gate.png": png(16, 9),
 };
 
 function png(width: number, height: number) {
@@ -75,6 +79,7 @@ it.each([
   ["plinth-shade.png", png(8, 2), "plinth-shade.png is 8x2, but must be a 16x2 PNG"],
   ["statue.png", null, "statue.png is missing, but must be a 16x9 PNG"],
   ["statue-shade.png", png(16, 9), "statue-shade.png is 16x9, but must be a 16x2 PNG"],
+  ["gate.png", null, "gate.png is missing, but must be a 16x9 PNG"],
 ])("rejects a bad %s", (name, file, error) => {
   expect(check([room("hall", "plinth")], { [name]: file })).toEqual([error]);
 });
@@ -103,6 +108,14 @@ it("rejects a Founder Statue without art, and asks none of the Cornerstone", () 
     'Room Layout "hall" has a Founder Statue, but no art for it',
   ]);
   expect(errorsWith("cornerstone")).toEqual([]);
+});
+
+it("rejects a door without barrier art, even before it leads anywhere", () => {
+  const area = { x: 0, y: 0, width: 1, height: 1 };
+  const doors = ["gate", "hatch"].map((name) => ({ name, area, to: null }));
+  expect(check([{ ...room("hall", "plinth"), doors }])).toEqual([
+    'Door "hatch" in Room Layout "hall" has no barrier art, but every door must have some. Barriers found: gate',
+  ]);
 });
 
 it("rejects a Room Layout without art", () => {
