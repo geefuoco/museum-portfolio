@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
@@ -7,6 +7,8 @@ import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
 import { renderSiteFooter } from "./src/core/site-footer";
 import { parseProfile, renderProfile } from "./src/core/profile";
+import { resolveDisplays } from "./src/core/placement";
+import type { Room } from "./src/core/room";
 import { mainGallery } from "./src/main-gallery";
 
 const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
@@ -30,12 +32,29 @@ function isFile(path: string): boolean {
   }
 }
 
+function readRooms(): Room[] {
+  if (!mainGallery.ok) {
+    throw new Error(
+      `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
+    );
+  }
+  return [mainGallery.room];
+}
+
 function readExhibits(): Exhibit[] {
   const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
     isFile(join(publicDir, path)),
   );
   if (!result.ok) {
-    throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
+    throw new Error(
+      `Invalid exhibits in ${relative(root, exhibitsPath)}:\n${result.errors.join("\n")}`,
+    );
+  }
+  const placement = resolveDisplays(result.exhibits, readRooms());
+  if (!placement.ok) {
+    throw new Error(
+      `Invalid placement in ${relative(root, exhibitsPath)}:\n${placement.errors.join("\n")}`,
+    );
   }
   return result.exhibits;
 }
@@ -49,7 +68,9 @@ function catalogueHeader(): Plugin {
       }
       const result = parseProfile(JSON.parse(readFileSync(profilePath, "utf8")));
       if (!result.ok) {
-        throw new Error(`Invalid profile in data/profile.json:\n${result.errors.join("\n")}`);
+        throw new Error(
+          `Invalid profile in ${relative(root, profilePath)}:\n${result.errors.join("\n")}`,
+        );
       }
       const headerEnd = "</header>";
       if (!html.includes(headerEnd)) {
@@ -116,11 +137,7 @@ function roomLayouts(): Plugin {
   return {
     name: "room-layouts",
     buildStart() {
-      if (!mainGallery.ok) {
-        throw new Error(
-          `Invalid Room Layout in data/room-layouts/main-gallery.json:\n${mainGallery.errors.join("\n")}`,
-        );
-      }
+      readRooms();
     },
   };
 }
