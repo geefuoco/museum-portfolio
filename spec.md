@@ -100,7 +100,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 - Three GitHub milestones, each ending in a deploy:
   1. **Catalogue**: repo tooling and CI, the Exhibit and profile data with validation, the generated Catalogue and Exhibit pages with share previews, and media for the two current Exhibits.
-  2. **Museum walking skeleton**: starts with the room-model prototype (see below), then the core, renderer and input needed for one Room holding one Exhibit, with a working Plaque. Reachable from the Catalogue as a preview.
+  2. **Museum walking skeleton**: the core, renderer and input needed for one Room holding one Exhibit, with a working Plaque. Reachable from the Catalogue as a preview.
   3. **Full museum**: the remaining v1 scope:
      - The Main gallery and one Under Construction gallery.
      - Moving between Rooms.
@@ -110,13 +110,10 @@ The museum repo is itself a code sample and is held to the same discipline as th
      - Switching the root URL to land in the Museum.
 - Stretch issues (unmilestoned, labelled `stretch`): wings by category, ambient sound (off by default, with a toggle), day/night lighting, a D-pad for touchscreens, and GoatCounter analytics.
 
-### Room model prototype (open decision)
+### Room model
 
-- Whether the Museum is one continuous scrolling map or separate Rooms joined by doors is **not yet decided**. The author leans towards a continuous map.
-- The first issue of the walking skeleton milestone is a throwaway prototype that builds both variants. Each has two small Rooms with 2 or 3 Displays using placeholder art, an Avatar walking between them, and one Room Under Construction.
-- The question it answers: does a continuous map feel enough better to justify the cost of composing Rooms (doorway sockets, walls meeting, a shared grid)?
-- The outcome is recorded in `brain/DECISIONS.md`. It blocks the issues for Room Layout composition and map loading, which are written against the winning model.
-- The exact positions of the Founder Statue and the Cornerstone are decided after the prototype. The Founder Statue must be easy to find. The Cornerstone sits off the main path and is not highlighted the way Displays are.
+- The Museum is separate single-screen Rooms joined by doors, not one continuous scrolling map.
+- The Founder Statue stands right of the arch in the main gallery, where it is easy to find. The Cornerstone is on the pillar left of the arch, off the main path, and is not highlighted the way Displays are.
 
 ### Architecture
 
@@ -239,11 +236,9 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - An embedded Live Exhibit overlay on small touch screens.
 - Hash-based routing.
 - Game or UI frameworks.
-- AI-generated art.
 - Stretch work, which is tracked separately with the `stretch` label: wings by category, ambient sound, day/night lighting, a touchscreen D-pad, and analytics.
 
 ## Further Notes
 
 - Domain language is defined in `GLOSSARY.md`. Decisions and working notes are in `brain/` (`brain/DECISIONS.md`, `brain/context/former-adrs.md`).
-- The room-model decision is pending the prototype.
 - The museum repo is the code sample a hiring manager is most likely to open, so code quality and history matter as much as features.
