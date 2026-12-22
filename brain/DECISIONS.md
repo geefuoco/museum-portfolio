@@ -57,3 +57,9 @@ Appended. Each entry: date, decision, why, who decided.
 - **Displays are the two pedestals**, `west-pedestal` and `east-pedestal` in Room `main-gallery`. The wall paintings are decoration. Orchestrator.
 - **Pixel art is extremely crisp or it is not used.** This covers page decoration such as logos, borders and thumbnails, as well as the Museum. Exact grid, clean symmetry, whole-number display scale. The user likes the Catalogue design but rejected its first compass as sloppy. User decided.
 - **Exhibit styles live in `src/styles/exhibit.css`**, shared by the Plaque and the guidebook. Page styles stay in `guidebook.css`. Orchestrator.
+- **The balcony stays soft.** It is out of focus on purpose and is the one exception to the crispness rule. User decided.
+- **The Avatar walks at 70 units per second**, 1.25 times the first pace. Frames advance by distance, so the feet stay planted at any speed. User decided.
+- **The dish and apple loop on their pedestals.** The dish runs eight real Game of Life generations, then cuts back to the approved still. User approved.
+- **No 16x16 tiles and no CC0 placeholder pack.** The Museum has its own approved art. `src/render/art.ts` names every image, and the build checks each one. Orchestrator.
+- **An Exhibit page opens the Museum over itself**, unless the Visitor has started reading or uses a small touch screen. Orchestrator.
+- **Escape inside a running Live Exhibit belongs to the product.** Close always works. Orchestrator.
