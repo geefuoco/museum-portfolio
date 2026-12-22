@@ -6,6 +6,7 @@ import type { Avatar } from "./walk";
 
 export interface World {
   displays: ResolvedDisplay[];
+  ropedOff: string[];
   avatar: Avatar;
   walkFrame: number | null;
   seconds: number;
@@ -21,6 +22,7 @@ export interface AvatarPose extends Avatar {
 export type Drawing =
   | { kind: "room" }
   | { kind: "display"; name: string; frame: number; seconds: number }
+  | { kind: "barrier"; door: string }
   | { kind: "shadow"; pose: AvatarPose }
   | { kind: "air"; seconds: number }
   | { kind: "avatar"; pose: AvatarPose }
@@ -28,7 +30,7 @@ export type Drawing =
   | { kind: "cue"; area: Rect };
 
 export function drawList(world: World): Drawing[] {
-  const { displays, avatar, walkFrame, reducedMotion } = world;
+  const { displays, ropedOff, avatar, walkFrame, reducedMotion } = world;
   const seconds = reducedMotion ? 0 : world.seconds;
   const idleSeconds = reducedMotion ? 0 : world.idleSeconds;
   const pose = { ...avatar, walkFrame, idleSeconds };
@@ -41,6 +43,7 @@ export function drawList(world: World): Drawing[] {
       frame: paintingFrame(seconds),
       seconds,
     })),
+    ...ropedOff.map((door) => ({ kind: "barrier" as const, door })),
     { kind: "shadow", pose },
     { kind: "air", seconds },
     { kind: "avatar", pose },

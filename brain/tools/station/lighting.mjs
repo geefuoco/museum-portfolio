@@ -91,6 +91,19 @@ export function decorate(paint, front = false) {
     return c;
   });
 }
+export function stand(paint, feet) {
+  for (const foot of feet) shadow(...foot);
+  const bg = pixels.slice();
+  pixels.fill(0);
+  paint();
+  const art = pixels.slice();
+  region(0, 0, width, height, (x, y, c) => {
+    const i = y * width + x;
+    const touches = art[i - 1] || art[i + 1] || art[i - width] || art[i + width];
+    if (!c) return touches ? blend(bg[i], 0x1a1122, 0.84) : bg[i];
+    return add(contrast(c, 0.98), 0x181631, 0.35);
+  });
+}
 export function atmosphere(displays) {
   for (const x of [152, 487]) {
     region(x - 60, 0, 185, 243, (i, j, c) => {

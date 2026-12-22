@@ -43,6 +43,9 @@ export const museumArt = {
           glints: [[543, 116, 2.1]],
         },
       },
+      barriers: {
+        "back-arch": { file: new URL("./barriers/back-arch.png", import.meta.url), ...screen },
+      },
     },
   },
 } satisfies ArtManifest;

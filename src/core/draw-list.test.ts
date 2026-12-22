@@ -22,6 +22,7 @@ function display(name: string, x: number, shown: Exhibit | null): ResolvedDispla
 function world(changes: Partial<World> = {}): World {
   return {
     displays: [display("plinth", 40, exhibit), display("alcove", 400, exhibit)],
+    ropedOff: [],
     avatar: { position: { x: 320, y: 318 }, heading: "down" },
     walkFrame: null,
     seconds: 0,
@@ -38,6 +39,21 @@ it("layers the Room, its Displays, the Avatar and the balcony from back to front
     "room",
     "display",
     "display",
+    "shadow",
+    "air",
+    "avatar",
+    "balcony",
+  ]);
+});
+
+it("ropes off a door behind the Avatar and its shadow", () => {
+  const list = drawList(world({ ropedOff: ["back-arch"] }));
+  expect(list[3]).toEqual({ kind: "barrier", door: "back-arch" });
+  expect(list.map(({ kind }) => kind)).toEqual([
+    "room",
+    "display",
+    "display",
+    "barrier",
     "shadow",
     "air",
     "avatar",
