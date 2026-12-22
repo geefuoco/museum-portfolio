@@ -56,3 +56,4 @@ Appended. Each entry: date, decision, why, who decided.
 - **Obstacles in a Room Layout must overlap, not just touch.** The Avatar can stand on an obstacle's edge, so two that only touch leave a seam to walk through. Validation does not catch this. Orchestrator.
 - **Displays are the two pedestals**, `west-pedestal` and `east-pedestal` in Room `main-gallery`. The wall paintings are decoration. Orchestrator.
 - **Pixel art is extremely crisp or it is not used.** This covers page decoration such as logos, borders and thumbnails, as well as the Museum. Exact grid, clean symmetry, whole-number display scale. The user likes the Catalogue design but rejected its first compass as sloppy. User decided.
+- **Exhibit styles live in `src/styles/exhibit.css`**, shared by the Plaque and the guidebook. Page styles stay in `guidebook.css`. Orchestrator.
