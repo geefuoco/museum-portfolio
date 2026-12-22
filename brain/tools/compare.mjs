@@ -46,16 +46,32 @@ const result = await page.evaluate(
       return { l, s };
     };
     const stats = (data, [x0, y0, w, h]) => {
-      let r = 0, g = 0, b = 0, l = 0, s = 0, l2 = 0, n = 0, edge = 0;
+      let r = 0,
+        g = 0,
+        b = 0,
+        l = 0,
+        s = 0,
+        l2 = 0,
+        n = 0,
+        edge = 0;
       for (let y = y0; y < y0 + h; y += 1) {
         for (let x = x0; x < x0 + w; x += 1) {
           const i = (y * 640 + x) * 4;
           const c = hsl(data[i], data[i + 1], data[i + 2]);
-          r += data[i]; g += data[i + 1]; b += data[i + 2];
-          l += c.l; s += c.s; l2 += c.l * c.l; n += 1;
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          l += c.l;
+          s += c.s;
+          l2 += c.l * c.l;
+          n += 1;
           if (x + 1 < 640) {
             const j = i + 4;
-            edge += (Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1]) + Math.abs(data[i + 2] - data[j + 2])) / 3;
+            edge +=
+              (Math.abs(data[i] - data[j]) +
+                Math.abs(data[i + 1] - data[j + 1]) +
+                Math.abs(data[i + 2] - data[j + 2])) /
+              3;
           }
         }
       }
@@ -87,7 +103,9 @@ const result = await page.evaluate(
 );
 await browser.close();
 
-console.log("region       | ours rgb       ref rgb        | L ours/ref  | S ours/ref  | contrast ours/ref | busyness ours/ref");
+console.log(
+  "region       | ours rgb       ref rgb        | L ours/ref  | S ours/ref  | contrast ours/ref | busyness ours/ref",
+);
 for (const [name, value] of Object.entries(result)) {
   if (name === "coarseDifference") continue;
   const { ours, ref } = value;
@@ -95,4 +113,6 @@ for (const [name, value] of Object.entries(result)) {
     `${name.padEnd(12)} | ${String(ours.rgb).padEnd(14)} ${String(ref.rgb).padEnd(14)} | ${ours.lightness}/${ref.lightness} | ${ours.saturation}/${ref.saturation} | ${ours.contrast}/${ref.contrast} | ${ours.busyness}/${ref.busyness}`,
   );
 }
-console.log(`coarse difference (mean abs per channel, 20px cells, lower is closer): ${result.coarseDifference}`);
+console.log(
+  `coarse difference (mean abs per channel, 20px cells, lower is closer): ${result.coarseDifference}`,
+);

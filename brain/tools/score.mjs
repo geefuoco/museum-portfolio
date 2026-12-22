@@ -7,7 +7,8 @@ const usage = `usage: node brain/tools/score.mjs <shot.png> <refX,refY,refW,refH
   Both crops are scaled to the ours box size. Prints SSIM on lightness (1 = identical structure),
   mean colour difference (0-255) and the best alignment offset searched within 4px.`;
 
-const [shotPath, refArg, oursArg, referencePath = "references/STYLE-REF.jpeg"] = process.argv.slice(2);
+const [shotPath, refArg, oursArg, referencePath = "references/STYLE-REF.jpeg"] =
+  process.argv.slice(2);
 if (!shotPath || !refArg || !oursArg) {
   console.error(usage);
   process.exit(1);
@@ -40,13 +41,23 @@ const result = await page.evaluate(
     };
     const shotImage = await load(shot);
     const sx = shotImage.naturalWidth / 640;
-    const ours = crop(shotImage, oursBox.map((v) => v * sx), w, h);
+    const ours = crop(
+      shotImage,
+      oursBox.map((v) => v * sx),
+      w,
+      h,
+    );
     const refImage = await load(reference);
     const scaleX = refBox[2] / w;
     const scaleY = refBox[3] / h;
     const refPadded = crop(
       refImage,
-      [refBox[0] - pad * scaleX, refBox[1] - pad * scaleY, refBox[2] + 2 * pad * scaleX, refBox[3] + 2 * pad * scaleY],
+      [
+        refBox[0] - pad * scaleX,
+        refBox[1] - pad * scaleY,
+        refBox[2] + 2 * pad * scaleX,
+        refBox[3] + 2 * pad * scaleY,
+      ],
       w + 2 * pad,
       h + 2 * pad,
     );
@@ -54,7 +65,10 @@ const result = await page.evaluate(
     let best = { ssim: -1 };
     for (let dy = -pad; dy <= pad; dy += 1) {
       for (let dx = -pad; dx <= pad; dx += 1) {
-        let ma = 0, mb = 0, n = w * h, colour = 0;
+        let ma = 0,
+          mb = 0,
+          n = w * h,
+          colour = 0;
         const a = new Float64Array(n);
         const b = new Float64Array(n);
         for (let y = 0; y < h; y += 1) {
@@ -63,14 +77,20 @@ const result = await page.evaluate(
             const j = ((y + pad + dy) * (w + 2 * pad) + (x + pad + dx)) * 4;
             a[y * w + x] = lum(ours, i);
             b[y * w + x] = lum(refPadded, j);
-            colour += (Math.abs(ours[i] - refPadded[j]) + Math.abs(ours[i + 1] - refPadded[j + 1]) + Math.abs(ours[i + 2] - refPadded[j + 2])) / 3;
+            colour +=
+              (Math.abs(ours[i] - refPadded[j]) +
+                Math.abs(ours[i + 1] - refPadded[j + 1]) +
+                Math.abs(ours[i + 2] - refPadded[j + 2])) /
+              3;
             ma += a[y * w + x];
             mb += b[y * w + x];
           }
         }
         ma /= n;
         mb /= n;
-        let va = 0, vb = 0, cov = 0;
+        let va = 0,
+          vb = 0,
+          cov = 0;
         for (let k = 0; k < n; k += 1) {
           va += (a[k] - ma) ** 2;
           vb += (b[k] - mb) ** 2;
@@ -81,7 +101,8 @@ const result = await page.evaluate(
         cov /= n - 1;
         const c1 = (0.01 * 255) ** 2;
         const c2 = (0.03 * 255) ** 2;
-        const ssim = ((2 * ma * mb + c1) * (2 * cov + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2));
+        const ssim =
+          ((2 * ma * mb + c1) * (2 * cov + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2));
         if (ssim > best.ssim) best = { ssim, colour: colour / n, dx, dy };
       }
     }
