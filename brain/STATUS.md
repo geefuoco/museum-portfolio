@@ -10,6 +10,7 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 - Next: draw only occupied Displays (14), which had to wait for the real entries because the pedestal art is baked into the room image. Then Live Exhibits (22) and deep links (17).
 - Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. It blocks 18 onward.
 - Art contract (11): the 16x16 tile text is out of date. Plan: a manifest that checks the current image files at build time.
+- Guidebook pixel art: the user rejected the first compass as sloppy. It is being redrawn, with the band and entrance picture, on branch `crisp-guidebook-art`.
 - Waiting on the user: the real name, bio and email in `data/profile.json`, and who draws the final art (26).
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
