@@ -252,16 +252,3 @@ a {
     transition: none;
   }
 }
-
-.webgl-missing {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  padding: 2rem;
-  text-align: center;
-}
-
-.webgl-missing[hidden] {
-  display: none;
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProfile, renderFounder, renderProfile } from "./profile";
+import { parseProfile, renderFounder, renderProfile, renderWelcome } from "./profile";
 
 const validProfile = {
   name: "Ada Lovelace",
@@ -88,5 +88,15 @@ describe("renderFounder", () => {
     expect(html).toContain("<p>Engines &amp; pixels.</p>");
     expect(html).toContain('<a href="mailto:ada@example.com">ada@example.com</a>');
     expect(html).not.toContain("Ada Lovelace");
+  });
+});
+
+describe("renderWelcome", () => {
+  it("introduces the author and leads to the Catalogue, relative to the site root", () => {
+    const html = renderWelcome({ ...validProfile, name: "Ada <b>Lovelace</b>" }, "./");
+    expect(html).toContain("<h1>Ada &lt;b&gt;Lovelace&lt;/b&gt;</h1>");
+    expect(html).toContain("<p>Writes engines for pixel-art worlds.</p>");
+    expect(html).toContain('<a href="mailto:ada@example.com">ada@example.com</a>');
+    expect(html).toContain('href="./catalogue/">See the work in the Catalogue</a>');
   });
 });

@@ -32,13 +32,17 @@ for (const exhibit of exhibits) {
     for (const [selector, content] of Object.entries(preview)) {
       await expect(page.locator(selector)).toHaveAttribute("content", content);
     }
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `${siteUrl}exhibit/${exhibit.id}/`,
+    );
   });
 
   test(`${exhibit.id} page opens from the Catalogue, shows its content and leads back, without JavaScript`, async ({
     page,
     baseURL,
   }) => {
-    await page.goto("./");
+    await page.goto("./catalogue/");
     await page.getByRole("link", { name: exhibit.title, exact: true }).click();
     await expect(page).toHaveURL(`${baseURL}exhibit/${exhibit.id}/`);
 
@@ -63,6 +67,6 @@ for (const exhibit of exhibits) {
     expect(image.headers()["content-type"]).toContain("image/");
 
     await page.getByRole("link", { name: "Back to the Catalogue" }).click();
-    await expect(page).toHaveURL(`${baseURL}`);
+    await expect(page).toHaveURL(`${baseURL}catalogue/`);
   });
 }

@@ -14,7 +14,7 @@ function pillarFoot(canvas: Locator) {
 
 test("the keyboard opens the Cornerstone, and nothing gives it away", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   const before = await pillarFoot(canvas);
@@ -46,7 +46,7 @@ test("the keyboard opens the Cornerstone, and nothing gives it away", async ({ p
 });
 
 test("clicking the Cornerstone opens it from anywhere in the Room", async ({ page }) => {
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   await canvas.click({ position: stone });

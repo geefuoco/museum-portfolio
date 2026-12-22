@@ -1,6 +1,6 @@
 # Catalogue and Plaque contrast
 
-Colours come from `src/styles/tokens.css`. Ratios were computed from the colours Chromium rendered on the Catalogue, an Exhibit page and a Plaque. A Plaque shows an Exhibit with the same styles as the Catalogue (`src/styles/exhibit.css`), so the pairs for its details are the ones listed for Exhibits. WCAG AA asks for 4.5:1 for text and 3:1 for focus outlines. Check the pairs again when a token changes.
+Colours come from `src/styles/tokens.css`. Ratios were computed from the colours Chromium rendered on the Catalogue, an Exhibit page, a Plaque and the introduction at the root. A Plaque shows an Exhibit with the same styles as the Catalogue (`src/styles/exhibit.css`), so the pairs for its details are the ones listed for Exhibits. WCAG AA asks for 4.5:1 for text and 3:1 for focus outlines. Check the pairs again when a token changes.
 
 | Where                                            | Foreground          | Background                | Ratio |
 | ------------------------------------------------ | ------------------- | ------------------------- | ----- |
@@ -33,5 +33,11 @@ Colours come from `src/styles/tokens.css`. Ratios were computed from the colours
 | See it in the Museum button, hover               | midnight `#161626`  | candle `#ffe9b8`          | 14.95 |
 | Focus outline on See it in the Museum            | candle `#ffe9b8`    | midnight `#161626`        | 14.95 |
 | Read as a page and Catalogue, over white art     | lamplight `#f8e070` | shaded white `#39393e`    | 8.69  |
+| Author's name at the root                        | candle `#ffe9b8`    | night `#1a110d`           | 15.58 |
+| Introduction text at the root                    | parchment `#eee0c0` | night `#1a110d`           | 14.21 |
+| Email link at the root                           | lamplight `#f8e070` | night `#1a110d`           | 14.06 |
+| Catalogue link at the root                       | midnight `#161626`  | lamplight `#f8e070`       | 13.50 |
+| Catalogue link at the root, hover                | midnight `#161626`  | candle `#ffe9b8`          | 14.95 |
+| Focus outline in the introduction at the root    | candle `#ffe9b8`    | night `#1a110d`           | 15.58 |
 
 Links are underlined, hovered links gain a filled background (or a thicker underline on the Enter the Museum link), and focused links and videos gain a 3px outline, so none of them relies on colour alone.

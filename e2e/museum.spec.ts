@@ -6,7 +6,7 @@ const GPU_ROUNDING_TOLERANCE = { maxDiffPixelRatio: 0.005 };
 test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 
 test("Museum preview draws the lit fixture Room at a whole-number scale", async ({ page }) => {
-  await page.goto("./museum/?fixture");
+  await page.goto("./?fixture");
   await expect(page.getByRole("link", { name: "Catalogue", exact: true })).toBeVisible();
   const canvas = page.locator("canvas#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
@@ -15,7 +15,7 @@ test("Museum preview draws the lit fixture Room at a whole-number scale", async 
 
 test("station gallery responds to the keyboard and ignores mouse clicks", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   await page.addStyleTag({ content: "#walk-hint { display: none }" });
@@ -33,7 +33,7 @@ test("station gallery responds to the keyboard and ignores mouse clicks", async 
 });
 
 test("the walking hint greets a Visitor and fades once they walk", async ({ page }) => {
-  await page.goto("./museum/");
+  await page.goto("./");
   const hint = page.locator("#walk-hint");
   await expect(hint).toBeVisible();
   await expect(hint.locator("kbd:visible")).toHaveText(["W", "A", "S", "D"]);
@@ -44,7 +44,7 @@ test("the walking hint greets a Visitor and fades once they walk", async ({ page
 });
 
 test("the walking hint fades on its own when the Visitor stays still", async ({ page }) => {
-  await page.goto("./museum/");
+  await page.goto("./");
   const hint = page.locator("#walk-hint");
   await expect(hint).toBeVisible();
   await expect(hint).toBeHidden({ timeout: 12_000 });
@@ -57,7 +57,7 @@ test("a touch Visitor sees no keyboard hint and tapping does not walk", async ({
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-x", "320");
   await expect(page.locator("#walk-hint")).toBeHidden();
@@ -70,7 +70,7 @@ test("a touch Visitor sees no keyboard hint and tapping does not walk", async ({
 test("keyboard diagonals move on both axes with the horizontal walk and settle on release", async ({
   page,
 }) => {
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   await page.keyboard.down("ArrowLeft");
@@ -91,7 +91,7 @@ test("keyboard diagonals move on both axes with the horizontal walk and settle o
 
 test("the room and visitor keep a shared two-pixel grid", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   const walk = readFileSync(new URL("../src/render/walk.png", import.meta.url));
@@ -172,7 +172,7 @@ test("the room and visitor keep a shared two-pixel grid", async ({ page }) => {
 test("the gallery animates at rest and settles when reduced motion is requested", async ({
   page,
 }) => {
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   const samples = () =>
@@ -196,7 +196,7 @@ test("the gallery animates at rest and settles when reduced motion is requested"
 
 test("idle breath moves the visitor's head while the soles stay planted", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   const sample = () =>
@@ -230,7 +230,7 @@ test.describe("with an Exhibit only on the east pedestal", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("http://localhost:4174/one-display/museum/");
+    await page.goto("http://localhost:4174/one-display/");
     await expect(page.locator("#museum")).toHaveAttribute("data-ready", "true");
     await page.addStyleTag({ content: "#walk-hint { display: none }" });
   });

@@ -9,7 +9,7 @@ export function renderCatalogue(exhibits: Exhibit[]): string {
 }
 
 function renderExhibit(exhibit: Exhibit): string {
-  const siteRoot = "./";
+  const siteRoot = "../";
   const heading = `<h3><a href="${siteRoot}${exhibitPagePath(exhibit.id)}">${escapeHtml(exhibit.title)}</a></h3>`;
   return `<li>${renderExhibitArticle(exhibit, siteRoot, heading)}</li>`;
 }

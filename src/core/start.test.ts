@@ -59,7 +59,8 @@ it.each([
 });
 
 it.each([
-  "/museum-portfolio/museum/",
+  "/museum-portfolio/",
+  "/",
   "/museum-portfolio/exhibit/unknown/",
   "/museum-portfolio/exhibit/",
   "/pixel-tracker/",
@@ -117,7 +118,7 @@ describe("with two Rooms that share a Room Layout", () => {
   });
 
   it("starts at the entrance of the first Room without an Exhibit to open", () => {
-    const start = startAt("/museum/", [hall, study(wall, ropes)], everyDisplay);
+    const start = startAt("/", [hall, study(wall, ropes)], everyDisplay);
     expect(start).toMatchObject({ room: { id: "hall" }, avatar: entrance, exhibit: null });
   });
 });

@@ -9,7 +9,7 @@ test.use({
 const annexArt = "**/annex-painting.png";
 
 async function openMuseum(page: Page) {
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   return canvas;

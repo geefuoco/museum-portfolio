@@ -1,39 +1,20 @@
 import { openMuseum } from "./open-museum";
 import { fixtureRoomFrame, fixtureRoomLighting } from "./fixture-room";
-import { WebGLRenderer, WebGLUnavailableError } from "./render/webgl-renderer";
+import { WebGLRenderer } from "./render/webgl-renderer";
 
-function showWebGLMissing(canvas: HTMLCanvasElement): void {
-  canvas.hidden = true;
-  const message = document.getElementById("webgl-missing");
-  if (message) {
-    message.hidden = false;
-  }
-}
-
-function startMuseum(canvas: HTMLCanvasElement): void {
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer(canvas);
-  } catch (error) {
-    if (error instanceof WebGLUnavailableError) {
-      showWebGLMissing(canvas);
-      return;
-    }
-    throw error;
-  }
-  renderer.draw(fixtureRoomFrame(), fixtureRoomLighting());
+function drawFixtureRoom(): void {
+  const canvas = document.querySelector("canvas");
+  if (!canvas) throw Error("The fixture Room needs a canvas");
+  new WebGLRenderer(canvas).draw(fixtureRoomFrame(), fixtureRoomLighting());
   canvas.dataset.ready = "true";
 }
 
-const canvas = document.getElementById("museum");
-if (canvas instanceof HTMLCanvasElement) {
-  if (new URLSearchParams(location.search).has("fixture")) startMuseum(canvas);
-  else {
-    void openMuseum(document, "../")
-      .then(({ greet }) => greet())
-      .catch((error) => {
-        console.error(error);
-        startMuseum(canvas);
-      });
-  }
+async function start(): Promise<void> {
+  if (new URLSearchParams(location.search).has("fixture")) drawFixtureRoom();
+  else (await openMuseum(document, "./")).greet();
 }
+
+start().catch((error) => {
+  console.error(error);
+  document.body.classList.add("closed");
+});

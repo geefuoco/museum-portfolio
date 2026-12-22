@@ -53,6 +53,16 @@ export function renderFounder(profile: Profile): string {
   return `<article><div class="exhibit-label">${renderBioAndEmail(profile)}</div></article>`;
 }
 
+export function renderWelcome(profile: Profile, siteRoot: string): string {
+  return `<aside class="welcome" aria-label="About the author">
+  <h1>${escapeHtml(profile.name)}</h1>
+  ${renderBioAndEmail(profile)}
+  <p class="touch-note">Walking the Museum needs a keyboard. Tap an Exhibit to read about it.</p>
+  <p class="closed-note">The Museum could not open in this browser.<noscript> It needs JavaScript.</noscript></p>
+  <p><a class="enter" href="${siteRoot}catalogue/">See the work in the Catalogue</a></p>
+</aside>`;
+}
+
 function renderBioAndEmail(profile: Profile): string {
   const email = escapeHtml(profile.email);
   return `<p>${escapeHtml(profile.bio)}</p><p><a href="mailto:${email}">${email}</a></p>`;
