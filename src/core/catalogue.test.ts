@@ -21,7 +21,7 @@ describe("renderCatalogue", () => {
   it("lists one Exhibit with its title, tagline, description, tech, screenshot, repo and live links", () => {
     expect(renderCatalogue([pixelTracker])).toBe(
       "<section><h2>Exhibits</h2><ol><li><article>" +
-        "<h3>Pixel Tracker</h3>" +
+        '<h3><a href="./exhibit/pixel-tracker/">Pixel Tracker</a></h3>' +
         "<p>Habits as pixel-art quests.</p>" +
         "<p>A habit tracker that turns daily goals into a pixel-art adventure.</p>" +
         "<ul><li>TypeScript</li><li>Vite</li></ul>" +
@@ -51,7 +51,7 @@ describe("renderCatalogue", () => {
     };
     expect(renderCatalogue([hostile])).toBe(
       "<section><h2>Exhibits</h2><ol><li><article>" +
-        "<h3>Tracker &lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;</h3>" +
+        '<h3><a href="./exhibit/pixel-tracker/">Tracker &lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;</a></h3>' +
         "<p>Habits as pixel-art quests.</p>" +
         "<p>A habit tracker that turns daily goals into a pixel-art adventure.</p>" +
         "<ul><li>&lt;b&gt;Vite&lt;/b&gt;</li></ul>" +

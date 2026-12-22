@@ -3,10 +3,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { renderCatalogue } from "./src/core/catalogue";
-import { parseExhibits } from "./src/core/exhibit";
+import { parseExhibits, type Exhibit } from "./src/core/exhibit";
+import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
 import { parseProfile, renderProfileHeader } from "./src/core/profile";
 import { mainGallery } from "./src/main-gallery";
 
+const siteUrl = "https://geefuoco.github.io/museum-portfolio/";
 const profilePath = fileURLToPath(new URL("./data/profile.json", import.meta.url));
 const exhibitsPath = fileURLToPath(new URL("./data/exhibits.json", import.meta.url));
 const publicDir = fileURLToPath(new URL("./public", import.meta.url));
@@ -23,6 +25,16 @@ function isFile(path: string): boolean {
   } catch {
     return false;
   }
+}
+
+function readExhibits(): Exhibit[] {
+  const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
+    isFile(join(publicDir, path)),
+  );
+  if (!result.ok) {
+    throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
+  }
+  return result.exhibits;
 }
 
 function catalogueHeader(): Plugin {
@@ -52,17 +64,40 @@ function catalogueListing(): Plugin {
       if (!isCataloguePage(path)) {
         return html;
       }
-      const result = parseExhibits(JSON.parse(readFileSync(exhibitsPath, "utf8")), (path) =>
-        isFile(join(publicDir, path)),
-      );
-      if (!result.ok) {
-        throw new Error(`Invalid exhibits in data/exhibits.json:\n${result.errors.join("\n")}`);
-      }
       const mainEnd = "</main>";
       if (!html.includes(mainEnd)) {
         throw new Error(`index.html must contain ${mainEnd} to receive the Catalogue listing`);
       }
-      return html.replace(mainEnd, () => `${renderCatalogue(result.exhibits)}\n    ${mainEnd}`);
+      return html.replace(mainEnd, () => `${renderCatalogue(readExhibits())}\n    ${mainEnd}`);
+    },
+  };
+}
+
+function exhibitPages(): Plugin {
+  return {
+    name: "exhibit-pages",
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.replace(/[?#].*$/, "").replace(/index\.html$/, "");
+        const exhibit = path?.startsWith("/exhibit/")
+          ? readExhibits().find(({ id }) => path === `/${exhibitPagePath(id)}`)
+          : undefined;
+        if (!exhibit) {
+          next();
+          return;
+        }
+        response.setHeader("Content-Type", "text/html");
+        response.end(renderExhibitPage(exhibit, siteUrl));
+      });
+    },
+    generateBundle() {
+      for (const exhibit of readExhibits()) {
+        this.emitFile({
+          type: "asset",
+          fileName: `${exhibitPagePath(exhibit.id)}index.html`,
+          source: renderExhibitPage(exhibit, siteUrl),
+        });
+      }
     },
   };
 }
@@ -88,5 +123,5 @@ export default defineConfig({
       input: { catalogue: catalogueEntry, museum: museumEntry },
     },
   },
-  plugins: [catalogueHeader(), catalogueListing(), roomLayouts()],
+  plugins: [catalogueHeader(), catalogueListing(), exhibitPages(), roomLayouts()],
 });
