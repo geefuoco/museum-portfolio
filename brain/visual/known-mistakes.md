@@ -1,0 +1,32 @@
+# Known mistakes
+
+What the user rejected or flagged, in words. The images were deleted on purpose: a model that opens a bad sprite tends to copy it. Do not save rejected art as an example. Add a line here instead: what was wrong, and what to do about it.
+
+For what good looks like, use `src/render/walk.png` (visitor), `src/render/station-gallery.png` (room) and `references/STYLE-REF.jpeg` (style target).
+
+## Still open
+
+- **Side walks:** the foot and ankle deform at peak stride. See [the review steps](visitor-four.md#foot-and-ankle-deformation-at-peak-stride).
+
+## Look
+
+- **Soft, muddy sprites.** Downsampled traces had about 30 colours, half-tone outlines and colour leaking past edges. Use a solid dark outline and a few flat shades per part. A high similarity score did not make them look good.
+- **Redrawing an approved design freehand.** The 30×48 redraw lost the concept's face and proportions. Fit the approved concept to a grid, then correct individual pixels.
+- **Swapping the character.** Do not bring back the blue hoodie, blue coat, courier or short, big-headed designs. The visitor is the taller guy in the ochre jacket.
+- **Stray ink on the face.** A second dark row under the jaw read as a mark on the chin.
+
+## Movement
+
+- **Legs that change length.** Straight legs moved like pistons, and knees snapped straight in one frame. Keep thigh and shin lengths fixed and spread the extension over several poses.
+- **Arms detached from the shoulder.** Swing the sleeve from the shoulder and let the elbow lead the wrist. Moving the hand alone looks disconnected.
+- **Hands popping in and out.** Move the wrist gradually behind the body. Do not show both hands outside the coat on every pose.
+- **A second arm sticking out in profile.** Hide the far arm behind the jacket at rest.
+- **Flat airborne boots and pointed knees.** Draw knee, shin, cuff and shoe together, and pitch the shoe through the swing.
+- **Trouser cuffs as tilted rectangles.** Shape the cuff to the ankle angle in each pose.
+- **Floating or birdlike heads.** Keep the head registered to the collar. One sprite pixel of sideways drift is visible at game size.
+- **Diagonal walk drawings.** Three attempts looked artificial and the user retired them. Diagonal travel uses the left or right walk.
+
+## Process
+
+- **Trusting passing checks.** Rejected walks passed contact, outline and bone-length tests. Watch the walk at normal speed in the gallery before calling it good.
+- **Building a full sheet before feedback.** Get the user's verdict on one small sample first.
