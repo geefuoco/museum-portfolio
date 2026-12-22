@@ -1,129 +1,232 @@
-import { AVATAR_FEET, AVATAR_LIGHT, avatarShapes } from "./core/avatar";
+import { galleryArchitecture } from "./core/architecture";
+import { AVATAR_FEET, avatarShapes } from "./core/avatar";
+import { curiosityShapes, isCuriosityKind } from "./core/curiosities";
 import type { Point } from "./core/geometry";
-import type { Lamp, Lighting } from "./core/lighting";
-import { easelCanvas, lifePainting, petriDish, tutorPainting } from "./core/paintings";
+import { sunlitWindow, type Lighting } from "./core/lighting";
+import { RAMP_NAMES } from "./core/palette";
+import { lifePainting, tutorPainting } from "./core/paintings";
+import { wallHanging, type Painting } from "./core/wall-hangings";
 import {
-  TILE_SIZE,
-  WALL_HEIGHT,
-  bench,
-  doorway,
-  easel,
-  floorLamp,
-  floorLampLight,
-  floorTile,
-  palm,
-  pictureLight,
-  pictureLightLamp,
-  plaque,
-  runner,
-  velvetRope,
-  vitrine,
-  vitrineGlow,
-  wallFrame,
-  wallSegment,
-  type Prop,
-} from "./core/props";
+  barrelPlant,
+  enclosureFootY,
+  floorBench,
+  floorBenchFootY,
+  pedestal,
+  pedestalFootY,
+  pedestalTop,
+  receptionDesk,
+  receptionDeskFootY,
+  ropedEnclosure,
+  sideBench,
+  sideBenchFootY,
+  signStand,
+  softShadow,
+} from "./core/furniture";
 import { createFrame, drawShapes, type MaterialFrame, type Shape } from "./core/raster";
 
-export const FIXTURE_WIDTH = 320;
-export const FIXTURE_HEIGHT = 180;
+export const FIXTURE_WIDTH = 640;
+export const FIXTURE_HEIGHT = 360;
 
-const NIGHT_AMBIENT = -1.25;
-
-interface Hanging {
-  at: Point;
-  painting: (width: number, height: number) => Shape[];
-}
-
-const PAINTING_SIZE = { width: 72, height: 34 };
-const HANGINGS: readonly Hanging[] = [
-  { at: { x: 34, y: 6 }, painting: lifePainting },
-  { at: { x: 214, y: 6 }, painting: tutorPainting },
+export const WINDOW_CENTRES: readonly number[] = [110, 214, 424, 528];
+export const WINDOW_TOP = 26;
+export const WINDOW_SIZE = { width: 40, height: 28 } as const;
+export const ARCH_SPAN = { left: 274, right: 366 } as const;
+export const BACK_WALL = { top: 26, wainscotTop: 61, floorTop: 89 } as const;
+const PAINTING_CANVAS = { width: 36, height: 26 } as const;
+const PAINTING_BELOW_CEILING = 1;
+const HUNG_PAINTINGS: readonly { betweenWindows: [number, number]; painting: Painting }[] = [
+  { betweenWindows: [0, 1], painting: (width, height) => lifePainting(width, height, 20, 47) },
+  { betweenWindows: [2, 3], painting: tutorPainting },
 ];
-const DOORWAY_AT: Point = { x: 142, y: 6 };
-const RUNNER_X = 136;
-const LAMP_POSITIONS: readonly Point[] = [
-  { x: 12, y: 96 },
-  { x: 294, y: 96 },
-];
-const VITRINE_AT: Point = { x: 52, y: 84 };
-const EASEL_AT: Point = { x: 234, y: 70 };
-const BENCH_AT: Point = { x: 138, y: 120 };
-const AVATAR_STANDS_AT: Point = { x: 176, y: 108 };
+export const ROOM_BOUNDS = { left: 18, right: 622, top: 16, bottom: 340, chamfer: 38 } as const;
+export const BOTTOM_DOOR = { left: 288, right: 352 } as const;
+const SIDE_WALL_DEPTH = 30;
 
-function place(frame: MaterialFrame, prop: Prop, at: Point): void {
-  drawShapes(frame, prop.shapes, at);
-}
-
-function drawWall(frame: MaterialFrame): void {
-  for (let x = 0; x < FIXTURE_WIDTH; x += TILE_SIZE) {
-    place(frame, wallSegment(), { x, y: 0 });
+function belowWindow(window: number, offset: Point): Point {
+  const centre = WINDOW_CENTRES[window];
+  if (centre === undefined) {
+    throw new Error(`The back wall has no window ${window}`);
   }
-  place(frame, doorway(), DOORWAY_AT);
-  for (const { at, painting } of HANGINGS) {
-    const hung = wallFrame(PAINTING_SIZE.width, PAINTING_SIZE.height);
-    place(frame, hung, at);
-    drawShapes(frame, painting(hung.interior.width, hung.interior.height), {
-      x: at.x + hung.interior.x,
-      y: at.y + hung.interior.y,
+  return { x: Math.round(centre) + offset.x, y: BACK_WALL.floorTop + offset.y };
+}
+
+export const PEDESTALS: readonly { at: Point; holds: string }[] = [
+  { at: belowWindow(0, { x: 0, y: 58 }), holds: "crown" },
+  { at: belowWindow(1, { x: 0, y: 124 }), holds: "crystal" },
+  { at: belowWindow(2, { x: 0, y: 74 }), holds: "skull" },
+  { at: belowWindow(3, { x: 0, y: 62 }), holds: "armillary" },
+  { at: belowWindow(3, { x: 0, y: 150 }), holds: "amphora" },
+];
+export const PEDESTAL_TOPS: Readonly<Record<string, Point>> = Object.fromEntries(
+  PEDESTALS.map((stand) => [stand.holds, pedestalTop(stand.at)]),
+);
+export const ROPED_PEDESTALS: readonly string[] = ["crown", "crystal", "armillary", "amphora"];
+export const SIDE_BENCHES: readonly Point[] = [
+  { x: 46, y: 192 },
+  { x: 594, y: 192 },
+];
+export const FLOOR_BENCHES: readonly Point[] = [
+  { x: 148, y: 312 },
+  { x: 486, y: 312 },
+];
+export const SIGN_STANDS: readonly Point[] = [{ x: 140, y: 288 }, belowWindow(2, { x: 38, y: 96 })];
+export const BARREL_PLANT: Point = { x: 52, y: 326 };
+export const RECEPTION_DESK: Point = { x: 358, y: 278 };
+export const AVATAR_STANDS_AT: Point = { x: 364, y: 240 };
+
+const DAYLIGHT_AMBIENT = 0;
+const DAYLIGHT_WARMTH = { strength: 0.65, ramps: ["parquet", "plaster"] } as const;
+const WINDOW_PANES = { columns: 2, rows: 2, mullion: 3 } as const;
+const DAYLIGHT_SUN = {
+  sun: { sideways: 0, forwards: 1, spread: 0.4, blur: 0.06 },
+  floorStrength: 0.6,
+  airStrength: 0,
+  floorRamps: ["parquet"],
+  warmth: 2,
+  airWarmth: 1,
+  airHaze: 0.48,
+  airFade: 1,
+  floorFade: 0.2,
+  floorHaze: 0.5,
+  airRamps: ["plaster", "wood", "parquet"],
+} as const;
+const DAYLIGHT_SPOTLIGHT_POOL = {
+  belowCentre: 20,
+  radius: 50,
+  squash: 0.55,
+  strength: 1.5,
+  rim: 0.35,
+  warmth: 5,
+  haze: 0.2,
+  lights: ["parquet"],
+} as const;
+const DAYLIGHT_SPOTLIGHT_ON_DISPLAY = {
+  radius: 32,
+  strength: 1.5,
+  rim: 0.5,
+  lights: RAMP_NAMES.filter((ramp) => ramp !== "parquet"),
+} as const;
+
+function drawArchitecture(frame: MaterialFrame): void {
+  drawShapes(
+    frame,
+    galleryArchitecture({
+      width: FIXTURE_WIDTH,
+      height: FIXTURE_HEIGHT,
+      room: ROOM_BOUNDS,
+      backWall: BACK_WALL,
+      sideWallDepth: SIDE_WALL_DEPTH,
+      windows: { centres: WINDOW_CENTRES, top: WINDOW_TOP, ...WINDOW_SIZE },
+      arch: ARCH_SPAN,
+      bottomDoor: BOTTOM_DOOR,
+    }),
+  );
+}
+
+function drawHangings(frame: MaterialFrame): void {
+  for (const { betweenWindows, painting } of HUNG_PAINTINGS) {
+    const hanging = wallHanging(painting, PAINTING_CANVAS);
+    const [left, right] = betweenWindows.map((window) => belowWindow(window, { x: 0, y: 0 }).x);
+    const centreX = ((left ?? 0) + (right ?? 0)) / 2;
+    drawShapes(frame, hanging.shapes, {
+      x: Math.round(centreX - hanging.width / 2),
+      y: BACK_WALL.top + PAINTING_BELOW_CEILING,
     });
-    place(frame, pictureLight(40), { x: at.x + 16, y: 1 });
-    place(frame, plaque(), { x: at.x + 29, y: 43 });
   }
 }
 
-function drawFloor(frame: MaterialFrame): void {
-  for (let y = WALL_HEIGHT; y < FIXTURE_HEIGHT; y += TILE_SIZE) {
-    for (let x = 0; x < FIXTURE_WIDTH; x += TILE_SIZE) {
-      place(frame, floorTile(), { x, y });
+function drawShadows(frame: MaterialFrame): void {
+  for (const at of SIDE_BENCHES) {
+    softShadow(frame, { x: at.x - 13, y: at.y + 26, width: 28, height: 16 });
+  }
+  for (const at of FLOOR_BENCHES) {
+    softShadow(frame, { x: at.x - 33, y: at.y + 4, width: 68, height: 14 });
+  }
+  for (const foot of SIGN_STANDS) {
+    softShadow(frame, { x: foot.x - 10, y: foot.y - 5, width: 22, height: 9 });
+  }
+  softShadow(frame, { x: BARREL_PLANT.x - 14, y: BARREL_PLANT.y - 6, width: 30, height: 11 });
+  softShadow(frame, { x: RECEPTION_DESK.x - 2, y: RECEPTION_DESK.y + 40, width: 64, height: 14 });
+  for (const { at } of PEDESTALS) {
+    softShadow(frame, { x: at.x - 25, y: at.y + 18, width: 52, height: 16 });
+  }
+}
+
+function drawFurniture(frame: MaterialFrame): void {
+  const pieces: { footY: number; shapes: Shape[] }[] = [
+    ...SIDE_BENCHES.map((at) => ({ footY: sideBenchFootY(at), shapes: sideBench(at) })),
+    ...FLOOR_BENCHES.map((at) => ({ footY: floorBenchFootY(at), shapes: floorBench(at) })),
+    ...SIGN_STANDS.map((foot) => ({ footY: foot.y, shapes: signStand(foot) })),
+    { footY: BARREL_PLANT.y, shapes: barrelPlant(BARREL_PLANT) },
+    { footY: receptionDeskFootY(RECEPTION_DESK), shapes: receptionDesk(RECEPTION_DESK) },
+    ...PEDESTALS.map(({ at, holds }) => {
+      if (!ROPED_PEDESTALS.includes(holds)) {
+        return { footY: pedestalFootY(at), shapes: pedestal(at) };
+      }
+      const enclosure = ropedEnclosure(at);
+      return {
+        footY: enclosureFootY(at),
+        shapes: [...enclosure.behind, ...pedestal(at), ...enclosure.inFront],
+      };
+    }),
+  ];
+  pieces.sort((a, b) => a.footY - b.footY);
+  for (const piece of pieces) {
+    drawShapes(frame, piece.shapes);
+  }
+}
+
+function drawCuriosities(frame: MaterialFrame): void {
+  for (const stand of PEDESTALS) {
+    const top = PEDESTAL_TOPS[stand.holds];
+    if (top && isCuriosityKind(stand.holds)) {
+      drawShapes(frame, curiosityShapes(stand.holds), top);
     }
   }
-  place(frame, runner(FIXTURE_HEIGHT - WALL_HEIGHT), { x: RUNNER_X, y: WALL_HEIGHT });
 }
 
-function drawDisplays(frame: MaterialFrame): void {
-  for (const { at } of HANGINGS) {
-    place(frame, velvetRope(64), { x: at.x + 4, y: WALL_HEIGHT + 2 });
-  }
-  const tray = vitrine([]);
-  place(frame, vitrine(petriDish(tray.interior.width, tray.interior.height)), VITRINE_AT);
-  const stand = easel([]);
-  place(frame, easel(easelCanvas(stand.interior.width, stand.interior.height)), EASEL_AT);
-}
-
-function avatarTopLeft(): Point {
-  return { x: AVATAR_STANDS_AT.x - AVATAR_FEET.x, y: AVATAR_STANDS_AT.y - AVATAR_FEET.y };
-}
-
-function offset(lamp: Lamp, at: Point): Lamp {
-  return { ...lamp, x: at.x + lamp.x, y: at.y + lamp.y };
+function drawAvatar(frame: MaterialFrame): void {
+  const topLeft = {
+    x: AVATAR_STANDS_AT.x - AVATAR_FEET.x,
+    y: AVATAR_STANDS_AT.y - AVATAR_FEET.y,
+  };
+  drawShapes(frame, avatarShapes({ facing: "down", walkPhase: null }), topLeft);
 }
 
 export function fixtureRoomFrame(): MaterialFrame {
   const frame = createFrame(FIXTURE_WIDTH, FIXTURE_HEIGHT);
-  drawFloor(frame);
-  drawWall(frame);
-  drawDisplays(frame);
-  place(frame, palm(), { x: 0, y: 30 });
-  place(frame, palm(), { x: FIXTURE_WIDTH - 32, y: 30 });
-  place(frame, palm(), { x: 112, y: 22 });
-  place(frame, palm(), { x: 176, y: 22 });
-  place(frame, bench(), BENCH_AT);
-  for (const at of LAMP_POSITIONS) {
-    place(frame, floorLamp(), at);
-  }
-  drawShapes(frame, avatarShapes({ facing: "down", walkPhase: null }), avatarTopLeft());
+  drawArchitecture(frame);
+  drawHangings(frame);
+  drawShadows(frame);
+  drawFurniture(frame);
+  drawCuriosities(frame);
+  drawAvatar(frame);
   return frame;
 }
 
 export function fixtureRoomLighting(): Lighting {
+  const sunlit = WINDOW_CENTRES.flatMap((centre) =>
+    sunlitWindow(
+      {
+        left: centre - WINDOW_SIZE.width / 2,
+        right: centre + WINDOW_SIZE.width / 2,
+        top: WINDOW_TOP,
+        sill: WINDOW_TOP + WINDOW_SIZE.height,
+        floorLine: BACK_WALL.floorTop,
+        panes: WINDOW_PANES,
+      },
+      DAYLIGHT_SUN,
+    ),
+  );
+  const { belowCentre, ...pool } = DAYLIGHT_SPOTLIGHT_POOL;
+  const spotlights = PEDESTALS.flatMap(({ at }) => [
+    { ...pool, x: at.x, y: at.y + belowCentre },
+    { ...DAYLIGHT_SPOTLIGHT_ON_DISPLAY, x: at.x, y: at.y },
+  ]);
   return {
-    ambient: NIGHT_AMBIENT,
-    lamps: [
-      ...LAMP_POSITIONS.map((at) => offset(floorLampLight(), at)),
-      ...HANGINGS.map(({ at }) => offset(pictureLightLamp(40), { x: at.x + 16, y: 1 })),
-      offset(vitrineGlow(), VITRINE_AT),
-      offset(AVATAR_LIGHT, avatarTopLeft()),
-    ],
+    ambient: DAYLIGHT_AMBIENT,
+    lamps: spotlights,
+    beams: sunlit,
+    warmth: DAYLIGHT_WARMTH,
   };
 }

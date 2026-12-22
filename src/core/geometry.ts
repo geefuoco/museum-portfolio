@@ -14,3 +14,10 @@ export function tileCenter(tile: Tile, tileSize: number): Point {
     y: tile.row * tileSize + tileSize / 2,
   };
 }
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}

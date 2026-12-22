@@ -1,0 +1,4 @@
+[mcp_servers.museum_aseprite]
+command = "node"
+args = ["brain/tools/aseprite/server.mjs"]
+env_vars = ["WSL_INTEROP", "WSL_DISTRO_NAME"]

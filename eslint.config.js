@@ -23,7 +23,7 @@ const noComments = {
 const domGlobals = Object.keys(globals.browser);
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "playwright-report", "test-results"] },
+  { ignores: ["dist", "node_modules", "playwright-report", "test-results", "brain"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -54,7 +54,7 @@ export default tseslint.config(
                 "dom*",
                 "lit*",
               ],
-              message: "The core module must stay framework-free and DOM-free (ADR 0001).",
+              message: "The core module must stay framework-free and DOM-free.",
             },
           ],
         },

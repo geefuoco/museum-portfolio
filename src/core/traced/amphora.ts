@@ -1,0 +1,77 @@
+import type { Material } from "../palette";
+import type { Shape } from "../raster";
+
+const LEGEND: Readonly<Record<string, Material>> = {
+  a: { ramp: "hair", shade: 6 },
+  b: { ramp: "hair", shade: 5 },
+  c: { ramp: "hair", shade: 7 },
+  d: { ramp: "terracotta", shade: 7 },
+  e: { ramp: "hair", shade: 8 },
+  f: { ramp: "terracotta", shade: 3 },
+  g: { ramp: "terracotta", shade: 2 },
+  h: { ramp: "terracotta", shade: 1 },
+  i: { ramp: "terracotta", shade: 5 },
+  j: { ramp: "terracotta", shade: 6 },
+  k: { ramp: "terracotta", shade: 0 },
+  l: { ramp: "hair", shade: 4 },
+  m: { ramp: "terracotta", shade: 4 },
+  n: { ramp: "terracotta", shade: 8 },
+  o: { ramp: "hair", shade: 3 },
+};
+
+const ROWS: readonly string[] = [
+  "......................................",
+  "......................................",
+  "......................................",
+  "......................................",
+  "......................................",
+  "............abcddddddddebae...........",
+  "............ceeffffffffceeac..........",
+  "............efgggghhhhhgccca..........",
+  "............ighhhhhhhhhhhfea..........",
+  "............jcghkkkkkkkhaeea..........",
+  "............jdeablllllbcjjcb..........",
+  "...........laijeeeeeeeejigl...........",
+  ".........cabkgfijjjjjjifghkb..........",
+  "......edjeifkhgffffffffghkhejdd.......",
+  ".....cdiaagghkggfffffffghkggggfje.....",
+  "....bieaccagakgfmiiiimffhhghaaafjc....",
+  "....kifb...cahgfiiiiiimfhhha...hia....",
+  "....kigl...chhgfiiiiiimfhklc...bfg....",
+  "....kfgl...hgffmijjjjimfghhb...bfh....",
+  "....kfgk...gffmjjjjjjjimgggh...hfh....",
+  "....ahfgbbgimmiijddddjiffffgblkggb....",
+  ".....hgfhaiiijjjiiiiimijiimfakhgha....",
+  ".....ahghcjjddddddddddddjjimfhhhk.....",
+  "......hghgfidnnndddddddddjifhhhhb.....",
+  "......hhgfifidndddddddddjifffgklc.....",
+  "......lhfmmmfmijddddddimfffmffhl......",
+  "......oliiiijjiiimmfffmiiimmmfhb......",
+  "......bbeimimjddddddddddjimfmmhb......",
+  "......abemfijidddiiiijdjiimfffhb......",
+  ".......lafffimjdiiiiiijjfifffgkb......",
+  ".......bhfmfifjjmijdjfjififffhba......",
+  "........hfiifijjjijdiijjifffgha.......",
+  "........ahfmmijjjiiiijjjiffghbc.......",
+  ".........hggffmijjjjjjiiffggka........",
+  "..........hgffffiijjjiffffghb.........",
+  "..........agfmmmiiiiiiiimfgha.........",
+  "..........chgfmmiiiiiimmfgha..........",
+  "...........agffffmmmmfffghbc..........",
+  "...........abhfffffffffghkac..........",
+  "...........alhggfmmmmffghla...........",
+  "............khgggffffggggkl...........",
+  "............hfffffffffgffhl...........",
+  "............hfmimmmmmmmmfhl...........",
+  ".............hgfijjjjifghla...........",
+  ".............bhhaccccghkbaa...........",
+  ".............aallllllllbac............",
+  "..............caaaaaaaaac.............",
+  "......................................",
+];
+
+export const TRACED_AMPHORA_SIZE = { width: 38, height: 48 } as const;
+
+export function tracedAmphora(): Shape {
+  return { kind: "pattern", x: 0, y: 0, rows: ROWS, legend: LEGEND };
+}

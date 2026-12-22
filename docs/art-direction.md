@@ -1,24 +1,22 @@
 # Art direction
 
-The Museum ships no image assets for its world. Everything a Visitor sees in the Museum is drawn by the engine, in code, at a low native resolution and scaled up with hard square pixels (ADR 0001). Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the code is written to match them. A reference is never copied into the build.
-
-Exhibit paintings, screenshots and videos are the exception: they are Exhibit data, not world art.
+Generated images are **references**: they set the theme, the palette, the lighting and the shape of each thing, and the Museum is made to match them.
 
 ## The workflow
 
 1. Write the world brief and generate several style explorations.
 2. Pick one and **lock** it as `STYLE-REF`. Attach it to every later prompt.
 3. Generate the Rooms, lighting environments, Avatar, props and paintings, each with `STYLE-REF` attached. Lock the best result in each group and attach it too when generating anything related to it.
-4. Read the locked set into code: the colour ramps, the shape of each object, the light bands. Code is the shipped art; the references are the spec it is checked against.
+4. Match the Museum to the locked set: the references are the spec it is checked against.
 
-Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
+`STYLE-REF` is locked: `references/STYLE-REF.jpeg`. Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
 
 ### Lock rules
 
-- A reference is locked only if it fits the world brief and still reads at 320×180.
+- A reference is locked only if it fits the world brief and still reads at 640×360.
 - Every generation after `STYLE-REF` attaches `STYLE-REF`, plus the locked reference of the thing it relates to (the Avatar sheet for Avatar poses, a Room for its lighting variants).
 - A locked reference is replaced, never edited around. If a new one replaces it, everything generated from the old one is checked again.
-- When a reference and the code disagree, the reference wins unless it would break the native resolution or the colour ramps.
+- When a reference and the Museum disagree, the reference wins, except that light stays physically consistent.
 
 ## Step 0: World brief
 
@@ -26,10 +24,11 @@ Paste this at the top of every prompt. Change it only by changing it everywhere.
 
 ```
 World: "The Lamplight Museum", a small museum of curiosities after closing time.
-Deep blue-grey stone halls, warm brass lamps, dark wood, red velvet ropes,
-gold picture frames. Quiet, cosy, slightly magical. Pools of warm lamplight
-against cool blue shadows.
-Look: stylized pixel art, as if rendered at 320x180 and scaled up with hard
+Warm wooden halls by daylight: oak parquet in alternating plank blocks, cream
+plaster walls above panelled wood wainscot, brass stanchions with red velvet
+ropes, wooden pedestals. Quiet, cosy, slightly magical. Soft shafts of window
+light and warm pools around the displays.
+Look: stylized pixel art, as if rendered at 640x360 and scaled up with hard
 square pixels. Limited palette of colour ramps, light shown as banded
 colour steps and ordered dithering, not smooth gradients. No text, no UI,
 no watermark.
@@ -43,7 +42,7 @@ Make 4 to 6, lock one as `STYLE-REF`.
 
 > [World brief] A wide establishing view of the museum's entrance hall: a stone floor, two gold-framed paintings on the back wall, a marble pedestal in the centre, brass floor lamps casting warm circles of light, a small visitor character standing near the door for scale. 16:9.
 
-Variations: `…cooler and more moonlit`, `…warmer, more lamps, more wood`, `…more saturated, toy-like`. Choose the one that will still read at 320×180.
+Variations: `…cooler and more moonlit`, `…warmer, more lamps, more wood`, `…more saturated, toy-like`. Choose the one that will still read at 640×360.
 
 ## Step 2: Locked-guide generations
 
@@ -97,11 +96,6 @@ One per Exhibit.
 
 - `…A forgotten corner behind a curtain: a small brass plaque set into a foundation stone, faint light catching it, a hint of a secret.`
 
-## Step 3: Reading the references into code
+## Step 3: Matching the references
 
-- **Native resolution.** The Museum is drawn into a 320×180 frame and scaled to the screen by a whole number, never smoothed.
-- **Colour ramps.** The palette is a set of named ramps (stone, plaster, wood, brass, velvet, skin, ...), each five shades from deep shadow to highlight. Shadows lean cool and blue, highlights lean warm and yellow, so lighting stays in the world's colours. Every pixel is a ramp and a shade; nothing outside the ramps is ever drawn. The ramps in `src/core/palette.ts` are provisional until `STYLE-REF` is locked, then they are picked from it.
-- **Shapes.** Each prop, Room part and the Avatar is a function that returns a list of shapes (rectangles, ellipses, lines, pixels) at native pixel size, each with a ramp and a shade. The shapes are copied from the locked reference by eye; the image itself is never imported.
-- **Lighting.** Shades are authored for neutral light. Lighting moves each pixel up or down its ramp: an ambient level for the Room plus lamps with a position, radius and strength. The result is cut into bands, and band edges are dithered with a 4×4 Bayer pattern. Day, dusk and night are lighting data, not separate art. The band count and the dither look come from `LIGHT-REF`.
-- **Avatar.** Built from parts (head, hair, torso, arms, legs, shoes), drawn per facing, animated by a walk phase using the swing and bob read off the key poses.
-- **Checking.** A Playwright screenshot of a fixture Room is compared by eye with its locked reference when the look changes, and kept as the regression baseline.
+The locked references set the target look: materials, palette, shapes, outlines and mood. Light should be physically consistent (one sun direction, light that lands where it would), even where a reference is not. How the Museum draws this is open; current state and decisions are in `brain/`.

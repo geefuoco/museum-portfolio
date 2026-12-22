@@ -10,7 +10,7 @@
       body {
         margin: 0;
         height: 100%;
-        background: #07070e;
+        background: #1a110d;
         color: #eee0c0;
         font-family: system-ui, sans-serif;
       }
@@ -22,6 +22,15 @@
         width: 100vw;
         height: 100vh;
         image-rendering: pixelated;
+      }
+      canvas.station {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: min(100vw, 177.777778vh);
+        height: min(100vh, 56.25vw);
+        touch-action: none;
+        cursor: pointer;
       }
       a {
         color: #f8e070;
@@ -64,7 +73,7 @@
     <a class="skip-link" href="../">Skip the Museum and go to the Catalogue</a>
     <a class="catalogue-link" href="../">Catalogue</a>
     <main>
-      <canvas id="museum" role="img" aria-label="The Lamplight Museum at night"></canvas>
+      <canvas id="museum" role="img" aria-label="The Lamplight Museum by daylight"></canvas>
       <p class="webgl-missing" id="webgl-missing" hidden>
         <span>
           Your browser cannot draw the Museum because WebGL2 is not available.
