@@ -63,3 +63,4 @@ Appended. Each entry: date, decision, why, who decided.
 - **No 16x16 tiles and no CC0 placeholder pack.** The Museum has its own approved art. `src/render/art.ts` names every image, and the build checks each one. Orchestrator.
 - **An Exhibit page opens the Museum over itself**, unless the Visitor has started reading or uses a small touch screen. Orchestrator.
 - **Escape inside a running Live Exhibit belongs to the product.** Close always works. Orchestrator.
+- **No Lobby in v1.** The Visitor starts in the main gallery, and the Founder Statue stands there. A Lobby can come later as another Room. User decided.
