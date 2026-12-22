@@ -64,3 +64,4 @@ Appended. Each entry: date, decision, why, who decided.
 - **An Exhibit page opens the Museum over itself**, unless the Visitor has started reading or uses a small touch screen. Orchestrator.
 - **Escape inside a running Live Exhibit belongs to the product.** Close always works. Orchestrator.
 - **No Lobby in v1.** The Visitor starts in the main gallery, and the Founder Statue stands there. A Lobby can come later as another Room. User decided.
+- **The Founder Statue is the marble draft reading a book**, right of the arch. User chose it over a bronze with a giant pencil. The Cornerstone moves to the pillar left of the arch, because the statue would cover its first spot.
