@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Visitor turnaround · Lamplight</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #18151e;
+        color: #fff0d5;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1096px;
+        padding: 28px;
+        margin: auto;
+      }
+      header,
+      nav,
+      .controls,
+      .stage,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font:
+          normal 34px/1.2 Georgia,
+          serif;
+        margin: 0;
+      }
+      small,
+      figcaption,
+      footer {
+        font-size: 14px;
+        color: #c9bdc3;
+      }
+      a {
+        color: #ffc680;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #5a4753;
+        border-radius: 6px;
+        background: #2d2430;
+        cursor: pointer;
+        padding: 9px 16px;
+      }
+      button[aria-pressed="true"],
+      button[aria-current="true"] {
+        background: #513435;
+        border-color: #ffbd73;
+        color: #ffd192;
+      }
+      button:hover,
+      select:hover {
+        border-color: #ffc680;
+      }
+      :focus-visible {
+        outline: 3px solid #afffd5;
+        outline-offset: 2px;
+      }
+      canvas,
+      img {
+        image-rendering: pixelated;
+        display: block;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 6px;
+      }
+      nav button {
+        background: #55434d;
+        padding: 4px 0 8px;
+        font-size: 14px;
+        min-width: 0;
+      }
+      nav canvas {
+        margin: auto;
+        max-width: 100%;
+        height: auto;
+      }
+      .controls {
+        margin: 20px 0;
+        gap: 8px;
+      }
+      .stage {
+        align-items: flex-start;
+        justify-content: space-evenly;
+        background: #231d28;
+        padding: 16px 0;
+        border-radius: 6px;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+        max-width: 100%;
+      }
+      figcaption {
+        margin: 0 0 10px;
+      }
+      .row {
+        justify-content: center;
+        gap: 8px;
+      }
+      #study {
+        background: #d9fce9;
+        max-width: 100%;
+        height: auto;
+      }
+      #paint {
+        margin-bottom: 10px;
+        max-width: 100%;
+        height: auto;
+      }
+      #gallery {
+        align-self: center;
+        max-width: 100%;
+      }
+      footer {
+        margin-top: 20px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 910px) {
+        nav {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        main {
+          padding: 14px;
+        }
+        nav canvas {
+          width: 48px;
+        }
+        nav button {
+          font-size: 12px;
+        }
+        .stage {
+          gap: 20px;
+        }
+        button,
+        select {
+          font-size: 14px;
+          padding: 9px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>LAMPLIGHT &nbsp; / &nbsp; VISITOR A &nbsp; / &nbsp; D2</small>
+          <h1>Character turnaround</h1>
+        </div>
+      </header>
+      <nav aria-label="Choose a direction"></nav>
+      <div class="controls">
+        <button id="rotate" aria-pressed="false">Play turn</button>
+        <button id="blink">Blink</button>
+        <select id="eyes" aria-label="Eyelids">
+          <option>Open</option>
+          <option>Half shut</option>
+          <option>Closed</option>
+        </select>
+        <button id="guides" aria-pressed="false">Guides</button>
+        <button id="arrival" aria-pressed="false">At the painting</button>
+      </div>
+      <section class="stage">
+        <figure>
+          <figcaption id="name">Down · 5×</figcaption>
+          <canvas id="study" width="300" height="400" aria-labelledby="name"></canvas>
+        </figure>
+        <div id="gallery" class="row">
+          <figure>
+            <figcaption>Gallery · 2×</figcaption>
+            <canvas
+              id="floor"
+              width="176"
+              height="208"
+              aria-label="Gallery at display size"
+            ></canvas>
+          </figure>
+          <figure>
+            <figcaption>Sunlight · 2× · eyes open</figcaption>
+            <canvas id="sun" width="176" height="208" aria-label="Same angle in sunlight"></canvas>
+          </figure>
+        </div>
+        <div id="settle" hidden>
+          <figure>
+            <figcaption>Arrival &nbsp; / &nbsp; Looking up-left</figcaption>
+            <img
+              id="paint"
+              width="512"
+              height="352"
+              src="../../brain/shots/visitor-d2-painting.png"
+              alt="The visitor turns to the mountain painting with both feet planted."
+            />
+          </figure>
+          <div class="row">
+            <button id="before">Arrival</button><button id="after">Looking</button
+            ><button id="play">Replay</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        Use ← and → to step through the views. The guides mark the crown, brow, chin, shoulders,
+        hips, wrists and floor. The rear views hold through a blink.
+      </footer>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const names = [
+        "Right",
+        "Down-right",
+        "Down",
+        "Down-left",
+        "Left",
+        "Up-left",
+        "Up",
+        "Up-right",
+      ];
+      async function load(url) {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image;
+      }
+      const [sprite, room, sun] = await Promise.all([
+        load("sprites/visitor-d2.png"),
+        load("../../brain/shots/visitor-d2-room.png"),
+        load("../../brain/shots/visitor-d2-light.png"),
+      ]);
+      let angle = 2,
+        lid = 0,
+        arrival = false,
+        looking = false,
+        showGuides = false,
+        turn;
+      let timers = [];
+      const ctx = (canvas) => {
+        const c = canvas.getContext("2d");
+        c.imageSmoothingEnabled = false;
+        c.clearRect(0, 0, canvas.width, canvas.height);
+        return c;
+      };
+      const buttons = names.map((label, i) => {
+        const button = document.createElement("button"),
+          canvas = document.createElement("canvas");
+        canvas.width = 96;
+        canvas.height = 160;
+        ctx(canvas).drawImage(sprite, i * 48, 0, 48, 80, 0, 0, 96, 160);
+        button.append(canvas, label);
+        button.onclick = () => choose(i);
+        document.querySelector("nav").append(button);
+        return button;
+      });
+      function draw() {
+        const f = arrival ? 24 + Number(looking) : angle + lid * 8;
+        const c = ctx($("study"));
+        c.drawImage(sprite, (f % 8) * 48, Math.floor(f / 8) * 80, 48, 80, 30, 0, 240, 400);
+        if (showGuides) {
+          c.fillStyle = "#2a6c86a0";
+          for (const y of [4, 20, 30, 35, 47, 49, 76]) c.fillRect(0, 5 * y, 300, 1);
+          c.fillRect(150, 0, 1, 400);
+          c.fillStyle = "#b84045";
+          c.fillRect(146, 379, 9, 3);
+        }
+        ctx($("floor")).drawImage(room, angle * 176, lid * 208, 176, 208, 0, 0, 176, 208);
+        ctx($("sun")).drawImage(sun, angle * 176, 0, 176, 208, 0, 0, 176, 208);
+        $("name").textContent =
+          (arrival ? (looking ? "Looking" : "Arrival") : names[angle]) + " · 5×";
+        $("arrival").ariaPressed = String(arrival);
+        $("guides").ariaPressed = String(showGuides);
+        $("rotate").ariaPressed = String(Boolean(turn));
+        $("rotate").textContent = turn ? "Pause turn" : "Play turn";
+        $("eyes").selectedIndex = lid;
+        $("gallery").hidden = arrival;
+        $("settle").hidden = !arrival;
+        $("before").ariaPressed = String(!looking);
+        $("after").ariaPressed = String(looking);
+        $("eyes").disabled = $("blink").disabled = arrival;
+        buttons.forEach((button, i) => (button.ariaCurrent = String(!arrival && angle === i)));
+      }
+      function stop() {
+        clearInterval(turn);
+        turn = null;
+        timers.forEach(clearTimeout);
+        timers = [];
+      }
+      function choose(i) {
+        stop();
+        angle = (i + 8) % 8;
+        arrival = false;
+        draw();
+      }
+      function settle(value) {
+        stop();
+        arrival = true;
+        looking = value;
+        lid = 0;
+        draw();
+      }
+      function replay() {
+        settle(false);
+        timers.push(setTimeout(() => settle(true), 350));
+      }
+      $("play").onclick = replay;
+      $("before").onclick = () => settle(false);
+      $("after").onclick = () => settle(true);
+      $("arrival").onclick = () => (arrival ? choose(angle) : replay());
+      $("rotate").onclick = () => {
+        if (turn) stop();
+        else {
+          choose(angle);
+          turn = setInterval(() => {
+            angle = (angle + 1) % 8;
+            draw();
+          }, 180);
+        }
+        draw();
+      };
+      $("guides").onclick = () => {
+        showGuides = !showGuides;
+        draw();
+      };
+      $("eyes").onchange = () => {
+        stop();
+        lid = $("eyes").selectedIndex;
+        draw();
+      };
+      $("blink").onclick = () => {
+        stop();
+        for (const [ms, value] of [
+          [0, 1],
+          [40, 2],
+          [110, 1],
+          [150, 0],
+        ])
+          timers.push(
+            setTimeout(() => {
+              lid = value;
+              draw();
+            }, ms),
+          );
+      };
+      document.addEventListener("keydown", (event) => {
+        if (event.target === $("eyes") || !["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+        event.preventDefault();
+        if (arrival) settle(!looking);
+        else choose(angle + (event.key === "ArrowRight" ? 1 : -1));
+      });
+      draw();
+    </script>
+  </body>
+</html>

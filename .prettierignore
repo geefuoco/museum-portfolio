@@ -5,3 +5,4 @@ test-results
 package-lock.json
 spec.md
 docs/agents/triage-labels.md
+brain/tools/visitor/*.json
