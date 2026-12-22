@@ -67,8 +67,8 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 ### Rooms
 
-33. As a Visitor, I want to start in a Lobby, so that the Museum has a clear entrance.
-34. As a Visitor, I want a sign in the Lobby that points to the Catalogue, so that the fast path is discoverable from inside the world.
+33. As a Visitor, I want to start in the Main gallery, so that I see the work at once. (A separate Lobby was dropped from v1.)
+34. As a Visitor, I want a link to the Catalogue always in view, so that the fast path is discoverable from inside the world.
 35. As a Visitor, I want a Main gallery that holds the current Exhibits, so that the work is easy to find.
 36. As a Visitor, I want to see a gallery that is Under Construction, roped off with construction signage, so that I understand the Museum is growing.
 37. As a Visitor, I want to be unable to enter a Room that is Under Construction, so that I don't wander into an empty space.
@@ -102,7 +102,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   1. **Catalogue**: repo tooling and CI, the Exhibit and profile data with validation, the generated Catalogue and Exhibit pages with share previews, and media for the two current Exhibits.
   2. **Museum walking skeleton**: starts with the room-model prototype (see below), then the core, renderer and input needed for one Room holding one Exhibit, with a working Plaque. Reachable from the Catalogue as a preview.
   3. **Full museum**: the remaining v1 scope:
-     - The Lobby, Main gallery and one Under Construction gallery.
+     - The Main gallery and one Under Construction gallery.
      - Moving between Rooms.
      - Live Exhibits.
      - The Founder Statue and the Cornerstone.
@@ -163,14 +163,13 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 ### Rooms and Displays
 
-- Every Room is an instance of a Room Layout and has its own id. A Room Layout may be used by many Rooms or by just one. Gallery layouts come in a small set, for example 2 and 3 Displays. The Lobby is a layout used once.
+- Every Room is an instance of a Room Layout and has its own id. A Room Layout may be used by many Rooms or by just one. Gallery layouts come in a small set, for example 2 and 3 Displays.
 - `data/rooms.json` lists the Rooms: each names its Room Layout and which door of another Room each of its doors leads to.
 - Room Layouts are authored in Tiled and exported as JSON. Collision, doors or openings, and named Displays are object layers. Test fixtures may be hand-written.
-- A Room with Displays but no Exhibits is Under Construction. That state is derived from the data and never flagged by hand. A Room without Displays, such as the Lobby, is never Under Construction.
+- A Room with Displays but no Exhibits is Under Construction. That state is derived from the data and never flagged by hand. A Room without Displays is never Under Construction.
 - A Display with no Exhibit is not drawn and cannot be interacted with.
 - v1 Rooms:
-  - **Lobby**: the entrance, with a sign pointing to the Catalogue.
-  - **Main gallery**: a 3-Display layout holding the two current Exhibits.
+  - **Main gallery**: where the Visitor starts. A 2-Display layout holding the two current Exhibits, and the Founder Statue.
   - **One gallery Under Construction**, visible from the Main gallery.
 - There is no About room. The Founder Statue replaces it, and also replaces a separate contact desk.
 
