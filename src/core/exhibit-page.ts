@@ -33,6 +33,7 @@ export function renderExhibitPage(exhibit: Exhibit, siteUrl: string): string {
     <main>${renderExhibitArticle(exhibit, siteRoot, `<h1>${title}</h1>`)}</main>
     ${renderSiteFooter()}
     <script type="module" src="/src/exhibit-video.ts"></script>
+    <script type="module" src="/src/deep-link.ts"></script>
   </body>
 </html>
 `;

@@ -2,7 +2,7 @@ import type { Exhibit } from "./exhibit";
 import type { Point, Rect } from "./geometry";
 import type { ResolvedDisplay } from "./placement";
 
-const REACH = 24;
+export const REACH = 24;
 
 export type OccupiedDisplay = ResolvedDisplay & { exhibit: Exhibit };
 
