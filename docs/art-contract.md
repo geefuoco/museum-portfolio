@@ -20,6 +20,8 @@ Each Room Layout has an entry under `layouts`, keyed by its name. Rooms that use
 
 `floorShade` is what shows inside the Avatar's shadow, so it must line up with `image` pixel for pixel.
 
+The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar right of the arch, around column 435 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
+
 Each Display of the Room Layout has an entry under `pedestals`, keyed by the Display's name in the Room Layout:
 
 - `image`: the pedestal and the light and shade it adds, on a transparent layer the size of the Room. It is drawn only when the Display holds an Exhibit.
@@ -28,8 +30,6 @@ Each Display of the Room Layout has an entry under `pedestals`, keyed by the Dis
 - `glints`: where the pedestal sparkles, as column, row and a delay that keeps the sparkles from firing together.
 
 Move `centre` and `glints` when new art moves the pedestal. The Display's own area is in the Room Layout, in `data/room-layouts/`.
-
-The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar right of the arch, around column 435 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
 
 ## Avatar sheet
 

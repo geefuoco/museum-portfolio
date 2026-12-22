@@ -7,9 +7,9 @@ import {
   PAINTING_WIDTH,
 } from "../../src/core/painting.ts";
 import { balcony } from "./station/balcony.mjs";
-import { cornerstone } from "./station/cornerstone.mjs";
 import { furniture } from "./station/furniture.mjs";
 import { exhibits, pedestals } from "./station/exhibits.mjs";
+import { cornerstone } from "./station/cornerstone.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
 import { room } from "./station/room.mjs";
 import { atmosphere, backdrop, decorate, focus, bloom } from "./station/lighting.mjs";
