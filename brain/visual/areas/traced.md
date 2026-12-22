@@ -142,37 +142,21 @@ Owner: trace-room agent (2026-12-14). Ref boxes in ref px are chosen as multiple
 
 ## Avatar
 
-Owner: trace-avatar agent (2026-12-14). Source: the blue-hoodie boy in the centre of STYLE-REF, standing, facing the viewer, pointing to the right.
+Hand-drawn since 2026-12-15 (was traced; see the trace notes in git history, commit bfbd44c). The user said the trace looked better but not crisp: colour leaking past the outline, the arm not attached, the right side of the face droopy. Cause: a downsampled trace has about 30 soft colours and half-tone outlines, and the poses were cut from one trace at runtime (a mirrored copy of the hanging arm, a face shifted 2 columns for the side view).
 
-### Front trace (`src/core/traced/avatar-front.ts`, `tools/traces/avatar-front.sh`)
+### Art (`src/core/avatar-art.ts`)
 
-- Box 731,407,84,105 (result 40x50, trimmed to 21x41: kept bbox 5,5). Keep `skin,hair,jacket,cloth,marble,ink`. Rows 5..45 untrimmed are hair top to shoe soles (41 rows, like the ref's 42); the ref's floor shadow (row 46) is left out because the Avatar draws its own ellipse.
-- Polygon "12,5 22,5 24,7 25,9 26,11 26,15 25,16 25,20 24,21 24,36 23,36 23,46 18,46 18,41 16,41 16,46 10,46 10,38 6,38 6,29 7,29 7,27 8,27 8,21 7,20 6,20 5,19 5,9 7,7 9,6": cuts off the pointing arm at col 24 and the floor between the legs.
-- Fills (untrimmed px): eyes `15,16,1,2` and `21,16,1,2` ink 1 (the 1px eyes snap to light ink/marble when downsampled), the grey halos around them to skin 6 (`14,16,1,3`, `15,18`, `20,16,1,2`, `22,16,1,2`, `22,15`), ear `8,18` skin 5, mouth `17,20,3,1` velvet 1 over `17,21,3,1` velvet 4 (the open red mouth otherwise snaps to dark skin), second drawstring `19,28,1,3` jacket 8 (only one survived the downsample).
-- The hoodie snaps to `cloth` 4-8, not `jacket`: the ref hoodie (#5e8aa3) is much greyer than the jacket ramp. Jeans are `cloth` 2-5, shoes `marble` 0-1, outlines are soft `ink` 4-8 as in the ref.
-- Placement: trace col 11 (between the shoes) over `AVATAR_FEET.x` 16, last row on `AVATAR_FEET.y` 48, so the trace's top-left is box (5, 8). Head rows 0..17 end at box row 25, as before.
+- One legend of 17 materials: outline `ink` 2, eyes `ink` 0, hair `hair` 8/6/4, skin `skin` 6/4, mouth `velvet` 2 and tongue `velvet` 6, hoodie `jacket` 6/4/2 with drawstrings `jacket` 8 (the saturated blue of the ref hoodie, no longer the grey `cloth`), jeans `cloth` 4/2, shoes `marble` 6/2. Light comes from the viewer's left: highlights on the left edge, shadows on the right.
+- `AVATAR_FRONT` and `AVATAR_BACK`: full 21x40 figures, symmetric about col 10 (box col 16), placed at box (6, 9). Head rows 0..17, hood 18..19, torso 20..29, legs 30..39. Arms are separate columns 0..3 and 17..20 next to the torso outline (cols 4 and 16), so they stay attached when they swing.
+- `AVATAR_SIDE_BODY` (head and torso, facing right), `AVATAR_SIDE_ARM` with `_FORWARD` and `_BACK` frames (hand drawn on a clean diagonal, not shifted row by row), `AVATAR_SIDE_LEG` (the far leg is the same leg 2 shades darker).
+- Preview every pose: `node brain/tools/sprite.mjs <out.png> [scale] [facing,facing]`. Shots `avatar-crisp-0` (trace, before), `avatar-crisp-2` (all poses, after), `avatar-crisp-room` (in the lit room).
 
-### Poses (all in `src/core/avatar.ts`, cut from the one trace at runtime)
+### Poses (`src/core/avatar.ts`)
 
-- Front idle: the trace as is, with its left arm (trace rows 22..32, cols 0..4) cut out and drawn as a limb, plus a mirrored copy of that arm on the other side (body cols 5..18, so the copy sits at trace col 19, box 24..28) in place of the pointing arm.
-- Front walk: upper body (rows 0..32) bobs up to 2px; each leg (rows 33..40, split at col 11|12) is stretched or shortened by repeating or dropping jeans rows so its sole lands on 48 +- 2; each arm repeats or drops sleeve rows (from row 26) so the hand swings +-2 rows opposite the leg on its side. Same timing as the old walk.
-- Back (up): same cuts; face cells (skin, mouth, eyes) in rows 0..15 take the hair cell 7 rows above them (hair 6 where that is not hair), chin rows keep skin as the nape, neck skin under the hood becomes cloth 6, drawstrings become cloth 8.
-- Side (right; left is its exact mirror as before): face cells in rows 9..17 shifted 2 cols right with the far eye removed and the vacated cells filled from the hair band at row 8 (a 3/4 profile, ear behind the face); torso rows 18..32 narrowed by dropping cols 5..6 and without drawstrings; one sleeve (trace rows 25..32, cols 1..4, 2 shades darker with an ink 6 edge) swung +-2px across rows; near and far legs are the trace's right and left legs (rows 34..40) striding +-4px. Weakest pose: the sleeve barely separates from the torso. Kept over the hand-drawn side because the hand-drawn one uses a different palette (saturated jacket blue, black outline, white shoes) and would change the boy's look whenever he turned.
-- Before: hand-drawn Avatar (iteration 4). Preview of all poses was rendered with a throwaway vite-ssr script (not committed).
+- Front and back: arms cut with the torso outline column (cols 0..4, 16..20) but only the sleeve columns are erased from the torso, so a stretched arm keeps its inner outline. Arms stretch at sleeve row 3, legs at jeans row 2. Walk contract unchanged: bob 2, feet 50/46 at contact, hands +-2.
+- Side: the arm picks a frame by swing sign. Legs start one row above the hip with an outline row, so the back of the leg is outlined where it pokes out behind the torso.
+- Test `closes every pose in a dark outline so no colour bleeds onto the floor`: every body pixel that touches empty space or the shadow, in every facing and walk phase, is the outline. It caught the chin corners, the stretched hands and the side hip.
 
-### Scores
+### Follow-ups
 
-Ours box is the boy's body without the mirrored arm; ref box is the boy without the pointing arm. Shots `avatar-trace-0` (before, hand-drawn) and `avatar-trace-1` (trace).
-
-| Box                                          | SSIM before -> after | Colour diff before -> after |
-| -------------------------------------------- | -------------------- | --------------------------- |
-| Body: ref 741,417,40,87 / ours 353,200,19,41 | 0.346 -> 0.873       | 44.4 -> 13.9                |
-| Head: ref 741,417,40,40 / ours 353,200,19,19 | 0.477 -> 0.901       | 42.5 -> 12.1                |
-
-Kept.
-
-### Tests and follow-ups
-
-- `src/core/avatar.test.ts` rewritten as worked examples from the trace (box row = untrimmed trace row + 3, box col = untrimmed col): hair row 8, soles on 48, eyes ink 1 at (15,19..20) and (21,19..20), mouth velvet 1/4 at cols 17..19 rows 23/24, drawstrings at cols 15 and 19 rows 31..33, jeans row 41, mirrored arm, back head without face, one eye from the side; walk contract kept (bob 2, soles 50/46 at contact, hands 42/38, side legs and hand columns). 147 tests, lint, typecheck green.
-- e2e: `lit-fixture-room.png` snapshot includes the Avatar at (364,240), so it needs updating at integration; no journey depends on Avatar pixels otherwise.
-- Tracer wishes: (1) per-region `--keep` (e.g. `--keep-in "x,y,w,h:jacket"`) so the hoodie can be forced onto `jacket` instead of greyer `cloth`; (2) `--mirror-region "x,y,w,h:dx"` to reflect a part (the hanging arm) onto the other side in the trace itself, not in code; (3) a minimum-darkness option for 1px features (eyes snap to light ink or marble when downsampled, fixed here with `--fill`); (4) an option to export several named regions from one trace (head, arm, legs) so poses can be cut without hard-coded row/column spans in `avatar.ts`.
+- The profile has no nose. The far leg is just darker, with no overlap shading.

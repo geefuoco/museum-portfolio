@@ -1,9 +1,18 @@
+import {
+  AVATAR_BACK,
+  AVATAR_FRONT,
+  AVATAR_LEGEND,
+  AVATAR_SIDE_ARM,
+  AVATAR_SIDE_ARM_BACK,
+  AVATAR_SIDE_ARM_FORWARD,
+  AVATAR_SIDE_BODY,
+  AVATAR_SIDE_LEG,
+} from "./avatar-art";
 import type { Point } from "./geometry";
 import type { Lamp } from "./lighting";
-import type { Material, RampName, Shade } from "./palette";
+import type { Material, Shade } from "./palette";
 import type { Shape } from "./raster";
 import { ellipse } from "./shapes";
-import { tracedAvatarFront } from "./traced/avatar-front";
 
 export type Facing = "down" | "up" | "left" | "right";
 
@@ -36,16 +45,8 @@ interface Area {
   columns: Span;
 }
 
-const SYMBOLS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+=?@^~<>:;";
-
-function gridOf(shape: Shape): Grid {
-  if (shape.kind !== "pattern") {
-    return [];
-  }
-  const width = Math.max(...shape.rows.map((row) => row.length));
-  return shape.rows.map((row) =>
-    Array.from({ length: width }, (_, x) => shape.legend[row.charAt(x)] ?? null),
-  );
+function gridOf(rows: readonly string[]): Grid {
+  return rows.map((row) => [...row].map((symbol) => AVATAR_LEGEND[symbol] ?? null));
 }
 
 function stamp(x: number, y: number, grid: Grid): Shape {
@@ -60,7 +61,7 @@ function stamp(x: number, y: number, grid: Grid): Shape {
         const key = `${cell.ramp}${cell.shade}`;
         let symbol = symbolOf.get(key);
         if (symbol === undefined) {
-          symbol = SYMBOLS.charAt(symbolOf.size);
+          symbol = String.fromCharCode(65 + symbolOf.size);
           symbolOf.set(key, symbol);
           legend[symbol] = cell;
         }
@@ -81,18 +82,12 @@ function cut(grid: Grid, area: Area): Grid {
     .map((row) => row.slice(area.columns.from, area.columns.to + 1));
 }
 
-function rowsOf(grid: Grid, rows: Span): Grid {
-  return grid.slice(rows.from, rows.to + 1);
-}
-
-function erased(grid: Grid, area: Area): Grid {
+function erased(grid: Grid, areas: readonly Area[]): Grid {
   return grid.map((row, y) =>
-    row.map((cell, x) => (within(area.rows, y) && within(area.columns, x) ? null : cell)),
+    row.map((cell, x) =>
+      areas.some((area) => within(area.rows, y) && within(area.columns, x)) ? null : cell,
+    ),
   );
-}
-
-function recoloured(grid: Grid, change: (cell: Material, x: number, y: number) => Cell): Grid {
-  return grid.map((row, y) => row.map((cell, x) => (cell === null ? null : change(cell, x, y))));
 }
 
 function stretched(grid: Grid, at: number, by: number): Grid {
@@ -103,113 +98,62 @@ function stretched(grid: Grid, at: number, by: number): Grid {
   return [...grid.slice(0, at), ...grid.slice(at - by)];
 }
 
-function withoutColumns(grid: Grid, columns: Span): Grid {
-  return grid.map((row) => row.filter((_, x) => !within(columns, x)));
+const FIGURE_HEIGHT = AVATAR_FRONT.length;
+const CENTRE_COLUMN = 10;
+const FIGURE_LEFT = AVATAR_FEET.x - CENTRE_COLUMN;
+const FIGURE_TOP = AVATAR_FEET.y - FIGURE_HEIGHT + 1;
+
+const UPPER_ROWS: Span = { from: 0, to: 29 };
+const HIP_ROW = 30;
+const ARM_ROWS: Span = { from: 20, to: 30 };
+const LEG_ROWS: Span = { from: HIP_ROW, to: FIGURE_HEIGHT - 1 };
+const LEFT_ARM: Area = { rows: ARM_ROWS, columns: { from: 0, to: 4 } };
+const RIGHT_ARM: Area = { rows: ARM_ROWS, columns: { from: 16, to: 20 } };
+const LEFT_SLEEVE: Area = { rows: ARM_ROWS, columns: { from: 0, to: 3 } };
+const RIGHT_SLEEVE: Area = { rows: ARM_ROWS, columns: { from: 17, to: 20 } };
+const LEFT_LEG: Area = { rows: LEG_ROWS, columns: { from: 4, to: 10 } };
+const RIGHT_LEG: Area = { rows: LEG_ROWS, columns: { from: 10, to: 16 } };
+const ARM_STRETCH_ROW = 3;
+const LEG_STRETCH_ROW = 2;
+
+interface FrontParts {
+  upper: Grid;
+  leftArm: Grid;
+  rightArm: Grid;
+  leftLeg: Grid;
+  rightLeg: Grid;
 }
 
-const FRONT = gridOf(tracedAvatarFront());
-
-const FOOT_COLUMN = 11;
-const TRACE_LEFT = AVATAR_FEET.x - FOOT_COLUMN;
-const TRACE_TOP = AVATAR_FEET.y - FRONT.length + 1;
-
-const HEAD_ROWS: Span = { from: 0, to: 17 };
-const FACE_ROWS: Span = { from: 9, to: 17 };
-const UPPER_ROWS: Span = { from: 0, to: 32 };
-const HOOD_ROWS: Span = { from: 18, to: 21 };
-const LEG_ROWS: Span = { from: 33, to: 40 };
-const ARM: Area = { rows: { from: 22, to: 32 }, columns: { from: 0, to: 4 } };
-const BODY_COLUMNS: Span = { from: 5, to: 18 };
-const LEFT_LEG_COLUMNS: Span = { from: 0, to: 11 };
-const RIGHT_LEG_COLUMNS: Span = { from: 12, to: 20 };
-const ARM_STRETCH_ROW = 4;
-const LEG_STRETCH_ROW = 1;
-
-const MIRRORED_ARM_LEFT = BODY_COLUMNS.from + BODY_COLUMNS.to - ARM.columns.to;
-
-function flipped(grid: Grid): Grid {
-  return grid.map((row) => [...row].reverse());
+function frontPartsOf(rows: readonly string[]): FrontParts {
+  const grid = gridOf(rows);
+  return {
+    upper: erased(grid.slice(UPPER_ROWS.from, UPPER_ROWS.to + 1), [LEFT_SLEEVE, RIGHT_SLEEVE]),
+    leftArm: cut(grid, LEFT_ARM),
+    rightArm: cut(grid, RIGHT_ARM),
+    leftLeg: cut(grid, LEFT_LEG),
+    rightLeg: cut(grid, RIGHT_LEG),
+  };
 }
 
-const UPPER = erased(rowsOf(FRONT, UPPER_ROWS), ARM);
-const ARM_GRID = cut(FRONT, ARM);
-const LEFT_LEG = cut(FRONT, { rows: LEG_ROWS, columns: LEFT_LEG_COLUMNS });
-const RIGHT_LEG = cut(FRONT, { rows: LEG_ROWS, columns: RIGHT_LEG_COLUMNS });
+const FRONT = frontPartsOf(AVATAR_FRONT);
+const BACK = frontPartsOf(AVATAR_BACK);
 
-function material(ramp: RampName, shade: number): Material {
-  return { ramp, shade: Math.min(8, Math.max(0, shade)) as Shade };
-}
-
-function isFaceFeature(cell: Material): boolean {
-  return cell.ramp === "skin" || cell.ramp === "velvet" || (cell.ramp === "ink" && cell.shade < 4);
-}
-
-const HAIR_ABOVE_FACE = 7;
-const SCALP_ROWS: Span = { from: 0, to: 15 };
-
-const BACK_UPPER = recoloured(UPPER, (cell, x, y) => {
-  if (within(SCALP_ROWS, y) && isFaceFeature(cell)) {
-    const above = UPPER[y - HAIR_ABOVE_FACE]?.[x];
-    return above?.ramp === "hair" ? above : material("hair", 6);
-  }
-  if (within(HEAD_ROWS, y) && cell.ramp === "velvet") {
-    return material("skin", 5);
-  }
-  if (within(HOOD_ROWS, y) && cell.ramp === "skin") {
-    return material("cloth", 6);
-  }
-  if (cell.ramp === "jacket") {
-    return material("cloth", 8);
-  }
-  return cell;
-});
-
-const FAR_EYE_COLUMN = 10;
-const HAIR_BAND_ROW = 8;
-const SIDE_FACE: Area = { rows: FACE_ROWS, columns: { from: 7, to: 20 } };
-const SIDE_FACE_SHIFT = 2;
-const SIDE_TORSO_ROWS: Span = { from: HEAD_ROWS.to + 1, to: UPPER_ROWS.to };
-const SIDE_TORSO_DROP: Span = { from: 5, to: 6 };
-const SIDE_ARM: Area = { rows: { from: 25, to: 32 }, columns: { from: 1, to: 4 } };
-const SLEEVE_EDGE: Material = { ramp: "ink", shade: 6 };
-const SIDE_LEG_ROWS: Span = { from: 1, to: 7 };
-const NEAR_LEG_COLUMNS: Span = { from: 1, to: 6 };
-const FAR_LEG_COLUMNS: Span = { from: 5, to: 10 };
-const SIDE_LEG_LEFT = 9;
-const SIDE_ARM_LEFT = 9;
-
-function faceTurnedRight(head: Grid): Grid {
-  return head.map((row, y) =>
-    row.map((cell, x) => {
-      if (!within(SIDE_FACE.rows, y) || !within(SIDE_FACE.columns, x)) {
-        return cell;
-      }
-      const source = x - SIDE_FACE_SHIFT;
-      if (source < SIDE_FACE.columns.from) {
-        return head[HAIR_BAND_ROW]?.[x] ?? null;
-      }
-      const moved = row[source] ?? null;
-      return moved !== null && source === FAR_EYE_COLUMN && isFaceFeature(moved)
-        ? material("skin", 6)
-        : moved;
-    }),
-  );
-}
-
-const SIDE_HEAD = faceTurnedRight(rowsOf(UPPER, HEAD_ROWS));
-const SIDE_TORSO = withoutColumns(
-  recoloured(rowsOf(UPPER, SIDE_TORSO_ROWS), (cell) =>
-    cell.ramp === "jacket" ? material("cloth", 8) : cell,
+const FAR_SHADOW = 2;
+const SIDE_BODY = gridOf(AVATAR_SIDE_BODY);
+const SIDE_ARM = gridOf(AVATAR_SIDE_ARM);
+const SIDE_ARM_FORWARD = gridOf(AVATAR_SIDE_ARM_FORWARD);
+const SIDE_ARM_BACK = gridOf(AVATAR_SIDE_ARM_BACK);
+const NEAR_LEG = gridOf(AVATAR_SIDE_LEG);
+const FAR_LEG = NEAR_LEG.map((row) =>
+  row.map((cell) =>
+    cell === null || cell.ramp === "ink"
+      ? cell
+      : { ramp: cell.ramp, shade: Math.max(0, cell.shade - FAR_SHADOW) as Shade },
   ),
-  SIDE_TORSO_DROP,
 );
-const SLEEVE_SHADOW = 2;
-const SIDE_ARM_GRID = recoloured(
-  cut(FRONT, SIDE_ARM).map((row) => [...row, row.at(-1)?.ramp === "cloth" ? SLEEVE_EDGE : null]),
-  (cell) => (cell.ramp === "cloth" ? material("cloth", cell.shade - SLEEVE_SHADOW) : cell),
-);
-const NEAR_LEG = cut(RIGHT_LEG, { rows: SIDE_LEG_ROWS, columns: NEAR_LEG_COLUMNS });
-const FAR_LEG = cut(LEFT_LEG, { rows: SIDE_LEG_ROWS, columns: FAR_LEG_COLUMNS });
+const SIDE_ARM_COLUMN = 7;
+const SIDE_LEG_COLUMN = 7;
+const SIDE_LEG_STRETCH_ROW = 2;
 
 interface Motion {
   bob: number;
@@ -232,7 +176,7 @@ function groundShadow(): Shape {
   return ellipse(5, AVATAR_FEET.y - 2, 22, 5, "parquet", 0);
 }
 
-function legShape(grid: Grid, x: number, hip: number, ground: number, at = LEG_STRETCH_ROW): Shape {
+function legShape(grid: Grid, x: number, hip: number, ground: number, at: number): Shape {
   const length = ground - hip + 1;
   return stamp(x, hip, stretched(grid, at, length - grid.length));
 }
@@ -241,44 +185,53 @@ function armShape(grid: Grid, x: number, top: number, reach: number): Shape {
   return stamp(x, top, stretched(grid, ARM_STRETCH_ROW, reach));
 }
 
-function frontBody(motion: Motion, facingDown: boolean): Shape[] {
-  const bob = scaled(motion.bob, WALK_BOB);
-  const top = TRACE_TOP - bob;
-  const hip = top + LEG_ROWS.from;
+function frontBody(parts: FrontParts, motion: Motion, facingDown: boolean): Shape[] {
+  const top = FIGURE_TOP - scaled(motion.bob, WALK_BOB);
+  const hip = top + HIP_ROW;
   const screenLeftForward = (facingDown ? -1 : 1) * motion.stride;
   const legReach = scaled(screenLeftForward, WALK_STEP_REACH);
   const armReach = scaled(-screenLeftForward, WALK_ARM_SWING);
-  const armTop = top + ARM.rows.from;
-  const shoulderLeft = TRACE_LEFT + ARM.columns.from;
+  const armTop = top + ARM_ROWS.from;
   return [
-    legShape(LEFT_LEG, TRACE_LEFT + LEFT_LEG_COLUMNS.from, hip, AVATAR_FEET.y + legReach),
-    legShape(RIGHT_LEG, TRACE_LEFT + RIGHT_LEG_COLUMNS.from, hip, AVATAR_FEET.y - legReach),
-    stamp(TRACE_LEFT, top, facingDown ? UPPER : BACK_UPPER),
-    armShape(ARM_GRID, shoulderLeft, armTop, armReach),
-    armShape(flipped(ARM_GRID), TRACE_LEFT + MIRRORED_ARM_LEFT, armTop, -armReach),
+    legShape(
+      parts.leftLeg,
+      FIGURE_LEFT + LEFT_LEG.columns.from,
+      hip,
+      AVATAR_FEET.y + legReach,
+      LEG_STRETCH_ROW,
+    ),
+    legShape(
+      parts.rightLeg,
+      FIGURE_LEFT + RIGHT_LEG.columns.from,
+      hip,
+      AVATAR_FEET.y - legReach,
+      LEG_STRETCH_ROW,
+    ),
+    stamp(FIGURE_LEFT, top, parts.upper),
+    armShape(parts.leftArm, FIGURE_LEFT + LEFT_ARM.columns.from, armTop, armReach),
+    armShape(parts.rightArm, FIGURE_LEFT + RIGHT_ARM.columns.from, armTop, -armReach),
   ];
 }
 
-function swungArm(grid: Grid, x: number, top: number, swing: number): Shape[] {
-  return grid.map((row, index) =>
-    stamp(x + Math.round((swing * index) / (grid.length - 1)), top + index, [row]),
-  );
+function sideArmFor(swing: number): Grid {
+  if (swing > 0) {
+    return SIDE_ARM_FORWARD;
+  }
+  return swing < 0 ? SIDE_ARM_BACK : SIDE_ARM;
 }
 
 function rightFacingBody(motion: Motion): Shape[] {
-  const bob = scaled(motion.bob, WALK_BOB);
-  const top = TRACE_TOP - bob;
-  const hip = top + LEG_ROWS.from;
+  const top = FIGURE_TOP - scaled(motion.bob, WALK_BOB);
+  const hip = top + HIP_ROW;
   const stride = scaled(motion.stride, WALK_SIDE_STRIDE);
   const armSwing = scaled(motion.stride, WALK_ARM_SWING);
-  const narrowedBy = SIDE_TORSO_DROP.to - SIDE_TORSO_DROP.from + 1;
-  const legLeft = TRACE_LEFT + SIDE_LEG_LEFT;
+  const legLeft = FIGURE_LEFT + SIDE_LEG_COLUMN;
+  const waist = hip - 1;
   return [
-    legShape(FAR_LEG, legLeft + stride, hip, AVATAR_FEET.y, 0),
-    legShape(NEAR_LEG, legLeft - stride, hip, AVATAR_FEET.y, 0),
-    stamp(TRACE_LEFT + narrowedBy, top + SIDE_TORSO_ROWS.from, SIDE_TORSO),
-    stamp(TRACE_LEFT, top, SIDE_HEAD),
-    ...swungArm(SIDE_ARM_GRID, TRACE_LEFT + SIDE_ARM_LEFT, top + SIDE_ARM.rows.from, armSwing),
+    legShape(FAR_LEG, legLeft + stride, waist, AVATAR_FEET.y, SIDE_LEG_STRETCH_ROW),
+    legShape(NEAR_LEG, legLeft - stride, waist, AVATAR_FEET.y, SIDE_LEG_STRETCH_ROW),
+    stamp(FIGURE_LEFT, top, SIDE_BODY),
+    stamp(FIGURE_LEFT + SIDE_ARM_COLUMN, top + ARM_ROWS.from, sideArmFor(armSwing)),
   ];
 }
 
@@ -311,9 +264,9 @@ export function avatarShapes(pose: AvatarPose): Shape[] {
   const motion = motionOf(pose.walkPhase);
   switch (pose.facing) {
     case "down":
-      return [groundShadow(), ...frontBody(motion, true)];
+      return [groundShadow(), ...frontBody(FRONT, motion, true)];
     case "up":
-      return [groundShadow(), ...frontBody(motion, false)];
+      return [groundShadow(), ...frontBody(BACK, motion, false)];
     case "right":
       return [groundShadow(), ...rightFacingBody(motion)];
     case "left":
