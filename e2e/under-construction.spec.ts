@@ -28,7 +28,7 @@ function colourAt(page: Page, { x, y }: typeof signFace) {
 test("the arch to a Room Under Construction is roped off and stops the Avatar", async ({
   page,
 }) => {
-  const canvas = await openMuseum(page, "./museum/");
+  const canvas = await openMuseum(page, "./");
   expect(await colourAt(page, signFace)).toEqual(signYellow);
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
@@ -47,7 +47,7 @@ test("the arch opens once the Room behind it holds an Exhibit", async ({ page })
     barriers++;
     await route.continue();
   });
-  const canvas = await openMuseum(page, "http://localhost:4174/museum/");
+  const canvas = await openMuseum(page, "http://localhost:4174/");
   expect(await colourAt(page, signFace)).not.toEqual(signYellow);
   expect(barriers).toBe(0);
   await page.keyboard.down("w");

@@ -40,11 +40,14 @@ describe("renderExhibitPage", () => {
       '<meta property="og:url" content="https://museum.example.com/portfolio/exhibit/pixel-tracker/">',
     );
     expect(page).toContain('<meta name="twitter:card" content="summary_large_image">');
+    expect(page).toContain(
+      '<link rel="canonical" href="https://museum.example.com/portfolio/exhibit/pixel-tracker/">',
+    );
   });
 
   it("shows the Exhibit's content and links back to the Catalogue, relative to its folder", () => {
     expect(renderExhibitPage(pixelTracker, siteUrl)).toContain(
-      '<header class="way-back"><p><a href="../../">Back to the Catalogue</a></p></header>',
+      '<header class="way-back"><p><a href="../../catalogue/">Back to the Catalogue</a></p></header>',
     );
     expect(renderExhibitPage(pixelTracker, siteUrl)).toContain(
       '<main><article><div class="exhibit-label">' +

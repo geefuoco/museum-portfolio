@@ -1,0 +1,87 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--night);
+  color: var(--parchment);
+  font-family: var(--font-body);
+}
+
+body {
+  overflow: hidden;
+}
+
+.welcome {
+  display: none;
+  box-sizing: border-box;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  line-height: 1.6;
+}
+
+.welcome h1 {
+  margin: 0;
+  color: var(--candle);
+  font: 400 3rem/0.9 var(--font-heading);
+}
+
+.welcome p {
+  margin: 0.75rem 0 0;
+}
+
+.welcome .enter {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  background: var(--lamplight);
+  color: var(--midnight);
+  font-weight: 600;
+}
+
+.welcome .enter:hover {
+  background: var(--candle);
+}
+
+.welcome a:focus-visible {
+  outline: 3px solid var(--candle);
+  outline-offset: 4px;
+}
+
+body:not(.closed) .closed-note,
+.closed .touch-note,
+.closed #museum {
+  display: none;
+}
+
+.closed {
+  overflow: auto;
+}
+
+.closed .welcome {
+  display: block;
+  padding-top: max(4rem, 22vh);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  body {
+    overflow: auto;
+  }
+
+  #museum {
+    position: static;
+    width: min(100vw, 177.777778vh);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
+  }
+
+  .welcome {
+    display: block;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  body:not(.closed) main {
+    padding-top: 3.75rem;
+  }
+}

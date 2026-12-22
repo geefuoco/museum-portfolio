@@ -17,7 +17,7 @@ async function openMuseum(page: Page) {
       body: "<!doctype html><title>Product</title><button>Paint</button>",
     });
   });
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   return { canvas, requests };

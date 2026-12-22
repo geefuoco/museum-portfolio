@@ -10,6 +10,7 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 - In progress: the root URL opens the Museum and the Catalogue moves to `/catalogue/` (27).
 - The Avatar walks 1.25 times faster (PR 54), as the user asked.
 - No Lobby in v1 (20): the user decided to start Visitors in the main gallery.
+- In review: the root opens the Museum and the Catalogue moves to `/catalogue/` (27). `/museum/` sends the Visitor to the root.
 - Room model (9, 10): recommended and not yet confirmed by the user: separate single-screen Rooms joined by doors. A second real Room needs new art that the user approves.
 
 **Approved · Exhibit art.** The pedestals and wall frames now show the author's two projects. The user approved it on 2026-12-22, and expects to change the wall paintings later or drop them in favour of another room with more Exhibits.
@@ -27,7 +28,7 @@ Updated 2026-12-22. An orchestrating session is working through the open GitHub 
 The [current source](../references/lamplight/sprites/visitor-four.aseprite), [walk viewer](../references/lamplight/walk.html) and [Aseprite workflow](visual/aseprite.md) use four rows. Each starts with twelve timed idle frames followed by eight walking poses. The visitor and room use 2× scale. The 48×80 anchor is (24, 76).
 
 - **What the visitor looks like now:** `src/render/walk.png`, and nothing else. Older characters, rooms, walk studies and their scripts were deleted on 2026-12-22. What was wrong with them is in [known mistakes](visual/known-mistakes.md).
-- Open /museum/ for the Canvas 2D diorama. Walk with arrows or WASD. Clicks and taps do not walk, and a touchscreen D-pad is stretch issue 38. A WASD hint shows on entry and fades after the first step or 8 seconds. The earlier WebGL scene remains at /museum/?fixture.
+- Open the root for the Canvas 2D diorama. Walk with arrows or WASD. Clicks and taps do not walk, and a touchscreen D-pad is stretch issue 38. A WASD hint shows on entry and fades after the first step or 8 seconds. The earlier WebGL scene remains at /?fixture.
 - Run node brain/tools/station.mjs with Node 24 to rebuild the lit gallery, the unlit floor strip and the foreground balcony in src/render/. The architecture, perspective floor, exhibits and lighting are in brain/tools/station/. Both sunlight passes share the pane geometry from src/core/sunlight.ts. The renderer projects the current pose into the unlit strip to cast a moving shadow.
 - Edit the layered source, save, then use `node brain/tools/walk.mjs` with Node 24 and Steam Aseprite to update src/render/walk.png and [the pose sheet](shots/station-walk.png).
 - Run `node brain/tools/aseprite/check.mjs` to check that the live PNG and proof match the Aseprite source. Run `node brain/tools/walk-review.mjs` with the dev server on port 5173 to record /tmp/museum-walk.webm. The [new recording](shots/visitor-four-gallery.webm) shows all four walks and diagonal travel.

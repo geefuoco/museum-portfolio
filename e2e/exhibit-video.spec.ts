@@ -8,7 +8,7 @@ test.use({
 });
 
 const pages = [
-  { name: "Catalogue", path: "./" },
+  { name: "Catalogue", path: "./catalogue/" },
   { name: "Exhibit page", path: "./exhibit/moving-exhibit/" },
 ];
 

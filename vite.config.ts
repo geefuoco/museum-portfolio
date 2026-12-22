@@ -8,8 +8,14 @@ import { parseExhibits, type Exhibit } from "./src/core/exhibit";
 import { exhibitPagePath, renderExhibitPage } from "./src/core/exhibit-page";
 import { renderMuseum } from "./src/core/museum-markup";
 import { checkPainting } from "./src/core/painting";
+import {
+  cataloguePreview,
+  museumPreview,
+  renderSharePreview,
+  type SharePreview,
+} from "./src/core/share-preview";
 import { renderSiteFooter } from "./src/core/site-footer";
-import { parseProfile, renderProfile } from "./src/core/profile";
+import { parseProfile, type Profile, renderProfile, renderWelcome } from "./src/core/profile";
 import { resolveDisplays } from "./src/core/placement";
 import { loadMuseum, type MuseumRoom } from "./src/core/museum";
 import { findArtErrors } from "./src/render/art-files";
@@ -22,12 +28,9 @@ const profilePath = join(contentDir, "data/profile.json");
 const exhibitsPath = join(contentDir, "data/exhibits.json");
 const roomsPath = join(contentDir, "data/rooms.json");
 const publicDir = join(contentDir, "public");
-const catalogueEntry = fileURLToPath(new URL("./index.html", import.meta.url));
-const museumEntry = fileURLToPath(new URL("./museum/index.html", import.meta.url));
-
-function isCataloguePage(path: string): boolean {
-  return path === "/index.html";
-}
+const museumPage = "/index.html";
+const cataloguePage = "/catalogue/index.html";
+const formerMuseumPage = "/museum/index.html";
 
 function isFile(path: string): boolean {
   try {
@@ -77,24 +80,53 @@ function readExhibits(): Exhibit[] {
   return result.exhibits;
 }
 
+function readProfile(): Profile {
+  const result = parseProfile(JSON.parse(readFileSync(profilePath, "utf8")));
+  if (!result.ok) {
+    throw new Error(
+      `Invalid profile in ${relative(root, profilePath)}:\n${result.errors.join("\n")}`,
+    );
+  }
+  return result.profile;
+}
+
+function sharePreviews(): Plugin {
+  const previews = new Map<string, (profile: Profile, siteUrl: string) => SharePreview>([
+    [museumPage, museumPreview],
+    [formerMuseumPage, museumPreview],
+    [cataloguePage, cataloguePreview],
+  ]);
+  return {
+    name: "share-previews",
+    transformIndexHtml(html, { path }) {
+      const preview = previews.get(path);
+      if (!preview) {
+        return html;
+      }
+      const headEnd = "</head>";
+      if (!html.includes(headEnd)) {
+        throw new Error(`${path} must contain ${headEnd} to receive its share preview`);
+      }
+      const tags = renderSharePreview(preview(readProfile(), siteUrl));
+      return html.replace(headEnd, () => `${tags}\n  ${headEnd}`);
+    },
+  };
+}
+
 function catalogueHeader(): Plugin {
   return {
     name: "catalogue-header",
     transformIndexHtml(html, { path }) {
-      if (!isCataloguePage(path)) {
+      if (path !== cataloguePage) {
         return html;
-      }
-      const result = parseProfile(JSON.parse(readFileSync(profilePath, "utf8")));
-      if (!result.ok) {
-        throw new Error(
-          `Invalid profile in ${relative(root, profilePath)}:\n${result.errors.join("\n")}`,
-        );
       }
       const headerEnd = "</header>";
       if (!html.includes(headerEnd)) {
-        throw new Error(`index.html must contain ${headerEnd} to receive the Catalogue header`);
+        throw new Error(
+          `catalogue/index.html must contain ${headerEnd} to receive the Catalogue header`,
+        );
       }
-      return html.replace(headerEnd, () => `${renderProfile(result.profile)}\n    ${headerEnd}`);
+      return html.replace(headerEnd, () => `${renderProfile(readProfile())}\n    ${headerEnd}`);
     },
   };
 }
@@ -103,12 +135,14 @@ function catalogueListing(): Plugin {
   return {
     name: "catalogue-listing",
     transformIndexHtml(html, { path }) {
-      if (!isCataloguePage(path)) {
+      if (path !== cataloguePage) {
         return html;
       }
       const mainEnd = "</main>";
       if (!html.includes(mainEnd)) {
-        throw new Error(`index.html must contain ${mainEnd} to receive the Catalogue listing`);
+        throw new Error(
+          `catalogue/index.html must contain ${mainEnd} to receive the Catalogue listing`,
+        );
       }
       return html.replace(
         mainEnd,
@@ -122,14 +156,18 @@ function museumMarkup(): Plugin {
   return {
     name: "museum-markup",
     transformIndexHtml(html, { path }) {
-      if (path !== "/museum/index.html") {
+      if (path !== museumPage) {
         return html;
       }
-      const bodyStart = "<body>";
-      if (!html.includes(bodyStart)) {
-        throw new Error(`museum/index.html must contain ${bodyStart} to receive the Museum`);
+      const bodyEnd = "</body>";
+      if (!html.includes(bodyEnd)) {
+        throw new Error(`index.html must contain ${bodyEnd} to receive the Museum`);
       }
-      return html.replace(bodyStart, () => `${bodyStart}\n${renderMuseum("../")}`);
+      const siteRoot = "./";
+      return html.replace(
+        bodyEnd,
+        () => `${renderMuseum(siteRoot)}\n${renderWelcome(readProfile(), siteRoot)}\n${bodyEnd}`,
+      );
     },
   };
 }
@@ -180,7 +218,7 @@ function artManifest(): Plugin {
   return {
     name: "art-manifest",
     transformIndexHtml(html, { path }) {
-      if (path !== "/museum/index.html") {
+      if (path !== museumPage) {
         return html;
       }
       const errors = findArtErrors(readRooms());
@@ -199,10 +237,15 @@ export default defineConfig({
   build: {
     outDir: "dist",
     rolldownOptions: {
-      input: { catalogue: catalogueEntry, museum: museumEntry },
+      input: {
+        museum: join(root, museumPage),
+        catalogue: join(root, cataloguePage),
+        "former-museum": join(root, formerMuseumPage),
+      },
     },
   },
   plugins: [
+    sharePreviews(),
     catalogueHeader(),
     catalogueListing(),
     museumMarkup(),

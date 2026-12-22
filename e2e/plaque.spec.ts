@@ -17,7 +17,7 @@ if (!exhibit) throw Error("Expected an Exhibit on the west pedestal");
 test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 
 async function openMuseum(page: Page) {
-  await page.goto("./museum/");
+  await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   return canvas;

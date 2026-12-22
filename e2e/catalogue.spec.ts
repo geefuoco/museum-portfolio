@@ -22,7 +22,7 @@ const exhibits = JSON.parse(
 test("Catalogue header shows the author's name, bio and email without JavaScript", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./catalogue/");
   const header = page.locator("header");
   await expect(header.getByRole("heading", { level: 2, name: profile.name })).toBeVisible();
   await expect(header.getByText(profile.bio)).toBeVisible();
@@ -35,7 +35,7 @@ test("Catalogue header shows the author's name, bio and email without JavaScript
 test("Catalogue lists every Exhibit in file order with its details, without JavaScript", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./catalogue/");
   const articles = page.locator("section ol > li > article");
   await expect(articles).toHaveCount(exhibits.length);
   for (const [index, exhibit] of exhibits.entries()) {
@@ -47,7 +47,7 @@ test("Catalogue lists every Exhibit in file order with its details, without Java
       await expect(article.getByRole("listitem").filter({ hasText: name })).toBeVisible();
     }
     const screenshot = article.getByRole("img", { name: `Screenshot of ${exhibit.title}` });
-    await expect(screenshot).toHaveAttribute("src", `./${exhibit.media.screenshot}`);
+    await expect(screenshot).toHaveAttribute("src", `../${exhibit.media.screenshot}`);
     await expect(article.getByRole("link", { name: "Source" })).toHaveAttribute(
       "href",
       exhibit.links.repo,
@@ -64,7 +64,7 @@ test("Catalogue lists every Exhibit in file order with its details, without Java
 test("Catalogue has one top heading, its landmarks and a Source link to the museum's own code", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./catalogue/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Museum Portfolio");
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("main")).toBeVisible();
@@ -77,7 +77,7 @@ test("Catalogue and Exhibit pages fit a narrow phone without sideways scrolling"
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["./", ...exhibits.map(({ id }) => `./exhibit/${id}/`)]) {
+  for (const path of ["./catalogue/", ...exhibits.map(({ id }) => `./exhibit/${id}/`)]) {
     await page.goto(path);
     const width = await page.evaluate("document.documentElement.scrollWidth");
     expect(width).toBe(320);

@@ -133,7 +133,7 @@ describe("Rooms the Visitor cannot walk to", () => {
   it("are none in a Museum without Exhibits, where the Visitor still starts", () => {
     const empty = [gallery, attic];
     expect(cutOffRooms(empty, nothing)).toEqual([]);
-    expect(startAt("/museum/", empty, nothing).room.id).toBe("gallery");
+    expect(startAt("/", empty, nothing).room.id).toBe("gallery");
   });
 
   it("include every Exhibit's Room when the Visitor starts in one Under Construction", () => {

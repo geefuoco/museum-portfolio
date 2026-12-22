@@ -38,8 +38,8 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 ### Entering the Museum
 
-13. As a Visitor arriving at the root URL after the Full museum milestone, I want to land in the Museum, so that the first impression is the memorable one.
-14. As a Visitor arriving at the root URL before the Full museum milestone, I want to land on the Catalogue, with the Museum linked as a preview, so that I never meet a half-built world by default.
+13. As a Visitor arriving at the root URL, I want to land in the Museum, so that the first impression is the memorable one.
+14. As a Visitor who cannot use the Museum (no keyboard, no JavaScript, or it fails to open), I want the root URL to show the author's name, bio and email with a link to the Catalogue, so that I am never stranded.
 15. As a Visitor in the Museum, I want a Catalogue button that is always visible, so that I can leave the game at any moment.
 16. As a keyboard or screen reader Visitor, I want a skip link from the Museum to the Catalogue, so that I am never trapped in the canvas.
 17. As a Visitor opening an Exhibit's page, I want to see that Exhibit's content immediately, and then have the Museum open at that Exhibit, so that a deep link never makes me walk to find it.
@@ -136,7 +136,8 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - The thin step paints that draw list to a canvas.
 - **DOM layer**: plain TypeScript and DOM for Plaques, the Live Exhibit overlay, the Catalogue button and the skip link. It handles focus management and Escape to close.
 - **Input**: keyboard (WASD or arrows, E or Enter), and mouse and touch (click or tap a Display to interact), translated into core commands.
-- **Site generation**: at build time, generate the Catalogue and one static page per Exhibit at `/exhibit/<id>/`. Each Exhibit page carries its own title, description and preview image in its meta tags, plus that Exhibit's content as plain HTML. The Museum loads on top and reads its starting Exhibit from the path. Hash routes are not used.
+- **Site generation**: the Museum is at the root and the Catalogue at `/catalogue/`. `/museum/`, where the Museum used to be, sends the Visitor to the root with a meta refresh. At build time, generate the Catalogue and one static page per Exhibit at `/exhibit/<id>/`. Each Exhibit page carries its own title, description and preview image in its meta tags, plus that Exhibit's content as plain HTML. The Museum loads on top and reads its starting Exhibit from the path. Hash routes are not used.
+- **Share previews**: the root and the Catalogue name the author, from the profile data. Their image is `public/museum.png`, a capture of the gallery. Every page names its canonical URL.
 - All asset paths are relative, so the site works under the `/museum-portfolio/` project path.
 
 ### Data contracts
@@ -152,7 +153,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - `embed`: an optional URL. Having one is what makes the Exhibit a Live Exhibit.
 
   Exhibits never carry raw coordinates.
-- **Profile data**: one JSON file holding the author's name, short bio and email. It feeds the Catalogue header and the Founder Statue.
+- **Profile data**: one JSON file holding the author's name, short bio and email. It feeds the Catalogue header, the Founder Statue, the introduction at the root and the share previews.
 - **Validation** is hand-written in the core, with no schema library. It is run by the build, and any failure stops the build. It checks that:
   - Entries match the schema.
   - `id`s are unique.
@@ -195,6 +196,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - Keyboard-complete Museum: movement, interaction, Plaques and the overlay.
 - `prefers-reduced-motion` is honoured.
 - A skip link and an always-visible Catalogue button.
+- On a touch device the root shows the gallery to look at, with the author's name, bio, email and a link to the Catalogue below it. Tapping an Exhibit opens its Plaque.
 - The Catalogue is the screen-reader path and meets WCAG AA contrast.
 
 ### Conventions carried over from pixel-art-tutor
@@ -216,6 +218,8 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - Data validation: every failure case in the data contracts, each with a clear message.
   - The renderer's pure draw-list step, for example layering order and that a Display with no Exhibit draws nothing.
 - **Seam 2: running site (Playwright against the production build).** A handful of journeys:
+  - The root opens the Museum, and `/museum/` leads there.
+  - The root introduces the author and links to the Catalogue on a phone, without JavaScript, and when the Museum fails to open.
   - The Catalogue renders with JavaScript disabled.
   - Each Exhibit page carries its own share preview meta tags.
   - An Exhibit deep link opens that Exhibit.
@@ -244,5 +248,4 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 - Domain language is defined in `GLOSSARY.md`. Decisions and working notes are in `brain/` (`brain/DECISIONS.md`, `brain/context/former-adrs.md`).
 - The room-model decision is pending the prototype.
-- The author will not promote the portfolio until the Full museum milestone is complete, so the pre-launch landing behaviour is low stakes.
 - The museum repo is the code sample a hiring manager is most likely to open, so code quality and history matter as much as features.
