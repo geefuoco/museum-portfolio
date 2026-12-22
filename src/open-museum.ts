@@ -17,7 +17,7 @@ export async function openMuseum(root: ParentNode, siteRoot: string) {
   );
   let fadeHint = () => {};
   const plaque = createPlaque(dialog, canvas, siteRoot);
-  const { exhibit, wake } = await openStation(canvas, plaque, () => fadeHint());
+  const { exhibit, wake } = await openStation(canvas, plaque, siteRoot, () => fadeHint());
   return {
     canvas,
     dialog,

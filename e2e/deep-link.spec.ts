@@ -6,7 +6,7 @@ test.use({
   deviceScaleFactor: 1,
 });
 
-const art = /\/assets\/(station|walk|balcony)[^/]*\.png$/;
+const art = /\/assets\/.*\.png$|\/painting\.png$/;
 
 async function holdArt(page: Page) {
   let release = () => {};

@@ -31,6 +31,26 @@ describe("loadRoom", () => {
     });
   });
 
+  it("ties an obstacle to the Display named by its display property", () => {
+    const rope = { ...bench, properties: [{ name: "display", type: "string", value: "plinth" }] };
+    const sign = { ...bench, properties: [{ name: "colour", type: "string", value: "red" }] };
+    const result = loadRoom("study", layout(objects("collision", rope, sign), doors, displays));
+    expect(result.ok && result.room.collision).toEqual([
+      { x: 10, y: 20, width: 30, height: 40, display: "plinth" },
+      { x: 10, y: 20, width: 30, height: 40 },
+    ]);
+  });
+
+  it("rejects an obstacle tied to a Display that does not exist", () => {
+    const rope = { ...bench, properties: [{ name: "display", type: "string", value: "plint" }] };
+    expect(loadRoom("study", layout(objects("collision", bench, rope), doors, displays))).toEqual({
+      ok: false,
+      errors: [
+        'Room Layout layer "collision" object #2 belongs to Display "plint", but there is no such Display',
+      ],
+    });
+  });
+
   it.each([null, [], "map", { type: "tileset" }, { type: "map", layers: {} }])(
     "rejects %j, which is not a Tiled map",
     (input) => {

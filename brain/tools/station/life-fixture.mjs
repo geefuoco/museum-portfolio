@@ -1,7 +1,6 @@
 import { bevel, box, dot, ink, oval, within } from "./pixels.mjs";
 import { blend, ivory } from "./materials.mjs";
 
-const centreX = 77;
 const centreY = 113;
 const metal = [0x4a2119, 0x7e401f, 0xb8692a, 0xeea53c, 0xffd872, 0xfff6c4];
 const glass = 0x07070e;
@@ -30,16 +29,47 @@ const colony = [
   "....yy.....",
 ];
 
-const cells = colony.flatMap((row, j) =>
-  [...row].flatMap((gene, i) =>
-    gene === "." ? [] : [[centreX - 21 + i * 4, centreY - 21 + j * 4, genes[gene]]],
-  ),
-);
+const reach = colony.length;
 
-export const lifeGlow = [
-  [centreX, centreY, 56, 54, 0x38a0d0, 0.12],
-  [centreX, 157, 42, 8, 0x50b0c0, 0.3],
-  ...cells.map(([x, y, color]) => [x + 1, y + 1, 3, 3, color, 1]),
+function living(rows) {
+  return rows.flatMap((row, j) =>
+    [...row].flatMap((gene, i) =>
+      gene === "." ? [] : [[i * 4 - 21, centreY - 21 + j * 4, genes[gene]]],
+    ),
+  );
+}
+
+function insideDish(i, j) {
+  return Math.hypot(i - 5, j - 5) < 5.9;
+}
+
+function strongest(parents) {
+  const count = (gene) => parents.filter((parent) => parent === gene).length;
+  return parents.reduce((best, gene) => (count(gene) > count(best) ? gene : best));
+}
+
+function nextGeneration(rows) {
+  return rows.map((row, j) =>
+    [...row]
+      .map((gene, i) => {
+        const parents = [];
+        for (let v = Math.max(0, j - 1); v <= Math.min(reach - 1, j + 1); v++)
+          for (let u = Math.max(0, i - 1); u <= Math.min(reach - 1, i + 1); u++)
+            if ((u !== i || v !== j) && rows[v][u] !== ".") parents.push(rows[v][u]);
+        if (gene !== ".") return parents.length === 2 || parents.length === 3 ? gene : ".";
+        return parents.length === 3 && insideDish(i, j) ? strongest(parents) : ".";
+      })
+      .join(""),
+  );
+}
+
+const generations = [colony];
+while (generations.length < 8) generations.push(nextGeneration(generations.at(-1)));
+
+export const lifeGlow = (frame) => [
+  [0, centreY, 56, 54, 0x38a0d0, 0.12],
+  [0, 157, 42, 8, 0x50b0c0, 0.3],
+  ...living(generations[frame]).map(([x, y, color]) => [x + 1, y + 1, 3, 3, color, 1]),
 ];
 
 function ring(cx, cy, inner, outer, colorAt) {
@@ -122,10 +152,10 @@ function boss(x) {
   box(x + 1, centreY - 3, 2, 1, metal[5]);
 }
 
-function culture(cx) {
+function culture(cx, cells) {
   oval(cx, centreY, 26, 26, glass);
-  for (const [x, y, color] of cells) box(x - 1, y - 1, 5, 5, blend(glass, color, 0.22));
-  for (const [x, y, color] of cells) box(x, y, 3, 3, color);
+  for (const [x, y, color] of cells) box(cx + x - 1, y - 1, 5, 5, blend(glass, color, 0.22));
+  for (const [x, y, color] of cells) box(cx + x, y, 3, 3, color);
 }
 
 function glare(cx) {
@@ -138,7 +168,7 @@ function glare(cx) {
   );
 }
 
-export function lifeFixture(cx) {
+export function lifeFixture(cx, frame) {
   contactShadow(cx);
   finial(cx);
   cradle(cx);
@@ -146,7 +176,7 @@ export function lifeFixture(cx) {
   pivot(cx, -1);
   pivot(cx, 1);
   bezel(cx);
-  culture(cx);
+  culture(cx, living(generations[frame]));
   glare(cx);
   boss(cx - 29);
   boss(cx + 29);

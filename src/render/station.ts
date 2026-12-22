@@ -1,8 +1,30 @@
+import type { AvatarPose, Drawing } from "../core/draw-list";
+import { isOccupied, type OccupiedDisplay } from "../core/interaction";
+import { PAINTING_FRAMES, PAINTING_HEIGHT, PAINTING_TOP, PAINTING_WIDTH } from "../core/painting";
+import type { ResolvedDisplay } from "../core/placement";
 import { sunlight, SUN } from "../core/sunlight";
-import { type Heading, VISITOR_SCALE, visitorPosition } from "../core/stride";
-import type { Point, Rect } from "../core/geometry";
+import { VISITOR_SCALE, visitorPosition } from "../core/stride";
 import { drawCue } from "./cue";
 import { drawVisitor } from "./visitor";
+
+interface Stand {
+  centre: number;
+  glints: [x: number, y: number, delay: number][];
+}
+
+const stands = new Map<string, Stand>([
+  [
+    "west-pedestal",
+    {
+      centre: 77,
+      glints: [
+        [95, 95, 0],
+        [77, 78, 4.2],
+      ],
+    },
+  ],
+  ["east-pedestal", { centre: 563, glints: [[543, 116, 2.1]] }],
+]);
 
 async function loadImage(url: string) {
   const image = new Image();
@@ -53,12 +75,14 @@ function air(ctx: CanvasRenderingContext2D, time: number) {
     ctx.fillRect(u, v, 1, 1);
     if (i % 4 === 0) lightPool(ctx, u, v, 3, "#e4b44b70");
   }
-  for (const [i, x, y] of [
-    [0, 95, 95],
-    [1, 543, 116],
-    [2, 77, 78],
-  ]) {
-    ctx.globalAlpha = Math.max(0, Math.sin(time * 1.5 + i * 2.1)) ** 14;
+  ctx.restore();
+}
+
+function glints(ctx: CanvasRenderingContext2D, time: number, points: Stand["glints"]) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const [x, y, delay] of points) {
+    ctx.globalAlpha = Math.max(0, Math.sin(time * 1.5 + delay)) ** 14;
     lightPool(ctx, x, y, 9, "#ffe2a896");
     ctx.fillStyle = "#fff7e0";
     ctx.fillRect(x - 3, y, 7, 1);
@@ -98,13 +122,56 @@ function directLight(x: number, y: number) {
   return total / 54;
 }
 
-export async function stationRenderer(canvas: HTMLCanvasElement) {
-  const [room, sheet, near, shade] = await Promise.all([
+async function loadDisplay({ name, exhibit }: OccupiedDisplay, siteRoot: string) {
+  const stand = stands.get(name);
+  if (!stand) throw Error(`Display "${name}" has no pedestal art`);
+  const [pedestal, shade, painting] = await Promise.all([
+    loadImage(new URL(`./pedestals/${name}.png`, import.meta.url).href),
+    loadImage(new URL(`./pedestals/${name}-shade.png`, import.meta.url).href),
+    loadImage(`${siteRoot}${exhibit.painting}`),
+  ]);
+  return { ...stand, pedestal, shade, painting };
+}
+
+function drawPainting(
+  ctx: CanvasRenderingContext2D,
+  sheet: HTMLImageElement,
+  centre: number,
+  frame: number,
+) {
+  const cell = (index: number) =>
+    ctx.drawImage(
+      sheet,
+      index * PAINTING_WIDTH,
+      0,
+      PAINTING_WIDTH,
+      PAINTING_HEIGHT,
+      centre - PAINTING_WIDTH / 2,
+      PAINTING_TOP,
+      PAINTING_WIDTH,
+      PAINTING_HEIGHT,
+    );
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  cell(PAINTING_FRAMES);
+  ctx.restore();
+  cell(frame);
+}
+
+export async function stationRenderer(
+  canvas: HTMLCanvasElement,
+  displays: ResolvedDisplay[],
+  siteRoot: string,
+) {
+  const occupied = displays.filter(isOccupied);
+  const [room, sheet, near, unlitFloor, loaded] = await Promise.all([
     loadImage(new URL("./station-gallery.png", import.meta.url).href),
     loadImage(new URL("./walk.png", import.meta.url).href),
     loadImage(new URL("./balcony.png", import.meta.url).href),
     loadImage(new URL("./station-shade.png", import.meta.url).href),
+    Promise.all(occupied.map((display) => loadDisplay(display, siteRoot))),
   ]);
+  const shown = new Map(loaded.map((art, i) => [occupied[i].name, art]));
   canvas.width = 1280;
   canvas.height = 720;
   const ctx = canvas.getContext("2d");
@@ -116,21 +183,15 @@ export async function stationRenderer(canvas: HTMLCanvasElement) {
   balcony.drawImage(near, 0, 0, 672, 372);
   const mask = layer(112, 168);
   const cast = layer(640, 80);
-  return (
-    feet: Point,
-    facing: Heading,
-    frame: number | null,
-    time: number,
-    still: boolean,
-    idleSeconds = 0,
-    cue: Rect | null = null,
-  ) => {
-    const x = Math.round(feet.x),
-      y = Math.round(feet.y);
+  const shade = layer(640, 80);
+  shade.drawImage(unlitFloor, 0, 0);
+  for (const art of loaded) shade.drawImage(art.shade, 0, 0);
+
+  function posed({ position, heading, walkFrame, idleSeconds }: AvatarPose) {
     sprite.clearRect(0, 0, 112, 168);
     sprite.save();
     sprite.translate(56, 152);
-    drawVisitor(sprite, sheet, facing, frame, VISITOR_SCALE, idleSeconds);
+    drawVisitor(sprite, sheet, heading, walkFrame, VISITOR_SCALE, idleSeconds);
     sprite.restore();
     mask.clearRect(0, 0, 112, 168);
     mask.drawImage(sprite.canvas, 0, 0);
@@ -138,6 +199,33 @@ export async function stationRenderer(canvas: HTMLCanvasElement) {
     mask.fillStyle = "#0d0716";
     mask.fillRect(0, 0, 112, 168);
     mask.globalCompositeOperation = "source-over";
+    return { x: Math.round(position.x), y: Math.round(position.y) };
+  }
+
+  function drawDisplay({ name, frame, seconds }: Extract<Drawing, { kind: "display" }>) {
+    const art = shown.get(name);
+    if (!art) throw Error(`Display "${name}" was not loaded`);
+    stage.drawImage(art.pedestal, 0, 0);
+    drawPainting(stage, art.painting, art.centre, frame);
+    glints(stage, seconds, art.glints);
+  }
+
+  function drawShadow(pose: AvatarPose) {
+    const { x, y } = posed(pose);
+    if (y >= 245) return;
+    cast.clearRect(0, 0, 640, 80);
+    cast.save();
+    cast.setTransform(1, 0, -SUN.across, -SUN.depth, x, y - 160);
+    cast.drawImage(mask.canvas, -28, -76, 56, 84);
+    cast.restore();
+    cast.globalCompositeOperation = "source-in";
+    cast.drawImage(shade.canvas, 0, 0);
+    cast.globalCompositeOperation = "source-over";
+    stage.drawImage(cast.canvas, 0, 160);
+  }
+
+  function drawAvatar(pose: AvatarPose, ctx: CanvasRenderingContext2D) {
+    const { x, y } = posed(pose);
     const sunlightStrength = directLight(x, y);
     sprite.save();
     sprite.globalCompositeOperation = "source-atop";
@@ -146,26 +234,32 @@ export async function stationRenderer(canvas: HTMLCanvasElement) {
       : "#ffbe5806";
     sprite.fillRect(0, 0, 112, 168);
     sprite.restore();
-    stage.drawImage(room, 0, 0);
-    if (y < 245) {
-      cast.clearRect(0, 0, 640, 80);
-      cast.save();
-      cast.setTransform(1, 0, -SUN.across, -SUN.depth, x, y - 160);
-      cast.drawImage(mask.canvas, -28, -76, 56, 84);
-      cast.restore();
-      cast.globalCompositeOperation = "source-in";
-      cast.drawImage(shade, 0, 0);
-      cast.globalCompositeOperation = "source-over";
-      stage.drawImage(cast.canvas, 0, 160);
-    }
-    air(stage, time);
     contactShadow(stage, x, y, mask.canvas);
     ctx.drawImage(stage.canvas, 0, 0, 1280, 720);
-    const position = visitorPosition(feet);
+    const position = visitorPosition(pose.position);
     ctx.drawImage(sprite.canvas, position.x - 56, position.y - 152);
-    const dx = still ? 0 : Math.round((320 - x) * 0.0435) * 2;
-    const dy = still ? 0 : Math.round((318 - y) * 0.0175) * 2;
-    ctx.drawImage(balcony.canvas, -32 + dx, -16 + dy, 1344, 744);
-    if (cue) drawCue(ctx, cue);
+  }
+
+  function draw(drawing: Drawing, ctx: CanvasRenderingContext2D) {
+    switch (drawing.kind) {
+      case "room":
+        return stage.drawImage(room, 0, 0);
+      case "display":
+        return drawDisplay(drawing);
+      case "shadow":
+        return drawShadow(drawing.pose);
+      case "air":
+        return air(stage, drawing.seconds);
+      case "avatar":
+        return drawAvatar(drawing.pose, ctx);
+      case "balcony":
+        return ctx.drawImage(balcony.canvas, drawing.shift.x - 32, drawing.shift.y - 16, 1344, 744);
+      case "cue":
+        return drawCue(ctx, drawing.area);
+    }
+  }
+
+  return (drawings: Drawing[]) => {
+    for (const drawing of drawings) draw(drawing, ctx);
   };
 }

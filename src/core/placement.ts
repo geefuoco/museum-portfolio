@@ -28,6 +28,16 @@ export function resolveDisplays(exhibits: Exhibit[], rooms: Room[]): PlacementRe
   return errors.length > 0 ? { ok: false, errors } : { ok: true, displays };
 }
 
+export function clearEmptyDisplays(room: Room, displays: ResolvedDisplay[]): Room {
+  const empty = displays
+    .filter((display) => display.room === room.id && !display.exhibit)
+    .map(({ name }) => name);
+  return {
+    ...room,
+    collision: room.collision.filter(({ display }) => !display || !empty.includes(display)),
+  };
+}
+
 function checkAddress({ id, display }: Exhibit, rooms: Room[]): string[] {
   const label = `Exhibit "${id}" names Display "${display.name}" in Room "${display.room}"`;
   const room = rooms.find((candidate) => candidate.id === display.room);

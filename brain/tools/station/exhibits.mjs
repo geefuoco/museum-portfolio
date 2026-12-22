@@ -13,8 +13,8 @@ import {
   gold,
   glint,
 } from "./pixels.mjs";
-import { lifeFixture } from "./life-fixture.mjs";
-import { tutorFixture } from "./tutor-fixture.mjs";
+import { lifeFixture, lifeGlow } from "./life-fixture.mjs";
+import { tutorFixture, tutorGlow } from "./tutor-fixture.mjs";
 import { trim, midnight, gilt, bronze, shine, facet, ivory } from "./materials.mjs";
 function podium(cx) {
   const s = cx < 320 ? 1 : -1;
@@ -78,11 +78,20 @@ function rail(cx) {
     dot(x + sign * 6, 179, glint);
   }
 }
-export function exhibits() {
-  podium(77);
-  podium(563);
-  lifeFixture(77);
-  tutorFixture(563);
-  rail(77);
-  rail(563);
+export const pedestals = {
+  "west-pedestal": {
+    cx: 77,
+    exhibit: "genetic-game-of-life",
+    piece: { draw: lifeFixture, glow: lifeGlow },
+  },
+  "east-pedestal": {
+    cx: 563,
+    exhibit: "pixel-art-tutor",
+    piece: { draw: tutorFixture, glow: tutorGlow },
+  },
+};
+export function exhibits(displays) {
+  for (const { cx } of displays) podium(cx);
+  for (const { cx, piece, frame } of displays) piece?.draw(cx, frame);
+  for (const { cx } of displays) rail(cx);
 }
