@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseProfile, renderProfileHeader } from "./profile";
+import { parseProfile, renderProfile } from "./profile";
 
 const validProfile = {
   name: "Ada Lovelace",
@@ -68,16 +68,16 @@ describe("parseProfile", () => {
   });
 });
 
-describe("renderProfileHeader", () => {
+describe("renderProfile", () => {
   it("renders the name, bio and a mailto link as escaped HTML", () => {
     expect(
-      renderProfileHeader({
+      renderProfile({
         name: "Ada <b>Lovelace</b>",
         bio: "Engines & pixels.",
         email: "ada@example.com",
       }),
     ).toBe(
-      '<header><h2>Ada &lt;b&gt;Lovelace&lt;/b&gt;</h2><p>Engines &amp; pixels.</p><p><a href="mailto:ada@example.com">ada@example.com</a></p></header>',
+      '<h2>Ada &lt;b&gt;Lovelace&lt;/b&gt;</h2><p>Engines &amp; pixels.</p><p><a href="mailto:ada@example.com">ada@example.com</a></p>',
     );
   });
 });

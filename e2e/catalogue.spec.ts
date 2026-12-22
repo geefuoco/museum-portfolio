@@ -10,6 +10,7 @@ const profile = JSON.parse(
 const exhibits = JSON.parse(
   readFileSync(new URL("../data/exhibits.json", import.meta.url), "utf8"),
 ) as {
+  id: string;
   title: string;
   tagline: string;
   description: string;
@@ -57,5 +58,28 @@ test("Catalogue lists every Exhibit in file order with its details, without Java
     } else {
       await expect(live).toHaveCount(0);
     }
+  }
+});
+
+test("Catalogue has one top heading, its landmarks and a Source link to the museum's own code", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Museum Portfolio");
+  await expect(page.getByRole("banner")).toBeVisible();
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Source of this museum" }),
+  ).toHaveAttribute("href", "https://github.com/geefuoco/museum-portfolio");
+});
+
+test("Catalogue and Exhibit pages fit a narrow phone without sideways scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["./", ...exhibits.map(({ id }) => `./exhibit/${id}/`)]) {
+    await page.goto(path);
+    const width = await page.evaluate("document.documentElement.scrollWidth");
+    expect(width).toBe(320);
   }
 });

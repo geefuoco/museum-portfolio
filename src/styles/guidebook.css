@@ -1,0 +1,303 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--night);
+  font: 1.0625rem/1.6 var(--font-body);
+}
+
+body > header,
+body > main,
+body > footer {
+  max-width: 66rem;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+
+body > header,
+body > footer {
+  background: var(--midnight);
+  color: var(--parchment);
+}
+
+body > main {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  background: var(--parchment);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--carpet);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  background: var(--carpet);
+  color: var(--parchment);
+}
+
+a:focus-visible,
+video:focus-visible {
+  outline: 3px solid var(--midnight);
+  outline-offset: 4px;
+}
+
+video:focus-visible {
+  outline-offset: 10px;
+}
+
+header a,
+footer a {
+  color: var(--lamplight);
+}
+
+header a:hover,
+footer a:hover {
+  background: var(--lamplight);
+  color: var(--midnight);
+}
+
+header a:focus-visible,
+footer a:focus-visible {
+  outline-color: var(--candle);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cover {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+.cover h1 {
+  color: var(--candle);
+  font-size: clamp(3.25rem, 11vw, 6rem);
+  line-height: 0.85;
+}
+
+.cover h2 {
+  margin-top: 1.25rem;
+  color: var(--lamplight);
+  font-size: 2rem;
+}
+
+.cover p {
+  max-width: 38rem;
+  margin-top: 0.5rem;
+}
+
+.cover::before {
+  content: "";
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin-bottom: 1.5rem;
+  background: url("./compass.svg");
+}
+
+@media (min-width: 48rem) {
+  .cover {
+    position: relative;
+    padding-right: calc(256px + 6rem);
+  }
+
+  .cover::before {
+    position: absolute;
+    right: 4rem;
+    top: calc(50% - 128px);
+    width: 256px;
+    height: 256px;
+    margin: 0;
+  }
+}
+
+.way-back {
+  padding-block: 1rem;
+}
+
+body > main::before,
+body > footer::before {
+  content: "";
+  display: block;
+  height: 28px;
+  margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4rem));
+  background: url("./floor-band.svg") center / 32px 28px repeat-x;
+}
+
+body > main {
+  padding-top: 0;
+}
+
+body > main > * {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+body > footer {
+  padding-bottom: 1.5rem;
+}
+
+body > footer p {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+
+section > h2 {
+  font-size: 3rem;
+}
+
+.exhibits > li:first-child {
+  margin-top: 1rem;
+}
+
+.exhibits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: exhibit;
+}
+
+.exhibits > li {
+  counter-increment: exhibit;
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 4px double var(--walnut);
+}
+
+.exhibits h3 {
+  font-size: 2.25rem;
+}
+
+.exhibits h3::before {
+  content: counter(exhibit);
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 0.4em;
+  padding: 0.1em 0.3em;
+  background: var(--midnight);
+  color: var(--lamplight);
+  text-align: center;
+}
+
+.exhibits h3 a {
+  font-weight: 400;
+}
+
+article {
+  display: grid;
+  gap: 2rem;
+}
+
+.exhibit-label > * + * {
+  margin-top: 0.9rem;
+}
+
+.exhibit-label h1 {
+  font-size: clamp(2.75rem, 9vw, 4.5rem);
+  line-height: 0.9;
+}
+
+.tagline {
+  color: var(--walnut);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tech li {
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--walnut);
+  background: var(--parchment-shade);
+  color: var(--night);
+  font-size: 0.9375rem;
+}
+
+.exhibit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.exhibit-media {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+  padding: 8px;
+}
+
+.exhibit-media img,
+.exhibit-media video {
+  width: 100%;
+  background: var(--midnight);
+  box-shadow:
+    0 0 0 2px var(--night),
+    0 0 0 6px var(--bronze),
+    0 0 0 8px var(--night);
+}
+
+.exhibit-media video {
+  aspect-ratio: 16 / 9;
+}
+
+.exhibit-media [hidden] {
+  display: none;
+}
+
+.exhibit-page {
+  max-width: 48rem;
+}
+
+@media (min-width: 48rem) {
+  .exhibits article {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+
+  .exhibits > li:nth-child(even) .exhibit-media {
+    order: -1;
+  }
+}
