@@ -1,21 +1,44 @@
 [
   {
-    "id": "example-exhibit",
-    "title": "Example Exhibit",
-    "tagline": "A placeholder Exhibit until real work is added.",
-    "description": "This entry shows the shape of an Exhibit. Replace it with a real project.",
-    "tech": ["TypeScript", "Vite"],
+    "id": "genetic-game-of-life",
+    "title": "Genetic Game of Life",
+    "tagline": "Conway's Game of Life, where every live cell carries colour genes.",
+    "description": "Each live cell carries two colour genes. When a cell is born it inherits one from each of two neighbouring parents, and a gene can mutate as it is passed on. Stronger genes hide weaker ones, and genes of equal strength blend, so you can follow families of cells by colour. Click a cell to see its genes and its ancestors. You can also paint cells, stamp patterns such as a glider, switch to other rules and share a run as a link.",
+    "tech": ["Rust", "WebAssembly", "Svelte", "TypeScript", "WebGL"],
     "links": {
-      "repo": "https://github.com/example/example-exhibit",
-      "live": "https://example.com"
+      "repo": "https://github.com/geefuoco/genetic-game-of-life",
+      "live": "https://geefuoco.github.io/genetic-game-of-life/"
     },
     "media": {
-      "screenshot": "exhibits/example-exhibit/screenshot.svg"
+      "screenshot": "exhibits/genetic-game-of-life/screenshot.png",
+      "video": "exhibits/genetic-game-of-life/video.webm"
     },
-    "painting": "exhibits/example-exhibit/painting.svg",
+    "painting": "exhibits/genetic-game-of-life/painting.png",
     "display": {
       "room": "main-gallery",
-      "name": "north-wall"
-    }
+      "name": "west-pedestal"
+    },
+    "embed": "https://geefuoco.github.io/genetic-game-of-life/"
+  },
+  {
+    "id": "pixel-art-tutor",
+    "title": "Pixel Art Tutor",
+    "tagline": "A browser app that teaches pixel art by having you draw it.",
+    "description": "A course of 26 lessons covers single sprites, animations and tiles. Each sprite lesson is split into steps: silhouette, outline, base colors, shadow and highlight. You first trace over a guide, then draw with hints, then draw freehand from a reference and get a score for shape, palette and line quality. There is also a daily drawing prompt, and a studio for drawing your own sprites and exporting them as PNG files or sprite sheets.",
+    "tech": ["TypeScript", "React", "Vite", "IndexedDB"],
+    "links": {
+      "repo": "https://github.com/geefuoco/pixel-art-tutor",
+      "live": "https://geefuoco.github.io/pixel-art-tutor/"
+    },
+    "media": {
+      "screenshot": "exhibits/pixel-art-tutor/screenshot.png",
+      "video": "exhibits/pixel-art-tutor/video.webm"
+    },
+    "painting": "exhibits/pixel-art-tutor/painting.png",
+    "display": {
+      "room": "main-gallery",
+      "name": "east-pedestal"
+    },
+    "embed": "https://geefuoco.github.io/pixel-art-tutor/"
   }
 ]
