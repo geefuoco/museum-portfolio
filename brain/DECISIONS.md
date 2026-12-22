@@ -47,3 +47,5 @@ Appended. Each entry: date, decision, why, who decided.
 - The user retired diagonal walk artwork after M1C. Show four walks and idle. Any horizontal movement uses the corresponding profile, including diagonals. Preserve travel on both axes. See [four-direction notes](visual/visitor-four.md).
 
 - **Rejected art is deleted, not kept as bad examples.** A model that opens an outdated image may copy it. Lessons are kept as text in [known mistakes](visual/known-mistakes.md). This covers design B, the archived D1 pair, all retired walks and the old screenshots, and replaces the earlier note to keep the D1 pair. User decided.
+
+- **Keyboard walking only.** Clicks and taps no longer move the Avatar, and a WASD hint greets the Visitor and fades. The Museum is view-only on touchscreens until a D-pad is added (stretch issue 38, not a priority). User decided.
