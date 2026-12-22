@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Visitor walk study · Lamplight Museum</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #191413;
+        color: #ffeac1;
+        font: 16px system-ui;
+        font-variant-numeric: tabular-nums;
+        color-scheme: dark;
+        accent-color: #efbc70;
+      }
+      main {
+        width: min(1080px, 94%);
+        margin: clamp(16px, 3vh, 36px) auto;
+      }
+      header,
+      .controls,
+      .group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .controls {
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font: normal clamp(30px, 4vw, 42px) Georgia;
+      }
+      a {
+        color: #efbc70;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 354px;
+        grid-template-areas: "stage directions" "controls controls";
+        gap: 16px;
+        margin-top: 16px;
+      }
+      canvas {
+        display: block;
+        image-rendering: pixelated;
+      }
+      .stage {
+        grid-area: stage;
+        display: grid;
+        place-items: center;
+        height: 354px;
+        overflow: hidden;
+        outline: 1px solid #805a3f;
+      }
+      .zoom {
+        height: 460px;
+      }
+      #directions {
+        grid-area: directions;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        gap: 6px;
+      }
+      #directions [aria-label="up"] {
+        grid-area: 1 / 2;
+      }
+      #directions [aria-label="left"] {
+        grid-area: 2 / 1;
+      }
+      #directions [aria-label="right"] {
+        grid-area: 2 / 3;
+      }
+      #directions [aria-label="down"] {
+        grid-area: 3 / 2;
+      }
+      #facing {
+        grid-area: 2 / 2;
+        align-self: center;
+        text-align: center;
+        color: #efbc70;
+        font: 20px Georgia;
+      }
+      #facing span {
+        display: block;
+        font: 32px system-ui;
+        margin-bottom: 4px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        background: #392822;
+        padding: 8px 12px;
+        border: 1px solid #805a3f;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        background: #603821;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #fff1ba;
+      }
+      .controls {
+        grid-area: controls;
+      }
+      #toggle {
+        min-width: 78px;
+        background: #efbc70;
+        color: #241910;
+      }
+      #toggle:hover {
+        background: #ffce8a;
+      }
+      label {
+        cursor: pointer;
+      }
+      .timeline {
+        display: grid;
+        grid-template-columns: 8fr 3fr;
+        gap: 20px;
+        margin-top: 20px;
+        border-top: 1px solid #583a2c;
+        padding-top: 14px;
+      }
+      h2 {
+        font: 600 14px system-ui;
+        color: #edbd7e;
+        margin: 0 0 9px;
+      }
+      output {
+        margin-left: 10px;
+        color: #d1bfa9;
+        font-weight: normal;
+      }
+      #walk,
+      #rest {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 6px;
+      }
+      .tile {
+        position: relative;
+        padding: 6px 0;
+        background: #302422;
+        border-color: #50382f;
+        color: #d7bda6;
+        font-size: 14px;
+      }
+      .tile canvas {
+        margin: auto;
+        width: 48px;
+      }
+      .timeline canvas {
+        margin-bottom: 4px;
+      }
+      .tile:hover {
+        background: #48332b;
+        border-color: #a7774d;
+      }
+      .tile[aria-pressed="true"] {
+        border-color: #efbc70;
+        color: #ffda95;
+        background: #594032;
+        box-shadow: inset 0 0 0 1px #efbc70;
+      }
+      #directions .tile span {
+        position: absolute;
+        top: 4px;
+        left: 8px;
+        font-size: 18px;
+      }
+      p {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #c9b19f;
+        margin: 14px 0 0;
+      }
+      .prior {
+        color: #ff9689;
+      }
+      .following {
+        color: #8edde5;
+      }
+      @media (max-width: 860px) {
+        .workspace {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: "stage" "controls" "directions";
+          gap: 12px;
+        }
+        .stage:not(.zoom) {
+          height: 276px;
+        }
+        #directions {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-rows: auto;
+        }
+        #directions .tile {
+          order: var(--index);
+          grid-area: auto;
+        }
+        #directions .tile span {
+          position: static;
+        }
+        #facing {
+          display: none;
+        }
+        .timeline {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        #rest .tile {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+        }
+        #rest canvas {
+          margin: 0;
+          width: 30px;
+        }
+      }
+      @media (max-width: 620px) {
+        .group,
+        .controls {
+          gap: 6px;
+        }
+        #directions,
+        #walk,
+        #rest {
+          gap: 3px;
+        }
+        .tile canvas {
+          width: 30px;
+        }
+        .tile {
+          font-size: 12px;
+        }
+        .timeline {
+          margin-top: 12px;
+        }
+        h2 {
+          margin-bottom: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Visitor walk study</h1>
+        <a href="/museum/">The Lamplight Museum →</a>
+      </header>
+      <div class="workspace">
+        <div class="stage">
+          <canvas id="preview" role="img" aria-label="Visitor on the gallery floor"></canvas>
+        </div>
+        <section id="directions" aria-label="Facing direction">
+          <div id="facing" aria-live="polite"></div>
+        </section>
+        <div class="controls">
+          <div class="group">
+            <button id="previous" aria-label="Previous walk frame">←</button>
+            <button id="toggle">Play</button>
+            <button id="next" aria-label="Next walk frame">→</button>
+            <select id="speed" aria-label="Playback speed">
+              <option value="1">1× speed</option>
+              <option value="0.5">½ speed</option>
+              <option value="0.25">¼ speed</option>
+            </select>
+          </div>
+          <div class="group">
+            <label><input id="travel" type="checkbox" checked /> Travel</label>
+            <label><input id="zoom" type="checkbox" /> 2× zoom</label>
+            <label><input id="onion" type="checkbox" /> Onion skin</label>
+          </div>
+        </div>
+      </div>
+      <section class="timeline" aria-label="Pose timeline">
+        <div>
+          <h2>Walk <output aria-live="off"></output></h2>
+          <div id="walk"></div>
+        </div>
+        <div>
+          <h2>At rest</h2>
+          <div id="rest"></div>
+        </div>
+      </section>
+      <p>
+        Choose a direction or select Idle to watch the breathing loop. Use ← and → to step through
+        the walk. Turn off Travel to see the raw frames. Onion skin shows the
+        <span class="prior">previous</span> and <span class="following">next</span> drawings.
+      </p>
+    </main>
+    <script type="module">
+      import {
+        headings,
+        STEP,
+        DEPTH,
+        CYCLE,
+        SPEED,
+        VISITOR_CELL,
+        VISITOR_SCALE,
+        IDLE_HOLDS,
+        idleFrame,
+        walkFrame,
+      } from "/src/core/stride.ts";
+      import { drawVisitor } from "/src/render/visitor.ts";
+      import roomUrl from "/src/render/station-gallery.png?url";
+      import sheetUrl from "/src/render/walk.png?url";
+
+      const $ = (s) => document.querySelector(s);
+      async function load(src) {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        return image;
+      }
+      const [room, sheet] = await Promise.all([load(roomUrl), load(sheetUrl)]);
+      const { width, height, x, y } = VISITOR_CELL;
+      const ctx = $("#preview").getContext("2d");
+      const stride = STEP * 2;
+      const contact = (CYCLE - walkFrame(0)) % CYCLE;
+      const number = (i) => String(i + 1).padStart(2, "0");
+      const arrows = ["→", "↓", "←", "↑"];
+      const beats = [
+        "Right heel lands",
+        "Weight transfers",
+        "Left foot passes",
+        "Left leg reaches",
+        "Left heel lands",
+        "Weight transfers",
+        "Right foot passes",
+        "Right leg reaches",
+      ];
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let facing = "right",
+        idleSeconds = 0,
+        phase = 0,
+        cycles = 1,
+        restPose;
+      let animation = 0,
+        lastTime = 0;
+
+      function tint(color) {
+        const canvas = document.createElement("canvas");
+        canvas.width = sheet.width;
+        canvas.height = sheet.height;
+        const layer = canvas.getContext("2d");
+        layer.drawImage(sheet, 0, 0);
+        layer.globalCompositeOperation = "source-in";
+        layer.fillStyle = color;
+        layer.fillRect(0, 0, canvas.width, canvas.height);
+        return canvas;
+      }
+      const prior = tint("#ff9689"),
+        following = tint("#8edde5");
+
+      const holdStart = (index) =>
+        IDLE_HOLDS.slice(0, index).reduce((sum, ms) => sum + ms, 0) / 1000;
+      function paint(context, direction, pose, scale = VISITOR_SCALE) {
+        const time =
+          pose === "blink" ? holdStart(7) : pose === "inhale" ? holdStart(2) : idleSeconds;
+        drawVisitor(context, sheet, direction, typeof pose === "number" ? pose : null, scale, time);
+      }
+      function tile(parent, label, action) {
+        const button = document.createElement("button");
+        button.className = "tile";
+        button.onclick = action;
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const thumb = canvas.getContext("2d");
+        thumb.translate(x, y);
+        button.append(canvas, caption);
+        $(parent).append(button);
+        return {
+          button,
+          paint(direction, pose) {
+            thumb.clearRect(-x, -y, width, height);
+            paint(thumb, direction, pose, 1);
+          },
+        };
+      }
+      const directions = [3, 2, 0, 1].map((i) => {
+        const direction = headings[i];
+        const frame = tile("#directions", arrows[i], () => choose(direction));
+        frame.button.style.setProperty("--index", i);
+        frame.button.title = direction;
+        frame.button.setAttribute("aria-label", direction);
+        return { direction, ...frame };
+      });
+      const poses = [...Array(CYCLE).keys(), null, "blink", "inhale"].map((pose) => {
+        const walk = typeof pose === "number";
+        const label = walk
+          ? number(pose)
+          : pose === null
+            ? "Idle"
+            : pose === "blink"
+              ? "Blink"
+              : "Inhale";
+        const frame = tile(walk ? "#walk" : "#rest", label, () => {
+          pause();
+          if (walk) seek(Math.floor(phase) * CYCLE + pose);
+          else {
+            restPose = pose;
+            idleSeconds = 0;
+            if (pose === null && !reduced.matches) toggle();
+            draw();
+          }
+        });
+        if (walk) {
+          frame.button.setAttribute("aria-label", "Frame " + label);
+          frame.button.setAttribute("aria-description", beats[pose]);
+          frame.button.title = beats[pose];
+        }
+        return { pose, ...frame };
+      });
+      function choose(direction) {
+        facing = direction;
+        const arrow = document.createElement("span");
+        arrow.textContent = arrows[headings.indexOf(facing)];
+        $("#facing").replaceChildren(arrow, facing[0].toUpperCase() + facing.slice(1));
+        for (const item of poses) item.paint(facing, item.pose);
+        for (const item of directions)
+          item.button.setAttribute("aria-pressed", String(item.direction === direction));
+        draw();
+      }
+
+      let previousPose;
+      function draw() {
+        const walk = restPose === undefined;
+        const distance = (phase + contact / CYCLE) * stride;
+        const pose = walk ? walkFrame(distance) : restPose;
+        const key = pose === null ? "idle" + idleFrame(idleSeconds) : pose;
+        if (key !== previousPose) {
+          previousPose = key;
+          for (const item of directions) item.paint(item.direction, pose);
+          for (const item of poses)
+            item.button.setAttribute("aria-pressed", String(item.pose === pose));
+          $("output").textContent = walk
+            ? number(pose) + " / " + number(CYCLE - 1) + " · " + beats[pose]
+            : "";
+        }
+        const travel = walk && $("#travel").checked;
+        const angle = (headings.indexOf(facing) * Math.PI) / 2;
+        const offset = travel ? (phase - cycles / 2) * stride * 2 : 0;
+        const cx = Math.round(ctx.canvas.width / 2),
+          cy = Math.round(ctx.canvas.height / 2) + 54;
+        const left = cx + Math.round(Math.cos(angle) * offset);
+        const floor = cy + Math.sin(angle) * offset * DEPTH;
+        ctx.drawImage(room, cx - 640, cy - 490, 1280, 720);
+        ctx.save();
+        ctx.translate(left, Math.round(floor));
+        ctx.scale(1, 0.31);
+        const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 38);
+        shadow.addColorStop(0, "#090717e0");
+        shadow.addColorStop(1, "#09071700");
+        ctx.fillStyle = shadow;
+        ctx.fillRect(-38, -38, 76, 76);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(left, Math.round(floor));
+        if (walk && $("#onion").checked) {
+          ctx.globalAlpha = 0.6;
+          drawVisitor(ctx, prior, facing, (pose + CYCLE - 1) % CYCLE);
+          drawVisitor(ctx, following, facing, (pose + 1) % CYCLE);
+          ctx.globalAlpha = 1;
+        }
+        paint(ctx, facing, pose);
+        ctx.restore();
+      }
+
+      function resize() {
+        const scale = $("#zoom").checked ? 2 : 1;
+        const stage = $(".stage");
+        stage.classList.toggle("zoom", scale === 2);
+        ctx.canvas.width = Math.ceil(stage.clientWidth / scale);
+        ctx.canvas.height = Math.ceil(stage.clientHeight / scale);
+        ctx.canvas.style.width = ctx.canvas.width * scale + "px";
+        ctx.canvas.style.height = ctx.canvas.height * scale + "px";
+        ctx.imageSmoothingEnabled = false;
+        const across = (ctx.canvas.width - width * VISITOR_SCALE) / (stride * 2);
+        const deep = (ctx.canvas.height - height * VISITOR_SCALE) / (stride * 2 * DEPTH);
+        cycles = Math.max(1, Math.floor(Math.min(4, across, deep)));
+        phase %= cycles;
+        draw();
+      }
+      function pause() {
+        cancelAnimationFrame(animation);
+        animation = 0;
+        $("#toggle").textContent = "Play";
+      }
+      function seek(absoluteFrame) {
+        pause();
+        restPose = undefined;
+        phase = (absoluteFrame / CYCLE + cycles) % cycles;
+        draw();
+      }
+      function toggle() {
+        if (animation) pause();
+        else {
+          if (restPose !== null) restPose = undefined;
+          lastTime = performance.now();
+          animation = requestAnimationFrame(tick);
+          $("#toggle").textContent = "Pause";
+        }
+      }
+      function step(n) {
+        seek(Math.round(phase * CYCLE) + n);
+      }
+      $("#previous").onclick = () => step(-1);
+      $("#next").onclick = () => step(1);
+      $("#toggle").onclick = toggle;
+      $("#travel").onchange = $("#onion").onchange = draw;
+      $("#zoom").onchange = resize;
+      addEventListener("resize", resize);
+      addEventListener("keydown", (e) => {
+        if (e.target instanceof HTMLSelectElement) return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          step(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      });
+      function tick(now) {
+        const elapsed = Math.max(0, Math.min(50, now - lastTime));
+        if (restPose === null) idleSeconds += (elapsed * Number($("#speed").value)) / 1000;
+        else
+          phase =
+            (phase + (elapsed * Number($("#speed").value) * SPEED) / (1000 * stride)) % cycles;
+        draw();
+        lastTime = now;
+        animation = requestAnimationFrame(tick);
+      }
+      reduced.addEventListener("change", () => {
+        if (reduced.matches) pause();
+      });
+      resize();
+      choose(facing);
+      if (!reduced.matches) toggle();
+    </script>
+  </body>
+</html>
