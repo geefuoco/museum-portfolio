@@ -17,10 +17,10 @@ function hold(avatar: Avatar, commands: Heading[], steps: number, seconds = 0.05
 
 describe("walk", () => {
   it.each<[Heading, number, number]>([
-    ["right", 356, 300],
-    ["left", 244, 300],
-    ["down", 300, 330.24],
-    ["up", 300, 269.76],
+    ["right", 370, 300],
+    ["left", 230, 300],
+    ["down", 300, 337.8],
+    ["up", 300, 262.2],
   ])("covers a second of walking %s, foreshortened in depth", (command, x, y) => {
     const avatar = hold(standing(300, 300), [command], 20);
     expect(avatar.position.x).toBeCloseTo(x);
@@ -30,8 +30,8 @@ describe("walk", () => {
 
   it("walks diagonals no faster than straight lines and faces sideways", () => {
     const avatar = hold(standing(300, 300), ["left", "up"], 20);
-    expect(avatar.position.x).toBeCloseTo(260.402);
-    expect(avatar.position.y).toBeCloseTo(278.617);
+    expect(avatar.position.x).toBeCloseTo(250.503);
+    expect(avatar.position.y).toBeCloseTo(273.271);
     expect(avatar.heading).toBe("left");
   });
 
@@ -53,19 +53,19 @@ describe("walk", () => {
   it("slides along an obstacle on a diagonal and faces the way it slides", () => {
     const avatar = hold(standing(100, 119), ["right", "up"], 5);
     expect(avatar.position.x).toBe(100);
-    expect(avatar.position.y).toBeCloseTo(113.654);
+    expect(avatar.position.y).toBeCloseTo(112.318);
     expect(avatar.heading).toBe("up");
   });
 
   it("walks along the edge of an obstacle without catching on it", () => {
     expect(hold(standing(90, 100), ["right"], 20).position).toEqual({
-      x: expect.closeTo(146),
+      x: expect.closeTo(160),
       y: 100,
     });
   });
 
   it("treats a long frame as a twentieth of a second and never crosses an obstacle", () => {
-    expect(hold(standing(300, 300), ["right"], 1, 10).position.x).toBeCloseTo(302.8);
+    expect(hold(standing(300, 300), ["right"], 1, 10).position.x).toBeCloseTo(303.5);
     expect(hold(standing(99, 110), ["right"], 1, 10).position.x).toBe(100);
   });
 
