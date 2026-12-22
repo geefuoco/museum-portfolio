@@ -1,13 +1,21 @@
 import { expect, it } from "vitest";
+import rooms from "../data/rooms.json";
 import type { Point } from "./core/geometry";
+import { loadMuseum } from "./core/museum";
 import type { Heading } from "./core/stride";
 import { clearEmptyDisplays } from "./core/placement";
+import { takeStep } from "./core/visit";
 import { type Avatar, walk } from "./core/walk";
-import { mainGallery } from "./main-gallery";
+import { roomLayouts } from "./room-layouts";
+
+function loadedRooms(input: unknown) {
+  const museum = loadMuseum(input, roomLayouts);
+  if (!museum.ok) throw Error(museum.errors.join("\n"));
+  return museum.rooms;
+}
 
 function loadedRoom() {
-  if (!mainGallery.ok) throw Error(mainGallery.errors.join("\n"));
-  return mainGallery.room;
+  return loadedRooms(rooms)[0];
 }
 
 function walkUntilBlocked(from: Point, command: Heading, room = loadedRoom()) {
@@ -48,4 +56,21 @@ it("lets the Avatar walk to the wall where a Display is empty", () => {
   expect(walkUntilBlocked({ x: 85, y: 230 }, "up", cleared)).toEqual({ x: 85, y: 172 });
   expect(walkUntilBlocked({ x: 555, y: 230 }, "up", cleared)).toEqual({ x: 555, y: 172 });
   expect(walkUntilBlocked({ x: 320, y: 200 }, "left", cleared)).toEqual({ x: 34, y: 200 });
+});
+
+it("lets the Avatar through the arch once it leads to another Room", () => {
+  const through = (room: string) => ({ "back-arch": { room, name: "back-arch" } });
+  const joined = loadedRooms([
+    { id: "main-gallery", layout: "main-gallery", doors: through("annex") },
+    { id: "annex", layout: "main-gallery", doors: through("main-gallery") },
+  ]);
+  const start: Avatar = { position: { x: 320, y: 174 }, heading: "up" };
+  const { room, avatar } = takeStep(
+    { room: joined[0], avatar: start, barred: new Set() },
+    joined,
+    new Set(["up"]),
+    0.05,
+  );
+  expect(room.id).toBe("annex");
+  expect(avatar).toEqual({ position: { x: 320, y: 180 }, heading: "down" });
 });

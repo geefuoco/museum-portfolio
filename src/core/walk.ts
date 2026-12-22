@@ -9,14 +9,20 @@ export interface Avatar {
   heading: Heading;
 }
 
+export function direction(commands: ReadonlySet<Heading>): Point {
+  return {
+    x: Number(commands.has("right")) - Number(commands.has("left")),
+    y: Number(commands.has("down")) - Number(commands.has("up")),
+  };
+}
+
 export function walk(
   avatar: Avatar,
   room: Room,
   commands: ReadonlySet<Heading>,
   seconds: number,
 ): Avatar {
-  const dx = Number(commands.has("right")) - Number(commands.has("left"));
-  const dy = Number(commands.has("down")) - Number(commands.has("up"));
+  const { x: dx, y: dy } = direction(commands);
   const time = Number.isFinite(seconds) ? Math.min(LONGEST_STEP, Math.max(0, seconds)) : 0;
   const travel = (time * SPEED) / Math.max(1, Math.hypot(dx, dy));
   const from = avatar.position;

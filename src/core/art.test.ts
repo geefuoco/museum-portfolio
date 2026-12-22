@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { type ArtManifest, checkArt } from "./art";
-import type { Room } from "./room";
+import type { MuseumRoom } from "./museum";
 
 const manifest: ArtManifest = {
   avatar: {
@@ -13,7 +13,7 @@ const manifest: ArtManifest = {
     idleFrames: 1,
     walkFrames: 2,
   },
-  rooms: {
+  layouts: {
     hall: {
       image: { file: { href: "hall.png" }, width: 16, height: 9 },
       floorShade: { file: { href: "floor.png" }, width: 16, height: 2 },
@@ -45,12 +45,13 @@ function png(width: number, height: number) {
   return Uint8Array.from([...signature, ...header, 0, 0, 0, width, 0, 0, 0, height]);
 }
 
-function room(id: string, ...displays: string[]): Room {
+function room(layout: string, ...displays: string[]): MuseumRoom {
   const area = { x: 0, y: 0, width: 1, height: 1 };
-  return { id, collision: [], doors: [], displays: displays.map((name) => ({ name, area })) };
+  const named = displays.map((name) => ({ name, area }));
+  return { id: `${layout}-room`, layout, collision: [], doors: [], displays: named };
 }
 
-function check(rooms: Room[], replaced: Record<string, Uint8Array | null> = {}) {
+function check(rooms: MuseumRoom[], replaced: Record<string, Uint8Array | null> = {}) {
   const present = { ...files, ...replaced };
   return checkArt(manifest, rooms, ({ href }) => ({ name: href, bytes: present[href] ?? null }));
 }
@@ -76,10 +77,15 @@ it("reports every bad file at once", () => {
 
 it("rejects a Display without pedestal art", () => {
   expect(check([room("hall", "plinth", "alcove")])).toEqual([
-    'Display "alcove" in Room "hall" has no pedestal art, but every Display must have some. Pedestals found: plinth',
+    'Display "alcove" in Room Layout "hall" has no pedestal art, but every Display must have some. Pedestals found: plinth',
   ]);
 });
 
-it("rejects a Room without art", () => {
-  expect(check([room("attic", "shelf")])).toEqual(['Room "attic" has no art']);
+it("rejects a Room Layout without art", () => {
+  expect(check([room("attic", "shelf")])).toEqual(['Room Layout "attic" has no art']);
+});
+
+it("reports a Room Layout once however many Rooms use it", () => {
+  const attic = room("attic", "shelf");
+  expect(check([attic, { ...attic, id: "loft" }])).toEqual(['Room Layout "attic" has no art']);
 });

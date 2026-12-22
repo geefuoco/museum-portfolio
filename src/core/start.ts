@@ -1,7 +1,8 @@
 import type { Exhibit } from "./exhibit";
-import type { Point, Rect } from "./geometry";
+import { isInside, type Point, type Rect } from "./geometry";
 import { displayWithinReach, REACH } from "./interaction";
 import type { ResolvedDisplay } from "./placement";
+import type { MuseumRoom } from "./museum";
 import type { Room } from "./room";
 import { heading } from "./stride";
 import type { Avatar } from "./walk";
@@ -9,17 +10,22 @@ import type { Avatar } from "./walk";
 const ENTRANCE: Avatar = { position: { x: 320, y: 318 }, heading: "down" };
 
 export interface Start {
+  room: MuseumRoom;
   avatar: Avatar;
   exhibit: Exhibit | null;
 }
 
-export function startAt(path: string, room: Room, displays: ResolvedDisplay[]): Start {
+export function startAt(path: string, rooms: MuseumRoom[], displays: ResolvedDisplay[]): Start {
+  const entrance = { room: rooms[0], avatar: ENTRANCE };
   const id = /\/exhibit\/([^/]+)\/(?:index\.html)?$/.exec(path)?.[1];
   const display = displays.find(({ exhibit }) => exhibit && exhibit.id === id);
-  if (!display) return { avatar: ENTRANCE, exhibit: null };
-  const position = standingSpot(display, room, displays);
-  const avatar = position && { position, heading: facing(position, display.area) };
-  return { avatar: avatar ?? ENTRANCE, exhibit: display.exhibit };
+  const room = rooms.find(({ id }) => id === display?.room);
+  if (!display || !room) return { ...entrance, exhibit: null };
+  const neighbours = displays.filter((other) => other.room === room.id);
+  const position = standingSpot(display, room, neighbours);
+  if (!position) return { ...entrance, exhibit: display.exhibit };
+  const avatar = { position, heading: facing(position, display.area) };
+  return { room, avatar, exhibit: display.exhibit };
 }
 
 function standingSpot(display: ResolvedDisplay, room: Room, displays: ResolvedDisplay[]) {
@@ -38,10 +44,6 @@ function standingSpot(display: ResolvedDisplay, room: Room, displays: ResolvedDi
       shortest = distance;
     }
   return nearest;
-}
-
-function isInside(point: Point, { x, y, width, height }: Rect) {
-  return point.x > x && point.x < x + width && point.y > y && point.y < y + height;
 }
 
 function facing(from: Point, { x, y, width, height }: Rect) {

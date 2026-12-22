@@ -1,12 +1,23 @@
 import exhibits from "#content/exhibits.json";
+import rooms from "#content/rooms.json";
 import { parseExhibits } from "./core/exhibit";
-import { type PlacementResult, resolveDisplays } from "./core/placement";
-import { mainGallery } from "./main-gallery";
+import { loadMuseum } from "./core/museum";
+import { clearEmptyDisplays, resolveDisplays } from "./core/placement";
+import { roomLayouts } from "./room-layouts";
 
-function placeExhibits(): PlacementResult {
-  if (!mainGallery.ok) return mainGallery;
+function furnishMuseum() {
+  const museum = loadMuseum(rooms, roomLayouts);
+  if (!museum.ok) return museum;
   const parsed = parseExhibits(exhibits, () => true);
-  return parsed.ok ? resolveDisplays(parsed.exhibits, [mainGallery.room]) : parsed;
+  if (!parsed.ok) return parsed;
+  const placement = resolveDisplays(parsed.exhibits, museum.rooms);
+  if (!placement.ok) return placement;
+  const { displays } = placement;
+  return {
+    ok: true as const,
+    displays,
+    rooms: museum.rooms.map((room) => clearEmptyDisplays(room, displays)),
+  };
 }
 
-export const museumDisplays = placeExhibits();
+export const furnishedMuseum = furnishMuseum();

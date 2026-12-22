@@ -1,4 +1,4 @@
-import type { ArtImage, PedestalArt, RoomArt } from "../core/art";
+import type { ArtImage, ArtManifest, PedestalArt } from "../core/art";
 import type { AvatarPose, Drawing } from "../core/draw-list";
 import { isOccupied, type OccupiedDisplay } from "../core/interaction";
 import { PAINTING_FRAMES, PAINTING_HEIGHT, PAINTING_TOP, PAINTING_WIDTH } from "../core/painting";
@@ -9,7 +9,7 @@ import { museumArt } from "./art";
 import { drawCue } from "./cue";
 import { drawVisitor } from "./visitor";
 
-const gallery: RoomArt = museumArt.rooms["main-gallery"];
+const layouts: ArtManifest["layouts"] = museumArt.layouts;
 
 async function loadImage(url: string) {
   const image = new Image();
@@ -22,7 +22,7 @@ function loadArt({ file }: ArtImage) {
   return loadImage(file.href);
 }
 
-function layer(width: number, height: number) {
+export function layer(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -111,8 +111,12 @@ function directLight(x: number, y: number) {
   return total / 54;
 }
 
-async function loadDisplay({ name, exhibit }: OccupiedDisplay, siteRoot: string) {
-  const pedestalArt = gallery.pedestals[name];
+async function loadDisplay(
+  { name, exhibit }: OccupiedDisplay,
+  pedestals: Record<string, PedestalArt>,
+  siteRoot: string,
+) {
+  const pedestalArt = pedestals[name];
   if (!pedestalArt) throw Error(`Display "${name}" has no pedestal art`);
   const [pedestal, shade, painting] = await Promise.all([
     loadArt(pedestalArt.image),
@@ -148,25 +152,17 @@ function drawPainting(
   cell(frame);
 }
 
-export async function stationRenderer(
-  canvas: HTMLCanvasElement,
-  displays: ResolvedDisplay[],
-  siteRoot: string,
-) {
+export async function roomPainter(layout: string, displays: ResolvedDisplay[], siteRoot: string) {
+  const art = layouts[layout];
   const occupied = displays.filter(isOccupied);
   const [room, sheet, near, unlitFloor, loaded] = await Promise.all([
-    loadArt(gallery.image),
+    loadArt(art.image),
     loadArt(museumArt.avatar),
-    loadArt(gallery.balcony),
-    loadArt(gallery.floorShade),
-    Promise.all(occupied.map((display) => loadDisplay(display, siteRoot))),
+    loadArt(art.balcony),
+    loadArt(art.floorShade),
+    Promise.all(occupied.map((display) => loadDisplay(display, art.pedestals, siteRoot))),
   ]);
-  const shown = new Map(loaded.map((art, i) => [occupied[i].name, art]));
-  canvas.width = 1280;
-  canvas.height = 720;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw Error("Canvas unavailable");
-  ctx.imageSmoothingEnabled = false;
+  const shown = new Map(loaded.map((display, i) => [occupied[i].name, display]));
   const stage = layer(640, 360);
   const sprite = layer(112, 168);
   const balcony = layer(672, 372);
@@ -175,7 +171,7 @@ export async function stationRenderer(
   const cast = layer(640, 80);
   const shade = layer(640, 80);
   shade.drawImage(unlitFloor, 0, 0);
-  for (const art of loaded) shade.drawImage(art.shade, 0, 0);
+  for (const display of loaded) shade.drawImage(display.shade, 0, 0);
 
   function posed({ position, heading, walkFrame, idleSeconds }: AvatarPose) {
     sprite.clearRect(0, 0, 112, 168);
@@ -249,7 +245,7 @@ export async function stationRenderer(
     }
   }
 
-  return (drawings: Drawing[]) => {
+  return (ctx: CanvasRenderingContext2D, drawings: Drawing[]) => {
     for (const drawing of drawings) draw(drawing, ctx);
   };
 }

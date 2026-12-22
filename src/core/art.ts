@@ -1,5 +1,5 @@
 import { pngProblem, type Size } from "./painting";
-import type { Room } from "./room";
+import type { MuseumRoom } from "./museum";
 import type { Heading } from "./stride";
 
 export interface ArtFile {
@@ -25,7 +25,7 @@ export interface PedestalArt {
   glints: [x: number, y: number, delay: number][];
 }
 
-export interface RoomArt {
+export interface RoomLayoutArt {
   image: ArtImage;
   floorShade: ArtImage;
   balcony: ArtImage;
@@ -34,20 +34,21 @@ export interface RoomArt {
 
 export interface ArtManifest {
   avatar: AvatarSheet;
-  rooms: Record<string, RoomArt>;
+  layouts: Record<string, RoomLayoutArt>;
 }
 
 export type ReadArt = (file: ArtFile) => { name: string; bytes: Uint8Array | null };
 
-export function checkArt(manifest: ArtManifest, rooms: Room[], read: ReadArt): string[] {
-  const images = [manifest.avatar, ...Object.values(manifest.rooms).flatMap(roomImages)];
+export function checkArt(manifest: ArtManifest, rooms: MuseumRoom[], read: ReadArt): string[] {
+  const images = [manifest.avatar, ...Object.values(manifest.layouts).flatMap(layoutImages)];
+  const oneRoomPerLayout = new Map(rooms.map((room) => [room.layout, room])).values();
   return [
     ...images.flatMap((image) => checkImage(image, read)),
-    ...rooms.flatMap((room) => checkPedestals(room, manifest)),
+    ...[...oneRoomPerLayout].flatMap((room) => checkPedestals(room, manifest)),
   ];
 }
 
-function roomImages({ image, floorShade, balcony, pedestals }: RoomArt): ArtImage[] {
+function layoutImages({ image, floorShade, balcony, pedestals }: RoomLayoutArt): ArtImage[] {
   const layers = Object.values(pedestals).flatMap((pedestal) => [pedestal.image, pedestal.shade]);
   return [image, floorShade, balcony, ...layers];
 }
@@ -58,14 +59,14 @@ function checkImage(image: ArtImage, read: ReadArt): string[] {
   return problem ? [`${name} ${problem}`] : [];
 }
 
-function checkPedestals({ id, displays }: Room, { rooms }: ArtManifest): string[] {
-  if (!Object.hasOwn(rooms, id)) return [`Room "${id}" has no art`];
-  const drawn = Object.keys(rooms[id].pedestals);
+function checkPedestals({ layout, displays }: MuseumRoom, { layouts }: ArtManifest): string[] {
+  if (!Object.hasOwn(layouts, layout)) return [`Room Layout "${layout}" has no art`];
+  const drawn = Object.keys(layouts[layout].pedestals);
   return displays
     .filter(({ name }) => !drawn.includes(name))
     .map(
       ({ name }) =>
-        `Display "${name}" in Room "${id}" has no pedestal art, but every Display must have some. ` +
+        `Display "${name}" in Room Layout "${layout}" has no pedestal art, but every Display must have some. ` +
         `Pedestals found: ${drawn.join(", ") || "none"}`,
     );
 }

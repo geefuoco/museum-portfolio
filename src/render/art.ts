@@ -15,7 +15,7 @@ export const museumArt = {
     idleFrames: IDLE_HOLDS.length,
     walkFrames: CYCLE,
   },
-  rooms: {
+  layouts: {
     "main-gallery": {
       image: { file: new URL("./station-gallery.png", import.meta.url), ...screen },
       floorShade: { file: new URL("./station-shade.png", import.meta.url), ...floor },

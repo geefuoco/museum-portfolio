@@ -17,6 +17,10 @@ export function heading(x: number, y: number): Heading {
   return y < 0 ? "up" : "down";
 }
 
+export function opposite(facing: Heading): Heading {
+  return headings[(headings.indexOf(facing) + 2) % headings.length];
+}
+
 export function groundDistance(x: number, y: number) {
   return Math.hypot(x, y / DEPTH);
 }
