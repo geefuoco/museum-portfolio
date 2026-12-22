@@ -1,3 +1,4 @@
+import { openStation } from "./station";
 import { fixtureRoomFrame, fixtureRoomLighting } from "./fixture-room";
 import { WebGLRenderer, WebGLUnavailableError } from "./render/webgl-renderer";
 
@@ -26,5 +27,16 @@ function startMuseum(canvas: HTMLCanvasElement): void {
 
 const canvas = document.getElementById("museum");
 if (canvas instanceof HTMLCanvasElement) {
-  startMuseum(canvas);
+  if (new URLSearchParams(location.search).has("fixture")) startMuseum(canvas);
+  else {
+    canvas.classList.add("station");
+    canvas.setAttribute(
+      "aria-label",
+      "The Lamplight Museum. Walk with arrow keys, WASD, or tap the floor.",
+    );
+    void openStation(canvas).catch((error) => {
+      console.error(error);
+      startMuseum(canvas);
+    });
+  }
 }

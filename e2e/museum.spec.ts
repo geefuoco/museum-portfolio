@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const GPU_ROUNDING_TOLERANCE = { maxDiffPixelRatio: 0.005 };
@@ -5,9 +6,187 @@ const GPU_ROUNDING_TOLERANCE = { maxDiffPixelRatio: 0.005 };
 test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 
 test("Museum preview draws the lit fixture Room at a whole-number scale", async ({ page }) => {
-  await page.goto("./museum/");
+  await page.goto("./museum/?fixture");
   await expect(page.getByRole("link", { name: "Catalogue", exact: true })).toBeVisible();
   const canvas = page.locator("canvas#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
   await expect(canvas).toHaveScreenshot("lit-fixture-room.png", GPU_ROUNDING_TOLERANCE);
+});
+
+test("station gallery walks to a floor tap and responds to the keyboard", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./museum/");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await expect(canvas).toHaveScreenshot("station.png", { maxDiffPixels: 150 });
+  await canvas.click({ position: { x: 750, y: 636 } });
+  await expect(canvas).toHaveAttribute("data-facing", "right");
+  await expect(canvas).toHaveAttribute("data-moving", "false");
+  await page.keyboard.down("w");
+  await expect(canvas).toHaveAttribute("data-facing", "up");
+  await page.keyboard.up("w");
+  await expect(canvas).toHaveAttribute("data-moving", "false");
+});
+
+test("touch coordinates follow the letterboxed room in portrait", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await page.goto("./museum/");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await canvas.tap({ position: { x: 84, y: 145 } });
+  await expect(canvas).toHaveAttribute("data-moving", "true");
+  await expect(canvas).toHaveAttribute("data-facing", "left");
+  await expect(canvas).toHaveAttribute("data-moving", "false");
+  await expect(canvas).toHaveAttribute("data-facing", "left");
+  await page.close();
+});
+
+test("keyboard diagonals move on both axes with the horizontal walk and settle on release", async ({
+  page,
+}) => {
+  await page.goto("./museum/");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("ArrowUp");
+  await expect(canvas).toHaveAttribute("data-facing", "left");
+  await expect(canvas).toHaveAttribute("data-moving", "true");
+  await expect.poll(async () => Number(await canvas.getAttribute("data-y"))).toBeLessThan(314);
+  expect(Number(await canvas.getAttribute("data-x"))).toBeLessThan(316);
+  await expect(canvas).toHaveAttribute("data-facing", "left");
+  await page.keyboard.up("ArrowLeft");
+  await expect(canvas).toHaveAttribute("data-facing", "up");
+  await page.keyboard.down("ArrowRight");
+  await expect(canvas).toHaveAttribute("data-facing", "right");
+  await page.keyboard.up("ArrowUp");
+  await page.keyboard.up("ArrowRight");
+  await expect(canvas).toHaveAttribute("data-moving", "false");
+});
+
+test("the room and visitor keep a shared two-pixel grid", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./museum/");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  const walk = readFileSync(new URL("../src/render/walk.png", import.meta.url));
+  const broken = await canvas.evaluate(
+    async (canvas, walkUrl) => {
+      if (!(canvas instanceof HTMLCanvasElement)) throw Error("Missing gallery canvas");
+      const context = canvas.getContext("2d");
+      if (!context) throw Error("Missing station renderer");
+      const { width, height } = canvas;
+      const pixels = new Uint32Array(context.getImageData(0, 0, width, height).data.buffer);
+      for (let y = 0; y < height; y += 2)
+        for (let x = 0; x < width; x += 2) {
+          const i = y * width + x;
+          if (
+            pixels[i] !== pixels[i + 1] ||
+            pixels[i] !== pixels[i + width] ||
+            pixels[i] !== pixels[i + width + 1]
+          )
+            return { x, y };
+        }
+      const sheet = new Image();
+      sheet.src = walkUrl;
+      await sheet.decode();
+      if (sheet.width !== 960 || sheet.height !== 320)
+        throw Error("Expected 12 idle and 8 walk frames per direction");
+      const mask = new OffscreenCanvas(sheet.width, sheet.height).getContext("2d");
+      if (!mask) throw Error("Missing visitor mask");
+      mask.drawImage(sheet, 0, 0);
+      const poses = mask.getImageData(0, 0, sheet.width, sheet.height).data;
+      const occupied = new Set<number>();
+      const colors = new Uint32Array(poses.buffer);
+      const border = new Set<number>();
+      for (let y = 0; y < sheet.height; y++)
+        for (let x = 0; x < sheet.width; x++) {
+          const index = y * sheet.width + x;
+          const alpha = poses[4 * index + 3];
+          const neighbors = [
+            x % 48 > 0 && colors[index - 1],
+            x % 48 < 47 && colors[index + 1],
+            y % 80 > 0 && colors[index - sheet.width],
+            y % 80 < 79 && colors[index + sheet.width],
+          ].filter(Boolean).length;
+          if (!alpha && neighbors === 4) throw Error(`Visitor pinhole at ${x}, ${y}`);
+          if (alpha === 0) continue;
+          if (alpha !== 255) throw Error(`Partial visitor pixel at ${x}, ${y}`);
+          if (!neighbors) throw Error(`Isolated visitor pixel at ${x}, ${y}`);
+          if (neighbors < 4) border.add(colors[index]);
+          occupied.add(Math.floor(y / 80) * 20 + Math.floor(x / 48));
+        }
+      if (border.size !== 1) throw Error("Expected one outline color on all silhouettes");
+      if (occupied.size !== 80) throw Error("Expected all 80 visitor poses");
+      for (let row = 0; row < 80; row++)
+        for (let column = 0; column < 48; column++) {
+          const alpha = poses[4 * ((80 + row) * sheet.width + column) + 3];
+          if (alpha === 0) continue;
+          const x = 640 + (column - 24) * 2;
+          const y = 636 + (row - 76) * 2;
+          const swatch = pixels[y * width + x];
+          const lightingTolerance = 7;
+          const original = colors[(80 + row) * sheet.width + column];
+          for (const bits of [0, 8, 16])
+            if (
+              Math.abs(((original >>> bits) & 255) - ((swatch >>> bits) & 255)) > lightingTolerance
+            )
+              return { x, y };
+          for (let j = 0; j < 2; j++)
+            for (let i = 0; i < 2; i++) {
+              if (pixels[(y + j) * width + x + i] !== swatch) return { x, y };
+            }
+        }
+      return null;
+    },
+    `data:image/png;base64,${walk.toString("base64")}`,
+  );
+  expect(broken).toBeNull();
+});
+
+test("the gallery animates at rest and settles when reduced motion is requested", async ({
+  page,
+}) => {
+  await page.goto("./museum/");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  const samples = () =>
+    canvas.evaluate((el) => {
+      if (!(el instanceof HTMLCanvasElement)) throw Error("Missing canvas");
+      const ctx = el.getContext("2d");
+      if (!ctx) throw Error("Missing context");
+      return Array.from(ctx.getImageData(472, 56, 60, 60).data);
+    });
+  const initial = await samples();
+  await expect.poll(samples).not.toEqual(initial);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  );
+  const frozen = await samples();
+  await page.waitForTimeout(200);
+  expect(await samples()).toEqual(frozen);
+});
+
+test("idle breath moves the visitor's head while the soles stay planted", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./museum/");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  const sample = () =>
+    canvas.evaluate((el) => {
+      if (!(el instanceof HTMLCanvasElement)) throw Error("Missing gallery");
+      const ctx = el.getContext("2d");
+      if (!ctx) throw Error("Missing context");
+      return {
+        head: Array.from(ctx.getImageData(626, 508, 28, 20).data),
+        shoes: Array.from(ctx.getImageData(622, 620, 36, 14).data),
+      };
+    });
+  const rest = await sample();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(async () => (await sample()).head).not.toEqual(rest.head);
+  expect((await sample()).shoes).toEqual(rest.shoes);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(async () => (await sample()).head).toEqual(rest.head);
 });
