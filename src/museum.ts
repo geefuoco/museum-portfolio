@@ -1,6 +1,4 @@
-import { createPlaque } from "./plaque";
-import { openStation } from "./station";
-import { showWalkHint } from "./walk-hint";
+import { openMuseum } from "./open-museum";
 import { fixtureRoomFrame, fixtureRoomLighting } from "./fixture-room";
 import { WebGLRenderer, WebGLUnavailableError } from "./render/webgl-renderer";
 
@@ -28,23 +26,11 @@ function startMuseum(canvas: HTMLCanvasElement): void {
 }
 
 const canvas = document.getElementById("museum");
-const dialog = document.getElementById("plaque");
-if (canvas instanceof HTMLCanvasElement && dialog instanceof HTMLDialogElement) {
+if (canvas instanceof HTMLCanvasElement) {
   if (new URLSearchParams(location.search).has("fixture")) startMuseum(canvas);
   else {
-    canvas.classList.add("station");
-    canvas.tabIndex = 0;
-    canvas.setAttribute("role", "application");
-    canvas.setAttribute(
-      "aria-label",
-      "The Lamplight Museum. Walk with arrow keys or WASD. Press E or Enter at a Display to open its Plaque.",
-    );
-    const hint = document.getElementById("walk-hint");
-    let fadeHint = () => {};
-    void openStation(canvas, createPlaque(dialog, canvas), () => fadeHint())
-      .then(() => {
-        if (hint) fadeHint = showWalkHint(hint);
-      })
+    void openMuseum(document, "../")
+      .then(({ greet }) => greet())
       .catch((error) => {
         console.error(error);
         startMuseum(canvas);

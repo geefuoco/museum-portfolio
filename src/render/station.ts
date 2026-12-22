@@ -111,13 +111,13 @@ function directLight(x: number, y: number) {
   return total / 54;
 }
 
-async function loadDisplay({ name, exhibit }: OccupiedDisplay) {
+async function loadDisplay({ name, exhibit }: OccupiedDisplay, siteRoot: string) {
   const pedestalArt = gallery.pedestals[name];
   if (!pedestalArt) throw Error(`Display "${name}" has no pedestal art`);
   const [pedestal, shade, painting] = await Promise.all([
     loadArt(pedestalArt.image),
     loadArt(pedestalArt.shade),
-    loadImage(new URL(`../${exhibit.painting}`, document.baseURI).href),
+    loadImage(`${siteRoot}${exhibit.painting}`),
   ]);
   const { centre, glints } = pedestalArt;
   return { centre, glints, pedestal, shade, painting };
@@ -148,14 +148,18 @@ function drawPainting(
   cell(frame);
 }
 
-export async function stationRenderer(canvas: HTMLCanvasElement, displays: ResolvedDisplay[]) {
+export async function stationRenderer(
+  canvas: HTMLCanvasElement,
+  displays: ResolvedDisplay[],
+  siteRoot: string,
+) {
   const occupied = displays.filter(isOccupied);
   const [room, sheet, near, unlitFloor, loaded] = await Promise.all([
     loadArt(gallery.image),
     loadArt(museumArt.avatar),
     loadArt(gallery.balcony),
     loadArt(gallery.floorShade),
-    Promise.all(occupied.map(loadDisplay)),
+    Promise.all(occupied.map((display) => loadDisplay(display, siteRoot))),
   ]);
   const shown = new Map(loaded.map((art, i) => [occupied[i].name, art]));
   canvas.width = 1280;
