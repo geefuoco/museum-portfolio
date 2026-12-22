@@ -236,7 +236,6 @@ The museum repo is itself a code sample and is held to the same discipline as th
 - An embedded Live Exhibit overlay on small touch screens.
 - Hash-based routing.
 - Game or UI frameworks.
-- AI-generated art.
 - Stretch work, which is tracked separately with the `stretch` label: wings by category, ambient sound, day/night lighting, a touchscreen D-pad, and analytics.
 
 ## Further Notes
