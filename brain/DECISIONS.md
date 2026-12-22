@@ -65,3 +65,5 @@ Appended. Each entry: date, decision, why, who decided.
 - **Escape inside a running Live Exhibit belongs to the product.** Close always works. Orchestrator.
 - **No Lobby in v1.** The Visitor starts in the main gallery, and the Founder Statue stands there. A Lobby can come later as another Room. User decided.
 - **The Founder Statue is the marble draft reading a book**, right of the arch. User chose it over a bronze with a giant pencil. The Cornerstone moves to the pillar left of the arch, because the statue would cover its first spot.
+- **The generated art is the final art.** The author will not draw replacements, so issue 26 is closed and the spec no longer plans for placeholders. New art still needs the user's approval and must be crisp. User decided.
+- **The Museum is the site's main address**, with a short introduction for touch devices and for browsers where it cannot open. User approved.

@@ -86,8 +86,8 @@ The museum repo is itself a code sample and is held to the same discipline as th
 46. As the author, I want the build to fail when an Exhibit entry is malformed or a referenced asset (screenshot, video, painting) is missing, so that the Catalogue and Museum never show broken content.
 47. As the author, I want the build to fail when a Room Layout is invalid, so that map mistakes are caught before deploy.
 48. As the author, I want one profile data source for my bio and email, used by both the Catalogue and the Founder Statue, so that the two never drift apart.
-49. As the author, I want all art to follow a fixed art contract (tile size, sprite sheet layouts, frame counts, one asset manifest), so that I can replace placeholder art with my own by swapping files, with no code changes.
-50. As the author, I want to start with a credited CC0 placeholder pack, so that the Museum can be built before my own art is ready.
+49. As the author, I want all art to follow a fixed art contract (tile size, sprite sheet layouts, frame counts, one asset manifest), so that I can swap any piece by replacing files, with no code changes.
+50. As the author, I want to approve each piece of generated art before it ships, so that the Museum has one crisp, consistent look.
 51. As the author, I want every merge to `main` that passes all checks to deploy, and nothing else, so that the live site is always green.
 
 ### Privacy
@@ -107,7 +107,6 @@ The museum repo is itself a code sample and is held to the same discipline as th
      - Live Exhibits.
      - The Founder Statue and the Cornerstone.
      - Reduced motion.
-     - Replacing every placeholder with the author's own art.
      - Switching the root URL to land in the Museum.
 - Stretch issues (unmilestoned, labelled `stretch`): wings by category, ambient sound (off by default, with a toggle), day/night lighting, a D-pad for touchscreens, and GoatCounter analytics.
 
@@ -187,8 +186,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 ### Art
 
 - **Art contract**: 16x16 tiles, fixed sprite sheet layouts and frame counts, and one asset manifest. Swapping art means replacing files.
-- **Placeholders**: one CC0 top-down pack (for example Kenney), credited in the repo. No AI-generated art at any stage.
-- **Final art**: original, drawn by the author in pixel-art-tutor. Anything the tutor can't yet do that the Museum needs becomes an issue on the pixel-art-tutor repo.
+- **Final art**: generated pixel art, approved by the author before it ships. It must be extremely crisp or it is not used. There is no placeholder pack.
 - Displays show stylised painting sprites, because canvas draws only the first frame of an animated GIF. Real screenshots and video appear only in Plaques and the Catalogue.
 
 ### Accessibility
