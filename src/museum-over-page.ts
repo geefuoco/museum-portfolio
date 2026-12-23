@@ -4,7 +4,7 @@ import { openMuseum } from "./open-museum";
 import exhibitStyles from "./styles/exhibit.css?inline";
 import museumStyles from "./styles/museum.css?inline";
 
-function isPlayingOrAboutTo({ paused, autoplay, played }: HTMLVideoElement) {
+function isPlayingOrWaitingToPlay({ paused, autoplay, played }: HTMLVideoElement) {
   return !paused || (autoplay && played.length === 0);
 }
 
@@ -34,7 +34,7 @@ export async function prepareMuseum() {
   function enter() {
     scrolled = scrollY;
     const videos = [...document.querySelectorAll("video")];
-    toResume = videos.filter(isPlayingOrAboutTo);
+    toResume = videos.filter(isPlayingOrWaitingToPlay);
     for (const video of videos) video.pause();
     offer();
     for (const content of document.body.children) content.toggleAttribute("inert", true);
@@ -49,7 +49,7 @@ export async function prepareMuseum() {
     for (const content of document.body.children) content.toggleAttribute("inert", false);
     scrollTo(0, scrolled);
     returnTo?.focus({ preventScroll: true });
-    if (!reducedMotion.matches) for (const video of toResume) void video.play();
+    if (!reducedMotion.matches) for (const video of toResume) video.play().catch(() => undefined);
   }
 
   if (heading) heading.tabIndex = -1;
