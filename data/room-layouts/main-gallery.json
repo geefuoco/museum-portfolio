@@ -127,9 +127,9 @@
           "name": "desk",
           "type": "",
           "x": 496,
-          "y": 276,
+          "y": 288,
           "width": 144,
-          "height": 84,
+          "height": 72,
           "rotation": 0,
           "visible": true,
           "properties": [
@@ -175,17 +175,6 @@
               "value": "fern"
             }
           ]
-        },
-        {
-          "id": 16,
-          "name": "chair",
-          "type": "",
-          "x": 519,
-          "y": 256,
-          "width": 49,
-          "height": 104,
-          "rotation": 0,
-          "visible": true
         },
         {
           "id": 17,
