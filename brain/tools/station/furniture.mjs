@@ -196,9 +196,6 @@ function seat() {
     box(x - 3, 278, 6, 23, ink);
     box(x - 2, 278, 4, 20, wood);
     box(x - 2, 279, 1, 18, edge);
-    oval(x - 1, 276, 4, 4, ink);
-    oval(x - 1, 275, 3, 3, oak);
-    oval(x - 2, 274, 1, 1, brass);
   }
   for (let x = 100; x < 171; x += 8) {
     box(x, 279, 4, 16, ink);

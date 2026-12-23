@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-23. Branch `gallery-polish`: the user approved the new floor bounds and the second redraw of the clock and windows. An orchestrating session is working through the open GitHub issues with one agent and one PR per issue. Read the open PRs and issues for live progress.
+Updated 2026-12-23. The user approved the new floor bounds and the redrawn clock and windows, and both are live. Branch `desk-chair-and-bench` lets the Avatar stand behind the desk chair and tidies the top of the bench. An orchestrating session is working through the open GitHub issues with one agent and one PR per issue. Read the open PRs and issues for live progress.
 
 **Where the issues stand**
 
