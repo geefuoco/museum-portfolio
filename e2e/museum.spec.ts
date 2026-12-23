@@ -249,7 +249,7 @@ test.describe("with an Exhibit only on the east pedestal", () => {
       .toBeLessThan(205);
     await page.keyboard.up("w");
     await page.keyboard.down("a");
-    await expect(canvas).toHaveAttribute("data-x", "34", { timeout: 10_000 });
+    await expect(canvas).toHaveAttribute("data-x", "16", { timeout: 10_000 });
     await expect(canvas).toHaveAttribute("data-display", "");
   });
 

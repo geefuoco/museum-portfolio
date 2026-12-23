@@ -1,4 +1,4 @@
-import { pixels, width, height, box, dot, line, poly, oval } from "./pixels.mjs";
+import { pixels, width, height, box, dot, line, oval } from "./pixels.mjs";
 export const midnight = 0x100f1c,
   basalt = 0x272433,
   bronze = 0x83502d,
@@ -61,17 +61,17 @@ export function halo(x, y, rx, ry, color, strength = 1) {
     return f > 0 ? add(c, color, strength * f ** 3) : c;
   });
 }
-export function facet(cx, cy, l, w, points, lit = shine, dim = bronze) {
-  for (let i = 0; i < points; i++) {
-    const t = (Math.PI * 2 * i) / points,
-      s = i % 2 === 0 ? l : l * 0.72,
-      x = cx + Math.round(Math.sin(t) * s),
-      y = cy - Math.round(Math.cos(t) * s),
-      dx = Math.round(w * Math.cos(t)),
-      dy = Math.round(w * Math.sin(t));
-    poly([cx, cy, cx - dx, cy - dy, x, y], lit);
-    poly([cx, cy, cx + dx, cy + dy, x, y], dim);
-  }
+export function rose(cx, cy, reach, taper, diagonal, lit = shine, dim = bronze) {
+  for (let dy = -reach; dy <= reach; dy++)
+    for (let dx = -reach; dx <= reach; dx++) {
+      const across = Math.abs(dx),
+        down = Math.abs(dy);
+      const point = Math.max(across, down) + taper * Math.min(across, down) <= reach;
+      const spur = across === down && across <= diagonal;
+      if (!point && !spur) continue;
+      const shaded = across !== down && dx && dy && dx * dy > 0 === across > down;
+      dot(cx + dx, cy + dy, shaded ? dim : lit);
+    }
   dot(cx, cy, ivory);
 }
 export function trim(x, y, w, colors) {

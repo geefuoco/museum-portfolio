@@ -17,15 +17,18 @@ Each Room Layout has an entry under `layouts`, keyed by its name. Rooms that use
 | `image`        | The whole lit Room, with no pedestals and no Avatar                      | Opaque      |
 | `floorShade`   | The floor strip of the Room, starting at row 160, with the sunlight gone | Opaque      |
 | `balcony`      | The foreground, drawn over the Avatar                                    | Transparent |
+| `pieces`       | Furniture and the Founder Statue, for when the Avatar stands behind them | Transparent |
 
 `floorShade` is what shows inside the Avatar's shadow, so it must line up with `image` pixel for pixel.
 
 A Room Layout whose `plaques` layer names the Founder Statue has a `founderStatue` entry:
 
-- `image`: the statue and the shadow it casts, on a transparent layer the size of the Room. It is drawn over the Room and the pedestals, and always behind the Avatar.
+- `image`: the statue and the shadow it casts, on a transparent layer the size of the Room. It is drawn over the Room and the pedestals, and behind the Avatar.
 - `shade`: the same change to `floorShade`, on a transparent layer the size of that strip.
 
-The statue's area for its Plaque and its obstacle are in the Room Layout. The obstacle reaches the back wall and is wider than the statue, so the Avatar never stands behind it or overlaps it from the side. Move all three together.
+The statue's area for its Plaque and its obstacle are in the Room Layout. The obstacle covers only the floor under the plinth, so the Avatar can walk behind the statue. Move all three together.
+
+An obstacle in the Room Layout with a `piece` property names an entry under `pieces`. Each is a cut-out of the finished Room, on a transparent layer the size of the Room, without the shadow on the floor. It is drawn again over the Avatar while the Avatar's feet are above the obstacle's bottom edge, which is where the piece meets the floor at the front.
 
 The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar left of the arch, around column 205 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
 
@@ -38,7 +41,7 @@ Each Display of the Room Layout has an entry under `pedestals`, keyed by the Dis
 
 Move `centre` and `glints` when new art moves the pedestal. The Display's own area is in the Room Layout, in `data/room-layouts/`.
 
-Each door of the Room Layout has an entry under `barriers`, keyed by the door's name: the rope, stanchions and construction sign that stand in front of it, with their shadow, on a transparent layer the size of the Room. It is drawn, behind the Avatar, only while the door leads to a Room that is Under Construction. Keep it above the row where the Avatar stops, so the Avatar always stands in front of it. Every door needs one, even if it leads nowhere yet.
+Each door of the Room Layout has an entry under `barriers`, keyed by the door's name: the rope, stanchions and construction sign that stand in front of it, with their shadow, on a transparent layer the size of the Room. It is drawn, behind the Avatar, only while the door leads to a Room that is Under Construction. An obstacle in the Room Layout with a `door` property goes with it, and is gone while the door is open. Its lower edge must be below the stanchions, so the Avatar always stands in front of them. Every door needs one, even if it leads nowhere yet.
 
 ## Avatar sheet
 
@@ -66,7 +69,7 @@ The sign to the Catalogue has no art yet. It adds its own manifest entry when it
 3. Run `npm run dev` and look at the Museum. The check covers the format and size, not how the art looks.
 4. Run `npm run e2e`. Its screenshots fail when the art has changed on purpose. Look at the new image, then refresh them with `npx playwright test --update-snapshots`.
 
-Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the barriers, the Founder Statue and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
+Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the barriers, the Founder Statue, the furniture pieces and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
 
 ## Add a Room
 

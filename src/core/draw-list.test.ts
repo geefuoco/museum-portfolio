@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { drawList, type World } from "./draw-list";
 import type { Exhibit } from "./exhibit";
 import type { ResolvedDisplay } from "./placement";
@@ -23,6 +23,7 @@ function world(changes: Partial<World> = {}): World {
   return {
     displays: [display("plinth", 40, exhibit), display("alcove", 400, exhibit)],
     plaques: [],
+    collision: [],
     ropedOff: [],
     avatar: { position: { x: 320, y: 318 }, heading: "down" },
     walkFrame: null,
@@ -84,6 +85,34 @@ it("stands the Founder Statue behind the Avatar and its shadow", () => {
     "avatar",
     "balcony",
   ]);
+});
+
+describe("furniture", () => {
+  const bench = { x: 80, y: 290, width: 110, height: 60, piece: "bench" };
+  const wall = { x: 0, y: 0, width: 640, height: 300 };
+  const drawn = (x: number, y: number) =>
+    drawList(
+      world({
+        collision: [wall, bench],
+        avatar: { position: { x, y }, heading: "up" },
+        seconds: 3,
+      }),
+    );
+
+  it.each([
+    [130, 240],
+    [130, 290],
+    [200, 291],
+    [200, 349],
+  ])("covers an Avatar standing behind or beside it at %d, %d", (x, y) => {
+    const list = drawn(x, y);
+    expect(list.map(({ kind }) => kind).slice(-3)).toEqual(["avatar", "piece", "balcony"]);
+    expect(list).toContainEqual({ kind: "piece", name: "bench", seconds: 3 });
+  });
+
+  it("stays behind an Avatar standing at or before its front edge", () => {
+    expect(drawn(130, 350).some(({ kind }) => kind === "piece")).toBe(false);
+  });
 });
 
 it("shows a cue for the Founder Statue within reach, and none for the Cornerstone", () => {

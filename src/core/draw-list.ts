@@ -2,12 +2,13 @@ import type { Point, Rect } from "./geometry";
 import { isHidden, isOccupied, targetWithinReach } from "./interaction";
 import { paintingFrame } from "./painting";
 import type { ResolvedDisplay } from "./placement";
-import type { PlaqueArea } from "./room";
+import type { Obstacle, PlaqueArea } from "./room";
 import type { Avatar } from "./walk";
 
 export interface World {
   displays: ResolvedDisplay[];
   plaques: PlaqueArea[];
+  collision: Obstacle[];
   ropedOff: string[];
   avatar: Avatar;
   walkFrame: number | null;
@@ -29,11 +30,12 @@ export type Drawing =
   | { kind: "shadow"; pose: AvatarPose }
   | { kind: "air"; seconds: number }
   | { kind: "avatar"; pose: AvatarPose }
+  | { kind: "piece"; name: string; seconds: number }
   | { kind: "balcony"; shift: Point }
   | { kind: "cue"; area: Rect };
 
 export function drawList(world: World): Drawing[] {
-  const { displays, plaques, ropedOff, avatar, walkFrame, reducedMotion } = world;
+  const { displays, plaques, collision, ropedOff, avatar, walkFrame, reducedMotion } = world;
   const seconds = reducedMotion ? 0 : world.seconds;
   const idleSeconds = reducedMotion ? 0 : world.idleSeconds;
   const pose = { ...avatar, walkFrame, idleSeconds };
@@ -53,9 +55,18 @@ export function drawList(world: World): Drawing[] {
     { kind: "shadow", pose },
     { kind: "air", seconds },
     { kind: "avatar", pose },
+    ...piecesInFront(avatar.position, collision).map((name) => ({
+      kind: "piece" as const,
+      name,
+      seconds,
+    })),
     { kind: "balcony", shift: reducedMotion ? { x: 0, y: 0 } : balconyShift(avatar.position) },
     ...(target && !isHidden(target) ? [{ kind: "cue" as const, area: target.area }] : []),
   ];
+}
+
+function piecesInFront(feet: Point, collision: Obstacle[]): string[] {
+  return collision.flatMap(({ piece, y, height }) => (piece && feet.y < y + height ? [piece] : []));
 }
 
 function balconyShift({ x, y }: Point): Point {

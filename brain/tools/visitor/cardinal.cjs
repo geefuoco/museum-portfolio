@@ -160,7 +160,7 @@ function profileLeg(d, p, near) {
       const [, w] = along(hip, knee, x + 0.5, y + 0.5);
       const back = u > 0 ? v : w;
       const crease = near && Math.abs(u) < 1 && back < 1;
-      const c = edge(cloth, x, y) ? 1 : !near || back < -1.8 || crease ? 12 : 11;
+      const c = edge(cloth, x, y) ? 1 : !near || crease ? 12 : 11;
       d.dot(leg, x, y, c);
     }
 }

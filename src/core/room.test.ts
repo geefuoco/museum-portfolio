@@ -44,6 +44,28 @@ describe("loadRoom", () => {
     ]);
   });
 
+  it("ties an obstacle to the door it closes and the piece of furniture it stands for", () => {
+    const sign = { ...bench, properties: [{ name: "door", type: "string", value: "archway" }] };
+    const seat = { ...bench, properties: [{ name: "piece", type: "string", value: "bench" }] };
+    const result = loadRoom("study", layout(objects("collision", sign, seat), doors, displays));
+    expect(result.ok && result.room.collision).toEqual([
+      { x: 10, y: 20, width: 30, height: 40, door: "archway" },
+      { x: 10, y: 20, width: 30, height: 40, piece: "bench" },
+    ]);
+  });
+
+  it("rejects an obstacle tied to a door that does not exist or to an unnamed piece", () => {
+    const sign = { ...bench, properties: [{ name: "door", type: "string", value: "hatch" }] };
+    const seat = { ...bench, properties: [{ name: "piece", type: "string", value: "" }] };
+    expect(loadRoom("study", layout(objects("collision", sign, seat), doors, displays))).toEqual({
+      ok: false,
+      errors: [
+        'Room Layout layer "collision" object #1 belongs to door "hatch", but there is no such door',
+        'Room Layout layer "collision" object #2 piece must use lowercase letters, digits and hyphens',
+      ],
+    });
+  });
+
   it("rejects an obstacle tied to a Display that does not exist", () => {
     const rope = { ...bench, properties: [{ name: "display", type: "string", value: "plint" }] };
     expect(loadRoom("study", layout(objects("collision", bench, rope), doors, displays))).toEqual({

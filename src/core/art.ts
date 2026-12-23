@@ -36,6 +36,7 @@ export interface RoomLayoutArt {
   balcony: ArtImage;
   pedestals: Record<string, PedestalArt>;
   founderStatue?: StatueArt;
+  pieces: Record<string, ArtImage>;
   barriers: Record<string, ArtImage>;
 }
 
@@ -54,6 +55,7 @@ export function checkArt(manifest: ArtManifest, rooms: MuseumRoom[], read: ReadA
     ...[...oneRoomPerLayout].flatMap((room) => [
       ...checkRoomArt(room, manifest),
       ...checkStatue(room, manifest),
+      ...checkPieces(room, manifest),
     ]),
   ];
 }
@@ -64,11 +66,13 @@ function layoutImages({
   balcony,
   pedestals,
   barriers,
+  pieces,
   founderStatue,
 }: RoomLayoutArt): ArtImage[] {
   const layers = Object.values(pedestals).flatMap((pedestal) => [pedestal.image, pedestal.shade]);
   const statue = founderStatue ? [founderStatue.image, founderStatue.shade] : [];
-  return [image, floorShade, balcony, ...layers, ...Object.values(barriers), ...statue];
+  const standing = [...Object.values(pieces), ...Object.values(barriers), ...statue];
+  return [image, floorShade, balcony, ...layers, ...standing];
 }
 
 function checkImage(image: ArtImage, read: ReadArt): string[] {
@@ -97,6 +101,19 @@ function checkRoomArt(room: MuseumRoom, { layouts }: ArtManifest): string[] {
         `Barriers found: ${Object.keys(barriers).join(", ") || "none"}`,
     );
   return [...undrawn, ...unbarred];
+}
+
+function checkPieces({ layout, collision }: MuseumRoom, { layouts }: ArtManifest): string[] {
+  if (!Object.hasOwn(layouts, layout)) return [];
+  const { pieces } = layouts[layout];
+  return collision
+    .flatMap(({ piece }) => piece ?? [])
+    .filter((name) => !Object.hasOwn(pieces, name))
+    .map(
+      (name) =>
+        `Piece "${name}" in Room Layout "${layout}" has no art, but every piece must have some. ` +
+        `Pieces found: ${Object.keys(pieces).join(", ") || "none"}`,
+    );
 }
 
 function checkStatue({ layout, plaques }: MuseumRoom, { layouts }: ArtManifest): string[] {

@@ -145,6 +145,7 @@ export async function openStation(
       drawList({
         displays,
         plaques: room.plaques,
+        collision: room.collision,
         ropedOff: ropedOffDoors(room, open),
         avatar,
         walkFrame: pose,
@@ -221,6 +222,7 @@ export async function openStation(
     drawList({
       displays,
       plaques: visit.room.plaques,
+      collision: visit.room.collision,
       ropedOff: ropedOffDoors(visit.room, open),
       avatar: visit.avatar,
       walkFrame: null,

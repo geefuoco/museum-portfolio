@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-22. An orchestrating session is working through the open GitHub issues with one agent and one PR per issue. Read the open PRs and issues for live progress.
+Updated 2026-12-23. Branch `gallery-polish`: the user approved the new floor bounds and the second redraw of the clock and windows. An orchestrating session is working through the open GitHub issues with one agent and one PR per issue. Read the open PRs and issues for live progress.
 
 **Where the issues stand**
 
@@ -33,7 +33,7 @@ The [current source](../references/lamplight/sprites/visitor-four.aseprite), [wa
 - Run node brain/tools/station.mjs with Node 24 to rebuild the lit gallery, the unlit floor strip and the foreground balcony in src/render/. The architecture, perspective floor, exhibits and lighting are in brain/tools/station/. Both sunlight passes share the pane geometry from src/core/sunlight.ts. The renderer projects the current pose into the unlit strip to cast a moving shadow.
 - Edit the layered source, save, then use `node brain/tools/walk.mjs` with Node 24 and Steam Aseprite to update src/render/walk.png and [the pose sheet](shots/station-walk.png).
 - Run `node brain/tools/aseprite/check.mjs` to check that the live PNG and proof match the Aseprite source. Run `node brain/tools/walk-review.mjs` with the dev server on port 5173 to record /tmp/museum-walk.webm. The [new recording](shots/visitor-four-gallery.webm) shows all four walks and diagonal travel.
-- `data/room-layouts/main-gallery.json` (Tiled format) holds the floor bounds, the door and the Displays in 640×360 coordinates. `src/core/room.ts` loads it and `src/core/walk.ts` moves the Avatar. Canvas output is 1280×720. The room uses integer scaling when at least 2× fits. Smaller displays fit the viewport. Reduced motion keeps the lighting, idle pose and foreground still. Exhibits use simplified collision bounds. Displays open Plaques. Working exits are deferred.
+- `data/room-layouts/main-gallery.json` (Tiled format) holds the floor bounds, the door and the Displays in 640×360 coordinates. `src/core/room.ts` loads it and `src/core/walk.ts` moves the Avatar. Canvas output is 1280×720. The room uses integer scaling when at least 2× fits. Smaller displays fit the viewport. Reduced motion keeps the lighting, idle pose and foreground still. Obstacles follow the furniture, and an obstacle's `piece` or `door` property lets the Avatar stand behind furniture or closes a roped-off door. Displays open Plaques. Working exits are deferred.
 - Verified on `main` with 273 unit tests, 48 browser tests, lint, typecheck and production build.
 
 ## Earlier (2026-12-15): user says the hand-drawn Avatar "isn't working"

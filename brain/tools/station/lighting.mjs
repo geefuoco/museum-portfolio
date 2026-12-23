@@ -90,6 +90,7 @@ export function decorate(paint, front = false) {
     if (front && reflection > 0.1) c = add(c, 0xffa331, reflection * 0.35);
     return c;
   });
+  return art;
 }
 export function stand(paint, feet) {
   for (const foot of feet) shadow(...foot);
@@ -131,9 +132,7 @@ export function atmosphere(displays) {
 export function focus() {
   const source = pixels.slice();
   region(0, 0, width, height, (x, y, c) => {
-    const far = clamp((115 - y) / 103);
-    const near = clamp((y - 288) / 78);
-    const blur = 0.54 * far + 0.9 * near;
+    const blur = 0.9 * clamp((y - 288) / 78);
     if (blur === 0) return c;
     let r = 0,
       g = 0,

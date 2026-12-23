@@ -4,11 +4,11 @@ test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 
 const stone = { x: 410, y: 296 };
 
-function pillarFoot(canvas: Locator) {
+function cueEdge(canvas: Locator) {
   return canvas.evaluate((el) => {
     const ctx = el instanceof HTMLCanvasElement && el.getContext("2d");
     if (!ctx) throw Error("Missing gallery");
-    return ctx.getImageData(320, 120, 180, 60).data.join();
+    return ctx.getImageData(362, 222, 10, 42).data.join();
   });
 }
 
@@ -17,21 +17,21 @@ test("the keyboard opens the Cornerstone, and nothing gives it away", async ({ p
   await page.goto("./");
   const canvas = page.locator("#museum");
   await expect(canvas).toHaveAttribute("data-ready", "true");
-  const before = await pillarFoot(canvas);
+  const before = await cueEdge(canvas);
   await canvas.hover({ position: stone });
   await expect(canvas).toHaveCSS("cursor", "auto");
 
   await page.keyboard.down("a");
-  await expect
-    .poll(async () => Number((await canvas.getAttribute("data-x")) ?? NaN))
-    .toBeLessThan(215);
+  await page.waitForFunction(
+    () => Number(document.querySelector<HTMLElement>("#museum")?.dataset.x) < 215,
+  );
   await page.keyboard.up("a");
   await page.keyboard.down("w");
-  await expect(canvas).toHaveAttribute("data-y", "172", { timeout: 10_000 });
+  await expect(canvas).toHaveAttribute("data-y", "158", { timeout: 10_000 });
   await page.keyboard.up("w");
   await expect(canvas).toHaveAttribute("data-moving", "false");
   await expect(canvas).toHaveAttribute("data-display", "");
-  expect((await pillarFoot(canvas)) === before).toBe(true);
+  expect((await cueEdge(canvas)) === before).toBe(true);
 
   await page.keyboard.press("e");
   const plaque = page.getByRole("dialog", { name: "Cornerstone" });

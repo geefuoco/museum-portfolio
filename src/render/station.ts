@@ -170,7 +170,7 @@ export async function roomPainter(
 ) {
   const art = layouts[layout];
   const occupied = displays.filter(isOccupied);
-  const [room, sheet, near, unlitFloor, statue, loaded, barred] = await Promise.all([
+  const [room, sheet, near, unlitFloor, statue, loaded, barred, standing] = await Promise.all([
     loadArt(art.image),
     loadArt(museumArt.avatar),
     loadArt(art.balcony),
@@ -178,8 +178,15 @@ export async function roomPainter(
     art.founderStatue && loadStatue(art.founderStatue),
     Promise.all(occupied.map((display) => loadDisplay(display, art.pedestals, siteRoot))),
     Promise.all(ropedOff.map((door) => loadBarrier(door, art.barriers))),
+    Promise.all(
+      Object.entries(art.pieces).map(
+        async ([name, image]) => [name, await loadArt(image)] as const,
+      ),
+    ),
   ]);
   const barriers = new Map(barred);
+  const pieces = new Map(standing);
+  const front = layer(640, 360);
   const shown = new Map(loaded.map((display, i) => [occupied[i].name, display]));
   const stage = layer(640, 360);
   const sprite = layer(112, 168);
@@ -256,6 +263,18 @@ export async function roomPainter(
     ctx.drawImage(sprite.canvas, position.x - 56, position.y - 152);
   }
 
+  function drawPiece(name: string, seconds: number, ctx: CanvasRenderingContext2D) {
+    const piece = pieces.get(name);
+    if (!piece) throw Error(`Piece "${name}" was not loaded`);
+    front.clearRect(0, 0, 640, 360);
+    front.drawImage(piece, 0, 0);
+    air(front, seconds);
+    front.globalCompositeOperation = "destination-in";
+    front.drawImage(piece, 0, 0);
+    front.globalCompositeOperation = "source-over";
+    ctx.drawImage(front.canvas, 0, 0, 1280, 720);
+  }
+
   function draw(drawing: Drawing, ctx: CanvasRenderingContext2D) {
     switch (drawing.kind) {
       case "room":
@@ -272,6 +291,8 @@ export async function roomPainter(
         return air(stage, drawing.seconds);
       case "avatar":
         return drawAvatar(drawing.pose, ctx);
+      case "piece":
+        return drawPiece(drawing.name, drawing.seconds, ctx);
       case "balcony":
         return ctx.drawImage(balcony.canvas, drawing.shift.x - 32, drawing.shift.y - 16, 1344, 744);
       case "cue":
