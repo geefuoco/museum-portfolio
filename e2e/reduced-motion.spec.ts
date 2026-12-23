@@ -43,6 +43,22 @@ function clickAndMeasurePlaque(target: Locator, at?: { clientX: number; clientY:
   }, at);
 }
 
+async function readMovingExhibit(page: Page) {
+  await page.goto("./exhibit/moving-exhibit/");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Read as a page" }).click();
+  const video = page.locator("body > main").getByLabel("Video of Moving Exhibit");
+  await video.scrollIntoViewIfNeeded();
+  return video;
+}
+
+async function expectFramesPlayed(video: Locator) {
+  await expect
+    .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+    .toBeGreaterThan(0);
+}
+
 test.describe("when the Visitor prefers reduced motion", () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -109,12 +125,7 @@ test.describe("when the Visitor asks for reduced motion while a video plays", ()
   test("the video on an Exhibit page stays paused after a visit to the Museum", async ({
     page,
   }) => {
-    await page.goto("./exhibit/moving-exhibit/");
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Read as a page" }).click();
-    const video = page.locator("body > main").getByLabel("Video of Moving Exhibit");
-    await video.scrollIntoViewIfNeeded();
+    const video = await readMovingExhibit(page);
     await expect(video).toHaveJSProperty("paused", false);
     await page.getByRole("button", { name: "See it in the Museum" }).click();
     await page.keyboard.press("Escape");
@@ -123,4 +134,33 @@ test.describe("when the Visitor asks for reduced motion while a video plays", ()
     await page.waitForTimeout(300);
     await expect(video).toHaveJSProperty("paused", true);
   });
+});
+
+test("a video still loading when the Museum opens plays on return to the Exhibit page", async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/loop.webm", async (route) => {
+    await released;
+    await route.continue();
+  });
+  const video = await readMovingExhibit(page);
+  await expect(video).toHaveAttribute("src", /loop\.webm$/);
+  await page.getByRole("button", { name: "See it in the Museum" }).click();
+  await page.keyboard.press("Escape");
+  release();
+  await page.getByRole("button", { name: "Read as a page" }).click();
+  await expectFramesPlayed(video);
+});
+
+test("a video the Visitor paused stays paused on return to the Exhibit page", async ({ page }) => {
+  const video = await readMovingExhibit(page);
+  await expectFramesPlayed(video);
+  await video.evaluate((el: HTMLVideoElement) => el.pause());
+  await page.getByRole("button", { name: "See it in the Museum" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Read as a page" }).click();
+  await page.waitForTimeout(300);
+  await expect(video).toHaveJSProperty("paused", true);
 });

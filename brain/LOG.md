@@ -159,3 +159,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-23 - The user approved the new bounds and rejected the first redraw of the clock and window. Drew both again (`clock.mjs`, `windows.mjs`) with a dark outline and flat shades: a brass rim, Roman numerals and tapered hands, and a sunset over hills behind solid bars. They are painted after the lighting passes, because grain, shafts and bloom had muddied them. `crisp.mjs` turns shapes into whole pixels. The user approved them.
 
 2026-12-23 - From the user's testing: dropped the chair's own obstacle and moved the desk's back edge from y 276 to 288, so the Avatar can stand behind both. Removed the bench's post caps: the top rail hid all but a one-pixel sliver of each.
+
+2026-12-23 - Fixed a video that stayed stopped on an Exhibit page when the Museum opened before it had started. Pausing cancels a pending autoplay, so `museum-over-page.ts` now also resumes videos that were about to play. It had failed `reduced-motion.spec.ts` at random and blocked a deploy.

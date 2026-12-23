@@ -4,6 +4,10 @@ import { openMuseum } from "./open-museum";
 import exhibitStyles from "./styles/exhibit.css?inline";
 import museumStyles from "./styles/museum.css?inline";
 
+function isPlayingOrWaitingToPlay({ paused, autoplay, played }: HTMLVideoElement) {
+  return !paused || (autoplay && played.length === 0);
+}
+
 export async function prepareMuseum() {
   const cover = document.createElement("div");
   const root = cover.attachShadow({ mode: "open" });
@@ -21,7 +25,7 @@ export async function prepareMuseum() {
   const heading = document.querySelector("h1");
   let returnTo: HTMLElement | null = heading;
   let scrolled = 0;
-  let playing: HTMLVideoElement[] = [];
+  let toResume: HTMLVideoElement[] = [];
 
   function offer() {
     document.body.prepend(enterButton);
@@ -30,7 +34,7 @@ export async function prepareMuseum() {
   function enter() {
     scrolled = scrollY;
     const videos = [...document.querySelectorAll("video")];
-    playing = videos.filter(({ paused }) => !paused);
+    toResume = videos.filter(isPlayingOrWaitingToPlay);
     for (const video of videos) video.pause();
     offer();
     for (const content of document.body.children) content.toggleAttribute("inert", true);
@@ -45,7 +49,7 @@ export async function prepareMuseum() {
     for (const content of document.body.children) content.toggleAttribute("inert", false);
     scrollTo(0, scrolled);
     returnTo?.focus({ preventScroll: true });
-    if (!reducedMotion.matches) for (const video of playing) void video.play();
+    if (!reducedMotion.matches) for (const video of toResume) video.play().catch(() => undefined);
   }
 
   if (heading) heading.tabIndex = -1;
