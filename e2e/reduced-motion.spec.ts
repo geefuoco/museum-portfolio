@@ -124,3 +124,26 @@ test.describe("when the Visitor asks for reduced motion while a video plays", ()
     await expect(video).toHaveJSProperty("paused", true);
   });
 });
+
+test("a video still loading when the Museum opens plays on return to the Exhibit page", async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/loop.webm", async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.goto("./exhibit/moving-exhibit/");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Read as a page" }).click();
+  const video = page.locator("body > main").getByLabel("Video of Moving Exhibit");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("src", /loop\.webm$/);
+  await page.getByRole("button", { name: "See it in the Museum" }).click();
+  await page.keyboard.press("Escape");
+  release();
+  await page.getByRole("button", { name: "Read as a page" }).click();
+  await expect(video).toHaveJSProperty("paused", false);
+});
