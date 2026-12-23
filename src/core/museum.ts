@@ -90,7 +90,7 @@ function checkDoors(room: MuseumRoom, rooms: MuseumRoom[]): string[] {
   return room.doors.flatMap(({ name, area, to }) => {
     if (!to) return [];
     const label = `Door "${name}" of Room "${room.id}"`;
-    const fixtures = room.collision.filter(({ door }) => !door);
+    const fixtures = room.collision.filter(({ door }) => door !== name);
     if (!doorstep(area, fixtures)) {
       return [`${label} cannot be walked into: no side of it meets open floor`];
     }

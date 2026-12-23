@@ -88,7 +88,7 @@ it("stands the Founder Statue behind the Avatar and its shadow", () => {
 });
 
 describe("furniture", () => {
-  const bench = { x: 80, y: 290, width: 110, height: 70, piece: "bench" };
+  const bench = { x: 80, y: 290, width: 110, height: 60, piece: "bench" };
   const wall = { x: 0, y: 0, width: 640, height: 300 };
   const drawn = (x: number, y: number) =>
     drawList(
@@ -99,14 +99,19 @@ describe("furniture", () => {
       }),
     );
 
-  it.each([240, 290])("covers an Avatar standing behind it at %d", (y) => {
-    const list = drawn(130, y);
+  it.each([
+    [130, 240],
+    [130, 290],
+    [200, 291],
+    [200, 349],
+  ])("covers an Avatar standing behind or beside it at %d, %d", (x, y) => {
+    const list = drawn(x, y);
     expect(list.map(({ kind }) => kind).slice(-3)).toEqual(["avatar", "piece", "balcony"]);
     expect(list).toContainEqual({ kind: "piece", name: "bench", seconds: 3 });
   });
 
-  it("stays behind an Avatar standing beside or in front of it", () => {
-    expect(drawn(200, 291).some(({ kind }) => kind === "piece")).toBe(false);
+  it("stays behind an Avatar standing at or before its front edge", () => {
+    expect(drawn(130, 350).some(({ kind }) => kind === "piece")).toBe(false);
   });
 });
 

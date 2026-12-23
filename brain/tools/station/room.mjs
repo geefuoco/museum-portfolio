@@ -1,10 +1,9 @@
-import { box, poly, path, line, dot, oval, bead, bevel, within } from "./pixels.mjs";
+import { box, poly, path, line, oval, bead, bevel, within } from "./pixels.mjs";
 import {
   midnight,
   bronze,
   gilt,
   shine,
-  ivory,
   grain,
   hash,
   tone,

@@ -66,7 +66,7 @@ export function drawList(world: World): Drawing[] {
 }
 
 function piecesInFront(feet: Point, collision: Obstacle[]): string[] {
-  return collision.flatMap(({ piece, y }) => (piece && feet.y <= y ? [piece] : []));
+  return collision.flatMap(({ piece, y, height }) => (piece && feet.y < y + height ? [piece] : []));
 }
 
 function balconyShift({ x, y }: Point): Point {

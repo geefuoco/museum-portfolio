@@ -28,7 +28,7 @@ A Room Layout whose `plaques` layer names the Founder Statue has a `founderStatu
 
 The statue's area for its Plaque and its obstacle are in the Room Layout. The obstacle covers only the floor under the plinth, so the Avatar can walk behind the statue. Move all three together.
 
-An obstacle in the Room Layout with a `piece` property names an entry under `pieces`. Each is a cut-out of the finished Room, on a transparent layer the size of the Room, without the shadow on the floor. It is drawn again over the Avatar while the Avatar's feet are at or above the obstacle's top edge. That edge is where the piece meets the floor at the back.
+An obstacle in the Room Layout with a `piece` property names an entry under `pieces`. Each is a cut-out of the finished Room, on a transparent layer the size of the Room, without the shadow on the floor. It is drawn again over the Avatar while the Avatar's feet are above the obstacle's bottom edge, which is where the piece meets the floor at the front.
 
 The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar left of the arch, around column 205 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
 
@@ -69,7 +69,7 @@ The sign to the Catalogue has no art yet. It adds its own manifest entry when it
 3. Run `npm run dev` and look at the Museum. The check covers the format and size, not how the art looks.
 4. Run `npm run e2e`. Its screenshots fail when the art has changed on purpose. Look at the new image, then refresh them with `npx playwright test --update-snapshots`.
 
-Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the barriers, the Founder Statue and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
+Some of these files are written by the drawing tools: `brain/tools/station.mjs` writes the Room, the pedestals, the barriers, the Founder Statue, the furniture pieces and the paintings, and `brain/tools/walk.mjs` writes the Avatar sheet. Running one overwrites a file replaced by hand.
 
 ## Add a Room
 

@@ -93,10 +93,11 @@ function windowAt(cx) {
     return leading(x, y) ?? pane(x, y, cx < 320 ? 1 : -1);
   });
 }
-const casements = [152, 487].map(windowAt);
-export function casement(hidden) {
+const centres = [152, 487];
+const casements = centres.map(windowAt);
+export function casement(hidden = () => false) {
   for (const paint of casements) paint(hidden);
-  for (const cx of [152, 487])
+  for (const cx of centres)
     crispTrim(
       cx - 54,
       123,
@@ -105,7 +106,7 @@ export function casement(hidden) {
       hidden,
     );
 }
-function crispTrim(left, top, w, colors, hidden = () => false) {
+function crispTrim(left, top, w, colors, hidden) {
   for (const [row, color] of colors.entries())
     for (let x = left; x < left + w; x++) if (!hidden(x, top + row)) dot(x, top + row, color);
 }
