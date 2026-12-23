@@ -68,3 +68,9 @@ Appended. Each entry: date, decision, why, who decided.
 - **The generated art is the final art.** The author will not draw replacements, so issue 26 is closed and the spec no longer plans for placeholders. New art still needs the user's approval and must be crisp. User decided.
 - **The Museum is the site's main address**, with a short introduction for touch devices and for browsers where it cannot open. User approved.
 - **Rooms are separate single screens joined by doors**, not one scrolling map. The side-by-side prototype was skipped. Issues 1, 9 and 10 are closed. User confirmed.
+
+## 2026-12-23
+
+- **The Avatar may walk wherever the floor is open.** The user outlined the bounds in red on a screenshot. Obstacles follow the furniture instead of one wide block, and furniture covers the Avatar behind it. User decided the bounds; walking behind the Founder Statue was read from the outline.
+- **No depth blur on the back wall.** It smeared the clock and window. The balcony and the lower foreground keep theirs. Orchestrator.
+- **The clock and windows are painted after the lighting**, in flat shades with a dark outline like the style reference. User approved the art.

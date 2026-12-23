@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { cutOffRooms, isUnderConstruction, openRooms, ropedOffDoors } from "./construction";
+import {
+  clearOpenDoors,
+  cutOffRooms,
+  isUnderConstruction,
+  openRooms,
+  ropedOffDoors,
+} from "./construction";
 import type { Exhibit } from "./exhibit";
 import type { Door, MuseumRoom } from "./museum";
 import { resolveDisplays } from "./placement";
@@ -87,6 +93,13 @@ describe("the doors of a Room", () => {
     const shut = room("shut", [], { name: "back", area: backDoor, to: null });
     expect(ropedOffDoors(shut, [shut])).toEqual([]);
   });
+});
+
+it("leaves a barrier in the way only at a door that is roped off", () => {
+  const sign = { x: 280, y: 0, width: 80, height: 120, door: "back" };
+  const roped = { ...lobby, collision: [backWall, sign] };
+  expect(clearOpenDoors(roped, ["back"]).collision).toEqual([backWall, sign]);
+  expect(clearOpenDoors(roped, []).collision).toEqual([backWall]);
 });
 
 describe("the Avatar at a door", () => {

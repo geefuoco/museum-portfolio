@@ -33,7 +33,7 @@ test("the arch to a Room Under Construction is roped off and stops the Avatar", 
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
   await page.keyboard.down("w");
-  await expect(canvas).toHaveAttribute("data-y", "172", { timeout: 10_000 });
+  await expect(canvas).toHaveAttribute("data-y", "171", { timeout: 10_000 });
   await page.waitForTimeout(500);
   await expect(canvas).toHaveAttribute("data-room", "main-gallery");
   await expect(canvas).toHaveAttribute("data-x", "320");

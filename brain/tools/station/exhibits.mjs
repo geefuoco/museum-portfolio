@@ -2,7 +2,7 @@ import { box, line, poly, bevel, dot } from "./pixels.mjs";
 import { lifeFixture, lifeGlow } from "./life-fixture.mjs";
 import { rope, stanchion } from "./ropes.mjs";
 import { tutorFixture, tutorGlow } from "./tutor-fixture.mjs";
-import { trim, midnight, gilt, bronze, shine, facet, ivory } from "./materials.mjs";
+import { trim, midnight, gilt, bronze, shine, rose, ivory } from "./materials.mjs";
 function podium(cx) {
   const s = cx < 320 ? 1 : -1;
   const side = cx + s * 47;
@@ -21,7 +21,7 @@ function podium(cx) {
     for (const dx of [16, 25]) {
       box(cx + i * dx, 172, 1, 20, bronze);
     }
-    facet(cx + i * 21, 180, 6, 2, 4);
+    rose(cx + i * 21, 181, 6, 3, 2);
   }
   trim(cx - 48, 161, 97, [gilt, 0x382530, shine, bronze, 0x442f2c, midnight, midnight]);
   trim(cx - 46, 194, 93, [gilt, bronze, midnight, 0x583b2d, 0x422827, midnight]);

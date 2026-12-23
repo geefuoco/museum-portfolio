@@ -11,6 +11,8 @@ export interface PlaqueArea extends NamedArea {
 
 export interface Obstacle extends Rect {
   display?: string;
+  door?: string;
+  piece?: string;
 }
 
 export interface Room {
@@ -32,7 +34,7 @@ export function loadRoom(id: string, input: unknown): RoomResult {
   const doors = readNamedLayer(input.layers, "doors", errors);
   const displays = readNamedLayer(input.layers, "displays", errors);
   const plaques = readPlaques(input.layers, errors);
-  const collision = obstacles.map((obstacle) => readObstacle(obstacle, displays, errors));
+  const collision = obstacles.map((obstacle) => readObstacle(obstacle, doors, displays, errors));
   const room = { id, collision, doors, displays, plaques };
   return errors.length > 0 ? { ok: false, errors } : { ok: true, room };
 }
@@ -69,21 +71,29 @@ function readLayer(layers: unknown[], name: string, errors: string[]) {
 
 function readObstacle(
   { position, area, properties }: ReturnType<typeof readLayer>[number],
+  doors: NamedArea[],
   displays: NamedArea[],
   errors: string[],
 ): Obstacle {
-  const property = Array.isArray(properties)
-    ? properties.filter(isObject).find(({ name }) => name === "display")
-    : undefined;
-  if (!property) return area;
-  const display = displays.find(({ name }) => name === property.value);
-  if (!display) {
-    errors.push(
-      `Room Layout layer "collision" object #${position} belongs to Display ${JSON.stringify(property.value)}, but there is no such Display`,
-    );
-    return area;
+  const label = `Room Layout layer "collision" object #${position}`;
+  const obstacle: Obstacle = { ...area };
+  const owners = { door: doors, display: displays };
+  for (const { name: key, value } of Array.isArray(properties) ? properties.filter(isObject) : []) {
+    if (key === "piece") {
+      if (isSlug(value)) obstacle.piece = value;
+      else errors.push(`${label} piece must use lowercase letters, digits and hyphens`);
+    }
+    if (key !== "door" && key !== "display") continue;
+    const owner = owners[key].find(({ name }) => name === value);
+    if (owner) obstacle[key] = owner.name;
+    else {
+      const kind = key === "door" ? "door" : "Display";
+      errors.push(
+        `${label} belongs to ${kind} ${JSON.stringify(value)}, but there is no such ${kind}`,
+      );
+    }
   }
-  return { ...area, display: display.name };
+  return obstacle;
 }
 
 function readPlaques(layers: unknown[], errors: string[]): PlaqueArea[] {

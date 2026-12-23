@@ -16,6 +16,13 @@ export function ropedOffDoors({ doors }: MuseumRoom, open: MuseumRoom[]): string
     .map(({ name }) => name);
 }
 
+export function clearOpenDoors(room: MuseumRoom, ropedOff: string[]): MuseumRoom {
+  return {
+    ...room,
+    collision: room.collision.filter(({ door }) => !door || ropedOff.includes(door)),
+  };
+}
+
 export function cutOffRooms(rooms: MuseumRoom[], everyDisplay: ResolvedDisplay[]): string[] {
   const [start] = rooms;
   const reached = roomsReachedFrom(start.id, openRooms(rooms, everyDisplay));

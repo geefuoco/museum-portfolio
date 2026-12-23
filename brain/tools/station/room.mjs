@@ -10,10 +10,11 @@ import {
   tone,
   region,
   halo,
-  facet,
+  rose,
   trim,
   sconce,
 } from "./materials.mjs";
+import { clock } from "./clock.mjs";
 import { floor } from "./pavement.mjs";
 import { windows } from "./windows.mjs";
 
@@ -138,58 +139,6 @@ function passage() {
   }
   halo(320, 110, 42, 55, 0xffa449, 0.45);
 }
-function clock() {
-  const x = 320,
-    y = 30;
-  for (const dir of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-      const x1 = x + dir * (28 + i * 5);
-      box(x1 - 2, y - 20, 5, 43 - i * 5, walnut);
-      box(x1 - 1, y - 19, 2, 41 - i * 5, bronze);
-      box(x1 - 1, y - 19, 1, 38 - i * 5, gilt);
-    }
-  }
-  for (const [r, c] of [
-    [31, midnight],
-    [29, bronze],
-    [28, shine],
-    [27, bronze],
-    [26, dusk],
-    [24, 0x423437],
-    [23, gilt],
-    [22, 0x1a1823],
-    [20, 0xcd8543],
-    [19, 0xffd487],
-    [16, 0xffe5a4],
-    [11, 0xedb967],
-    [10, 0xffdc89],
-  ])
-    oval(x, y, r, r, c);
-  for (let i = 0; i < 60; i++) {
-    const t = (i * Math.PI) / 30;
-    const p = (r) => [x + Math.round(Math.cos(t) * r), y + Math.round(Math.sin(t) * r)];
-    dot(...p(18), bronze);
-    if (i % 5) continue;
-    oval(...p(25), 1, 1, shine);
-    line(...p(14), ...p(17), walnut, i % 15 ? 1 : 2);
-  }
-  facet(x, y, 10, 2, 8, 0xffefa8, 0xeab45c);
-  for (const [u, v] of [
-    [328, 21],
-    [310, 24],
-  ]) {
-    line(x, y, u, v, midnight, 2);
-    oval(u, v, 1, 1, midnight);
-  }
-  oval(x, y, 3, 3, midnight);
-  oval(x, y, 1, 1, shine);
-  path([293, 24, 295, 18, 299, 12, 304, 8], ivory);
-  for (const dir of [-1, 1]) {
-    const xx = 320 + dir * 42;
-    for (const h of [0, 6, 12]) line(xx, h, 320 + dir * 30, h + 20, bronze, 2);
-    facet(xx, 34, 6, 2, 4);
-  }
-}
 function bookcase(x) {
   box(x, 0, 49, 149, midnight);
   for (let y = -4; y < 139; y += 23) {
@@ -221,7 +170,7 @@ function banner(x) {
   for (const i of [-15, -13, 13, 15]) box(x + i, 0, 1, 41, bronze);
   oval(x, 24, 9, 9, gilt);
   oval(x, 24, 8, 8, 0x163347);
-  facet(x, 24, 14, 3, 8, shine, gilt);
+  rose(x, 24, 12, 4, 5, shine, bronze);
   line(x, 59, x, 63, gilt);
   oval(x, 64, 1, 2, shine);
 }

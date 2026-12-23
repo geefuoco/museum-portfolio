@@ -8,8 +8,10 @@ import {
 } from "../../src/core/painting.ts";
 import { balcony } from "./station/balcony.mjs";
 import { barrier, barrierFeet } from "./station/barrier.mjs";
-import { furniture } from "./station/furniture.mjs";
+import { furniture, pieces } from "./station/furniture.mjs";
 import { exhibits, pedestals } from "./station/exhibits.mjs";
+import { clock } from "./station/clock.mjs";
+import { casement } from "./station/windows.mjs";
 import { cornerstone } from "./station/cornerstone.mjs";
 import { founderStatue } from "./station/founder-statue.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
@@ -20,11 +22,17 @@ const FAINT = 8;
 function gallery(daylight, displays) {
   room();
   backdrop(daylight, displays);
-  decorate(() => exhibits(displays));
+  const shown = decorate(() => exhibits(displays));
   decorate(furniture, true);
   atmosphere(displays);
   focus();
   bloom();
+  const hidden = (x, y) => {
+    const i = y * width + x;
+    return shown[i] || shown[i - 1] || shown[i + 1] || shown[i - width] || shown[i + width];
+  };
+  clock(hidden);
+  casement(hidden);
   cornerstone();
   return pixels.slice();
 }
@@ -40,6 +48,7 @@ function saveLayer(file, swatches, w, h) {
   });
   writeRgbaPng(file, w, h, data);
 }
+const cutout = (lit, mask) => Array.from(lit, (color, i) => (mask[i] ? color : null));
 const floorStrip = (swatches) => swatches.subarray(width * 160, width * 240);
 const changes = (from, to) => Array.from(to, (color, i) => (color === from[i] ? null : color));
 function near(marked, i, reach) {
@@ -64,6 +73,7 @@ function lightAdded(from, to) {
 function lightLost(from, to) {
   return Math.max(...[16, 8, 0].map((bits) => ((from >> bits) & 255) - ((to >> bits) & 255)));
 }
+const isRounding = (light) => [16, 8, 0].every((bits) => ((light >> bits) & 255) <= 1);
 function layers(cx, piece) {
   const pedestal = gallery(true, [{ cx }]);
   const still = gallery(true, [{ cx, piece, frame: 0 }]);
@@ -96,7 +106,7 @@ function layers(cx, piece) {
     frames.forEach((frame, cell) => {
       if (covers(frame, i) || lightAdded(color, frame.lit[i]) !== light[i]) put(cell, frame.lit[i]);
     });
-    if (light[i]) put(PAINTING_FRAMES, light[i]);
+    if (light[i] && (inside || !isRounding(light[i]))) put(PAINTING_FRAMES, light[i]);
   });
   return { pedestal, sheet };
 }
@@ -124,3 +134,10 @@ const statue = founderStatue(empty, floorStrip(shade));
 const marble = "src/render/founder-statue/marble-book";
 saveLayer(marble + ".png", changes(empty, statue.lit), width, height);
 saveLayer(marble + "-shade.png", changes(floorStrip(shade), statue.unlit), width, 80);
+mkdirSync("src/render/pieces", { recursive: true });
+for (const [name, paint] of Object.entries(pieces)) {
+  pixels.fill(0);
+  paint();
+  saveLayer("src/render/pieces/" + name + ".png", cutout(empty, pixels), width, height);
+}
+saveLayer("src/render/pieces/founder-statue.png", cutout(statue.lit, statue.body), width, height);

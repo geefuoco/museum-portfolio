@@ -66,6 +66,16 @@ describe("loadMuseum", () => {
     expect(errorsOf({ id: "hall", layout: "gallery" })).toEqual([]);
   });
 
+  it("accepts a door closed only by its own barrier", () => {
+    const sign = {
+      ...{ name: "sign", x: 280, y: 0, width: 80, height: 120 },
+      properties: [{ name: "door", type: "string", value: "north" }],
+    };
+    const [, ...others] = gallery.layers;
+    const roped = { ...gallery, layers: [layer("collision", wall, sign), ...others] };
+    expect(loadMuseum([hall, annex], { gallery: roped }).ok).toBe(true);
+  });
+
   it.each([null, {}, []])("rejects %j, which lists no Rooms", (input) => {
     expect(loadMuseum(input, layouts)).toEqual({
       ok: false,

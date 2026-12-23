@@ -50,6 +50,15 @@ export const museumArt = {
           ...floor,
         },
       },
+      pieces: {
+        bench: { file: new URL("./pieces/bench.png", import.meta.url), ...screen },
+        fern: { file: new URL("./pieces/fern.png", import.meta.url), ...screen },
+        desk: { file: new URL("./pieces/desk.png", import.meta.url), ...screen },
+        "founder-statue": {
+          file: new URL("./pieces/founder-statue.png", import.meta.url),
+          ...screen,
+        },
+      },
       barriers: {
         "back-arch": { file: new URL("./barriers/back-arch.png", import.meta.url), ...screen },
       },

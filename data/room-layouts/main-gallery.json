@@ -11,7 +11,7 @@
   "tilewidth": 40,
   "tileheight": 40,
   "nextlayerid": 5,
-  "nextobjectid": 15,
+  "nextobjectid": 18,
   "tilesets": [],
   "layers": [
     {
@@ -31,7 +31,7 @@
           "x": 0,
           "y": 0,
           "width": 640,
-          "height": 172,
+          "height": 158,
           "rotation": 0,
           "visible": true
         },
@@ -41,7 +41,7 @@
           "type": "",
           "x": 0,
           "y": 0,
-          "width": 34,
+          "width": 16,
           "height": 360,
           "rotation": 0,
           "visible": true
@@ -50,9 +50,9 @@
           "id": 3,
           "name": "east-wall",
           "type": "",
-          "x": 606,
+          "x": 624,
           "y": 0,
-          "width": 34,
+          "width": 16,
           "height": 360,
           "rotation": 0,
           "visible": true
@@ -74,56 +74,136 @@
           "type": "",
           "x": 0,
           "y": 0,
-          "width": 150,
-          "height": 219,
+          "width": 142,
+          "height": 214,
           "rotation": 0,
           "visible": true,
-          "properties": [{ "name": "display", "type": "string", "value": "west-pedestal" }]
+          "properties": [
+            {
+              "name": "display",
+              "type": "string",
+              "value": "west-pedestal"
+            }
+          ]
         },
         {
           "id": 6,
           "name": "east-ropes",
           "type": "",
-          "x": 490,
+          "x": 498,
           "y": 0,
-          "width": 150,
-          "height": 219,
+          "width": 142,
+          "height": 214,
           "rotation": 0,
           "visible": true,
-          "properties": [{ "name": "display", "type": "string", "value": "east-pedestal" }]
+          "properties": [
+            {
+              "name": "display",
+              "type": "string",
+              "value": "east-pedestal"
+            }
+          ]
         },
         {
           "id": 7,
-          "name": "bench-and-fern",
+          "name": "bench",
           "type": "",
-          "x": 0,
-          "y": 244,
-          "width": 195,
-          "height": 116,
+          "x": 82,
+          "y": 293,
+          "width": 108,
+          "height": 67,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "piece",
+              "type": "string",
+              "value": "bench"
+            }
+          ]
         },
         {
           "id": 8,
           "name": "desk",
           "type": "",
-          "x": 485,
-          "y": 244,
-          "width": 155,
-          "height": 116,
+          "x": 496,
+          "y": 276,
+          "width": 144,
+          "height": 84,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "piece",
+              "type": "string",
+              "value": "desk"
+            }
+          ]
         },
         {
           "id": 13,
           "name": "founder-statue",
           "type": "",
-          "x": 394,
-          "y": 0,
-          "width": 72,
-          "height": 212,
+          "x": 404,
+          "y": 200,
+          "width": 52,
+          "height": 12,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "piece",
+              "type": "string",
+              "value": "founder-statue"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "fern",
+          "type": "",
+          "x": 26,
+          "y": 297,
+          "width": 56,
+          "height": 63,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "piece",
+              "type": "string",
+              "value": "fern"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "chair",
+          "type": "",
+          "x": 519,
+          "y": 256,
+          "width": 49,
+          "height": 104,
           "rotation": 0,
           "visible": true
+        },
+        {
+          "id": 17,
+          "name": "back-arch-barrier",
+          "type": "",
+          "x": 260,
+          "y": 0,
+          "width": 120,
+          "height": 171,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "door",
+              "type": "string",
+              "value": "back-arch"
+            }
+          ]
         }
       ]
     },
@@ -144,7 +224,7 @@
           "x": 296,
           "y": 90,
           "width": 48,
-          "height": 82,
+          "height": 68,
           "rotation": 0,
           "visible": true
         }

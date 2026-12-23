@@ -255,10 +255,15 @@ function desk() {
   book();
   lamp();
 }
+export const pieces = {
+  bench() {
+    seat();
+    bench();
+    folios(145, 296);
+  },
+  fern,
+  desk,
+};
 export function furniture() {
-  seat();
-  bench();
-  folios(145, 296);
-  fern();
-  desk();
+  for (const paint of Object.values(pieces)) paint();
 }

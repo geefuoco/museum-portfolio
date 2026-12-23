@@ -45,7 +45,7 @@ test("the Avatar walks through the arch into the other Room and back", async ({ 
   await page.waitForTimeout(600);
   await expect(canvas).toHaveAttribute("data-room", "annex");
   await expect(canvas).toHaveAttribute("data-x", "320");
-  await expect(canvas).toHaveAttribute("data-y", "180");
+  await expect(canvas).toHaveAttribute("data-y", "166");
   await page.keyboard.up("w");
   await expect(canvas).toHaveAttribute("data-moving", "false");
 
@@ -73,7 +73,7 @@ test("each Room shows its own Exhibits and clears its own empty Displays", async
   await expect(page.getByRole("dialog", { name: "Annex Exhibit" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.down("a");
-  await expect(canvas).toHaveAttribute("data-x", "34", { timeout: 10_000 });
+  await expect(canvas).toHaveAttribute("data-x", "16", { timeout: 10_000 });
   await expect(canvas).toHaveAttribute("data-display", "");
 });
 

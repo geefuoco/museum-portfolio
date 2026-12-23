@@ -221,17 +221,25 @@ function placed(room, unlit) {
   const middle = Math.round(left + (from + to) / 2);
   shadow(middle, top + base - 4, (to - from + 19) >> 1, 9, 0.91);
   shadow(middle, top + base - 2, (to - from + 9) >> 1, 5, 0.95);
+  stamp(cells);
+  return pixels.slice();
+}
+
+function stamp(cells) {
   cells.forEach((color, i) => {
     if (color !== null)
       pixels[(top + Math.floor(i / columns)) * width + left + (i % columns)] = color;
   });
-  return pixels.slice();
 }
 
 export function founderStatue(room, unlit) {
   const dark = room.slice();
   dark.set(unlit, floorTop * width);
+  pixels.fill(0);
+  stamp(sculpt());
+  const body = pixels.slice();
   return {
+    body,
     lit: placed(room, unlit),
     unlit: placed(dark, unlit).subarray(floorTop * width, floorEnd * width),
   };

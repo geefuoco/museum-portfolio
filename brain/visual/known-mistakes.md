@@ -11,6 +11,10 @@ For what good looks like, use `src/render/walk.png` (visitor), `src/render/stati
 - **Swapping the character.** Do not bring back the blue hoodie, blue coat, courier or short, big-headed designs. The visitor is the taller guy in the ochre jacket.
 - **A diagonal streak in the left-facing hair.** Extra strokes painted a hair parting over the mirrored head and read as stray pixels. Keep hair in connected clumps, and compare the left and right heads side by side.
 - **Lone pixels in the hair.** One dark pixel touching no other dark pixel looks like an error. Fill it with the colour around it.
+- **A vertical seam down the trouser leg.** A dark line through the middle of the side-view leg split it in two. Shade under the hand and at the knee with short folds instead.
+- **Lopsided stars and tangled ornament.** Stars built from rotated triangles came out uneven at small sizes, and the blur then smeared them. Draw small ornament pixel by pixel with exact symmetry, and do not blur the wall.
+- **Bare geometry in place of ornament.** The first tidy clock had square blocks, thin hands and hanging bars, and the window had a small flat star. Being symmetric did not make them good. Give metal light and dark sides, use real numerals, and compare with the style reference.
+- **Lighting over fine detail.** Grain mottled the clock dial, and shafts and bloom turned the glass green and washed out the bars. Paint such pieces after the lighting.
 - **Stray ink on the face.** A second dark row under the jaw read as a mark on the chin.
 
 ## Movement
