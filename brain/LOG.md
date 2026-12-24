@@ -167,3 +167,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-23 - The user approved the wooden gallery and asked for a balcony that does not move. Removed its shift from the draw list and cut `balcony.png` to the size of the Room.
 
 2026-12-23 - PR 72 merged and deployed. On `wooden-catalogue`, restyled the Catalogue. `node brain/tools/guidebook.mjs` writes its medallion, carved band and boards as SVGs from the gallery's own shades and shapes.
+
+2026-12-23 - The user rejected the oak leaves on the medallion and banners. Redrew them with four prototypes to choose from; they chose D. The share image is refreshed.

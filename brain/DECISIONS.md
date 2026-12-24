@@ -78,3 +78,4 @@ Appended. Each entry: date, decision, why, who decided.
 - **The balcony is crisp.** This replaces the 2026-12-22 decision to keep it soft, because the new reference shows it in focus. The lower foreground is no longer blurred either. The user approved it.
 - **The balcony stands still.** It no longer shifts as the Avatar walks. User decided.
 - **The Catalogue matches the wooden gallery.** Timber replaces midnight in `tokens.css`, which also colours the Plaques. An oak-and-acorn medallion replaces the compass and the gallery's carved frieze replaces the star band. This updates the 2026-12-22 guidebook entry. User asked for the restyle; the result awaits their approval.
+- **Oak leaves are drawn from the leaf's anatomy**, in `brain/tools/station/oak.mjs`: rounded lobes, deep notches and veins. The user rejected the first leaves and chose design D of four: two fanned leaves behind one acorn on the medallion, and one upright leaf over an acorn on the banners.

@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { acorn, leaf, leafRim, stamp } from "./station/banner.mjs";
+import { acorn, leaf } from "./station/oak.mjs";
 import { box, dot, pixels, width } from "./station/pixels.mjs";
 import { bark, frieze, moulding, timber } from "./station/timber.mjs";
 
@@ -37,32 +37,11 @@ function disc(x, y) {
   if (r > 23.8) return bark;
   return Math.hypot(x - 1.4, y - 1.8) > 23 ? shaded : plaster;
 }
-function eachLeafPixel(action) {
-  const before = pixels.slice();
-  const isLeaf = (i) => before[i] !== plaster && before[i] !== shaded;
-  for (let y = centre - 20; y <= centre + 20; y++)
-    for (let x = centre - 20; x <= centre + 20; x++) {
-      const i = y * width + x;
-      if (Math.hypot(x - centre, y - centre) > 21 || !isLeaf(i)) continue;
-      action(i, [i - 1, i + 1, i - width, i + width].filter(isLeaf).length);
-    }
-}
-function tidyLeaves() {
-  eachLeafPixel((i, touching) => {
-    if (touching < 2) pixels[i] = plaster;
-  });
-  eachLeafPixel((i, touching) => {
-    if (touching < 4) pixels[i] = leafRim;
-  });
-}
 for (let y = -centre; y <= centre; y++)
   for (let x = -centre; x <= centre; x++) dot(centre + x, centre + y, disc(x, y));
-leaf(centre + 1, 34, 0.8, 20, 7, 3);
-leaf(centre - 1, 34, -0.72, 23, 7.6, 3);
-tidyLeaves();
-box(centre, 32, 1, 5, 0x4a2a17);
-stamp(centre + 1, 35, acorn);
-stamp(centre - 11, 37, acorn);
+leaf(centre + 3, centre + 12, 0.46, 28, false);
+leaf(centre - 3, centre + 12, -0.46, 28, false);
+acorn(centre, centre + 9, 5);
 save("acorn-medallion", 63, 63);
 
 moulding(0, 0, 16, [-1, 5, 3]);
