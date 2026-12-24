@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-23. **In review · Wooden gallery**, branch `wooden-museum`: the marble room is redrawn in timber and plaster from `references/GALLERY-REF.webp`. The user has not approved the art yet. The Catalogue still has its compass and floor band from the old marble floor.
+Updated 2026-12-23. **In review · Wooden gallery**, branch `wooden-museum`: the marble room is redrawn in timber and plaster from `references/GALLERY-REF.webp`. The user approved the art, and the balcony no longer moves. The Catalogue still has its compass and floor band from the old marble floor.
 
 Before that: The user approved the new floor bounds and the redrawn clock and windows, and both are live. An orchestrating session is working through the open GitHub issues with one agent and one PR per issue. Read the open PRs and issues for live progress.
 

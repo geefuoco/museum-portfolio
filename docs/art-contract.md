@@ -6,7 +6,6 @@ What each image of the Museum must be, so its art can be changed by replacing fi
 
 - A PNG of exactly the size the manifest gives. No scaling, padding or cropping happens on load.
 - **Crisp:** whole pixels on one grid, no soft or half-transparent edges, no stray pixels. Draw at the native size and never resize a finished image. The Museum enlarges its art by whole numbers, so a soft edge shows as a blurred block.
-- The balcony is 672×372, larger than the Room by 16 columns on each side, 8 rows above and 4 below. The extra leaves room for it to shift as the Avatar walks.
 
 ## Files of a Room Layout
 

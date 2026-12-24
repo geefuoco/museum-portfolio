@@ -294,7 +294,7 @@ export async function roomPainter(
       case "piece":
         return drawPiece(drawing.name, drawing.seconds, ctx);
       case "balcony":
-        return ctx.drawImage(near, drawing.shift.x - 32, drawing.shift.y - 16, 1344, 744);
+        return ctx.drawImage(near, 0, 0, 1280, 720);
       case "cue":
         return drawCue(ctx, drawing.area);
     }

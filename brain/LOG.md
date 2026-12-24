@@ -163,3 +163,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-23 - Fixed a video that stayed stopped on an Exhibit page when the Museum opened before it had started. Pausing cancels a pending autoplay, so `museum-over-page.ts` now also resumes videos that were about to play. It had failed `reduced-motion.spec.ts` at random and blocked a deploy.
 
 2026-12-23 - On `wooden-museum`, redrew the gallery from the user's new reference. `timber.mjs` holds the wood shades, grain, mouldings and carving, and `banner.mjs` the acorn banner. `room.mjs`, `pavement.mjs`, `balcony.mjs` and the pedestals in `exhibits.mjs` were rewritten. The lighting pass lost its navy tint, noise and foreground blur. Positions, obstacles and Displays did not move. Also removed two small stars from the Founder Statue's book. Refreshed the share image and the Catalogue's entrance picture, a lossless crop of `station-gallery.png` at 160, 26.
+
+2026-12-23 - The user approved the wooden gallery and asked for a balcony that does not move. Removed its shift from the draw list and cut `balcony.png` to the size of the Room.

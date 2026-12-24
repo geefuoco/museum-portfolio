@@ -1,13 +1,13 @@
-import { bead, box, dot, oval, pixels, width } from "./pixels.mjs";
+import { bead, box, dot, oval, pixels, width, height } from "./pixels.mjs";
 import { tone } from "./materials.mjs";
 import { bark, moulding, plank, sunk, timber } from "./timber.mjs";
 import { writeRgbaPng } from "../png.mjs";
 
-const BALCONY = { width: 672, height: 372 };
 const wing = 260,
-  raised = 100;
-const railTop = 341 - raised,
-  floor = BALCONY.height - raised;
+  overhang = 16,
+  raised = 92;
+const railTop = 333 - raised,
+  floor = height + 4 - raised;
 function ball(cx, cy, r) {
   oval(cx, cy, r, r, bark);
   for (let y = -r; y <= r; y++)
@@ -115,25 +115,21 @@ function side(s) {
   const rail = s === 1 ? 0 : at(243);
   moulding(rail, railTop, 244, [-1, 6, 5, 4, 3, 3, 3, 2, 1, 1, -1]);
   plank(rail, railTop + 4, 244, 3, 3, false);
-  newel(at(131), 334 - raised);
-  newel(at(243), 325 - raised);
+  newel(at(131), 326 - raised);
+  newel(at(243), 317 - raised);
   fern(s);
   return pixels.slice();
 }
 export function balcony() {
-  const bytes = Buffer.alloc(BALCONY.width * BALCONY.height * 4);
+  const bytes = Buffer.alloc(width * height * 4);
   for (const s of [1, -1]) {
     const art = side(s);
-    const left = s === 1 ? 0 : BALCONY.width - wing;
-    for (let y = 0; y < floor; y++)
-      for (let x = 0; x < wing; x++) {
-        const color = art[y * width + x];
-        if (color)
-          bytes.writeUInt32BE(
-            ((color << 8) | 255) >>> 0,
-            ((y + raised) * BALCONY.width + left + x) * 4,
-          );
+    const left = s === 1 ? -overhang : width + overhang - wing;
+    for (let y = raised; y < height; y++)
+      for (let x = Math.max(0, left); x < Math.min(width, left + wing); x++) {
+        const color = art[(y - raised) * width + x - left];
+        if (color) bytes.writeUInt32BE(((color << 8) | 255) >>> 0, (y * width + x) * 4);
       }
   }
-  writeRgbaPng("src/render/balcony.png", BALCONY.width, BALCONY.height, bytes);
+  writeRgbaPng("src/render/balcony.png", width, height, bytes);
 }

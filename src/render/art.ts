@@ -19,7 +19,7 @@ export const museumArt = {
     "main-gallery": {
       image: { file: new URL("./station-gallery.png", import.meta.url), ...screen },
       floorShade: { file: new URL("./station-shade.png", import.meta.url), ...floor },
-      balcony: { file: new URL("./balcony.png", import.meta.url), width: 672, height: 372 },
+      balcony: { file: new URL("./balcony.png", import.meta.url), ...screen },
       pedestals: {
         "west-pedestal": {
           image: { file: new URL("./pedestals/west-pedestal.png", import.meta.url), ...screen },
