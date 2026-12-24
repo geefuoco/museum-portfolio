@@ -1,3 +1,5 @@
+import { isNonBlankText, isObject, isSlug } from "./validation";
+
 export interface Exhibit {
   id: string;
   title: string;
@@ -127,10 +129,6 @@ function checkAsset(
   return [];
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function isDisplayAddress(value: unknown): boolean {
   return isObject(value) && isNonBlankText(value.room) && isNonBlankText(value.name);
 }
@@ -150,12 +148,4 @@ function isTechList(value: unknown): value is string[] {
 
 function isHttpsUrl(value: unknown): value is string {
   return typeof value === "string" && /^https:\/\/[^\s/]+\S*$/.test(value);
-}
-
-function isSlug(value: unknown): value is string {
-  return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-}
-
-function isNonBlankText(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
 }

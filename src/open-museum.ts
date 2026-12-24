@@ -8,7 +8,6 @@ export async function openMuseum(root: ParentNode, siteRoot: string) {
   const hint = root.querySelector<HTMLElement>(".walk-hint");
   if (!canvas || !dialog || !hint)
     throw Error("The Museum needs a canvas, a Plaque and a walking hint");
-  canvas.classList.add("station");
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "application");
   canvas.setAttribute(

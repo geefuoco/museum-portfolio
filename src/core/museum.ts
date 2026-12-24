@@ -1,4 +1,5 @@
-import { isObject, isSlug, loadRoom, type NamedArea, type Room } from "./room";
+import { loadRoom, type NamedArea, type Room } from "./room";
+import { isObject, isSlug } from "./validation";
 import { doorstep } from "./visit";
 
 export interface DoorAddress {
