@@ -169,3 +169,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-23 - PR 72 merged and deployed. On `wooden-catalogue`, restyled the Catalogue. `node brain/tools/guidebook.mjs` writes its medallion, carved band and boards as SVGs from the gallery's own shades and shapes.
 
 2026-12-23 - The user rejected the oak leaves on the medallion and banners. Redrew them with four prototypes to choose from; they chose D. The share image is refreshed.
+
+2026-12-23 - From the user's screenshots: plain arch, no brackets or narrow posts, slimmer window frames, and outlines kept for the things that matter.

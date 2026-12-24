@@ -2,7 +2,7 @@ import { crisp } from "./crisp.mjs";
 import { dot } from "./pixels.mjs";
 const cx = 320,
   cy = 31;
-const ink = 0x24110b,
+const ink = 0x4b2b19,
   hand = 0x2c1820,
   numeral = 0x4a2a22,
   cream = 0xe3d0a2,

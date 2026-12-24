@@ -2,6 +2,7 @@ import { box, dot } from "./pixels.mjs";
 import { grain, hash, region } from "./materials.mjs";
 
 export const bark = 0x24110b;
+export const groove = 0x4b2b19;
 export const timber = [0x3a1e12, 0x52301c, 0x6a3f24, 0x7f4e2c, 0x966138, 0xb27a45, 0xd19c5c];
 
 function streak(across, along, seed) {
@@ -15,9 +16,9 @@ export function plank(x, y, w, h, level, upright = true) {
     return timber[Math.max(0, Math.min(timber.length - 1, level + step))];
   });
 }
-export function moulding(x, y, w, levels) {
+export function moulding(x, y, w, levels, edge = groove) {
   for (const [row, level] of levels.entries())
-    box(x, y + row, w, 1, level < 0 ? bark : timber[level]);
+    box(x, y + row, w, 1, level < 0 ? edge : timber[level]);
 }
 export function sunk(x, y, w, h, level) {
   box(x, y, w, h, timber[level - 2]);
@@ -36,12 +37,12 @@ export function carved(along, across) {
   const column = ((Math.floor(along) % SCROLL.width) + SCROLL.width) % SCROLL.width;
   return scroll[Math.floor(across)]?.[column] === "#";
 }
-export function frieze(x, y, w) {
+export function frieze(x, y, w, lit = 3, low = 0) {
   box(x, y, w, SCROLL.height + 2, timber[1]);
   for (let i = 0; i < w; i++)
     for (let j = 0; j < SCROLL.height; j++) {
       if (!carved(x + i, j)) continue;
-      dot(x + i, y + 1 + j, timber[3]);
-      if (!carved(x + i, j + 1)) dot(x + i, y + 2 + j, timber[0]);
+      dot(x + i, y + 1 + j, timber[lit]);
+      if (!carved(x + i, j + 1)) dot(x + i, y + 2 + j, timber[low]);
     }
 }

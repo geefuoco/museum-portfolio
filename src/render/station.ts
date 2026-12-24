@@ -43,8 +43,8 @@ function air(ctx: CanvasRenderingContext2D, time: number) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const [cx, cy] of [
-    [253, 44],
-    [387, 44],
+    [259, 44],
+    [380, 44],
     [30, 72],
     [609, 72],
     [586, 262],

@@ -44,9 +44,9 @@ leaf(centre - 3, centre + 12, -0.46, 28, false);
 acorn(centre, centre + 9, 5);
 save("acorn-medallion", 63, 63);
 
-moulding(0, 0, 16, [-1, 5, 3]);
+moulding(0, 0, 16, [-1, 5, 3], bark);
 frieze(0, 3, 16);
-moulding(0, 12, 16, [4, 2, -1]);
+moulding(0, 12, 16, [4, 2, -1], bark);
 save("carved-band", 16, 15);
 
 const board = 0x3a1e12,

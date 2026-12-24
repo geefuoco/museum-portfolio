@@ -29,7 +29,7 @@ The statue's area for its Plaque and its obstacle are in the Room Layout. The ob
 
 An obstacle in the Room Layout with a `piece` property names an entry under `pieces`. Each is a cut-out of the finished Room, on a transparent layer the size of the Room, without the shadow on the floor. It is drawn again over the Avatar while the Avatar's feet are above the obstacle's bottom edge, which is where the piece meets the floor at the front.
 
-The Cornerstone has no image of its own. A small brass lozenge at the foot of the pillar left of the arch, around column 205 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
+The Cornerstone has no image of its own. A small brass lozenge in the skirting board under the painting left of the arch, around column 205 and row 148 of `image`, is all that shows. Its area is in the `plaques` layer of the Room Layout, so move the two together.
 
 Each Display of the Room Layout has an entry under `pedestals`, keyed by the Display's name in the Room Layout:
 

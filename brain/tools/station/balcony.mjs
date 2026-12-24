@@ -1,6 +1,6 @@
 import { bead, box, dot, oval, pixels, width, height } from "./pixels.mjs";
 import { tone } from "./materials.mjs";
-import { bark, moulding, plank, sunk, timber } from "./timber.mjs";
+import { moulding, plank, sunk, timber } from "./timber.mjs";
 import { writeRgbaPng } from "../png.mjs";
 
 const wing = 260,
@@ -9,12 +9,11 @@ const wing = 260,
 const railTop = 333 - raised,
   floor = height + 4 - raised;
 function ball(cx, cy, r) {
-  oval(cx, cy, r, r, bark);
   for (let y = -r; y <= r; y++)
     for (let x = -r; x <= r; x++) {
       const d = Math.hypot(x, y);
-      if (d > r - 0.6) continue;
-      const z = Math.sqrt(1 - (d / r) ** 2);
+      if (d > r + 0.4) continue;
+      const z = Math.sqrt(Math.max(0, 1 - (d / r) ** 2));
       const facing = (-x * 0.55 - y * 0.7) / r + z * 0.45;
       const level =
         facing > 0.93 ? 6 : facing > 0.76 ? 5 : facing > 0.45 ? 4 : facing > 0.05 ? 3 : 2;
@@ -23,38 +22,25 @@ function ball(cx, cy, r) {
   box(cx - 5, cy - 6, 2, 1, 0xf0c98c);
 }
 function newel(x, top) {
-  box(x - 6, top + 10, 13, 5, bark);
-  box(x - 5, top + 11, 11, 3, timber[2]);
-  box(x - 5, top + 11, 5, 1, timber[4]);
-  bead(x - 13, top + 14, 27, 6, bark, 1);
-  moulding(x - 12, top + 15, 25, [5, 4, 3, 2]);
-  box(x - 11, top + 20, 23, 80, bark);
+  box(x - 5, top + 9, 11, 6, timber[1]);
+  box(x - 5, top + 11, 6, 2, timber[3]);
+  moulding(x - 12, top + 15, 25, [5, 4, 3, 2, 1]);
   plank(x - 10, top + 20, 21, 80, 3);
   box(x - 10, top + 20, 1, 80, timber[4]);
-  box(x + 9, top + 20, 2, 80, timber[1]);
+  box(x + 8, top + 20, 3, 80, timber[1]);
   moulding(x - 10, top + 20, 21, [1]);
   sunk(x - 6, top + 25, 13, 60, 3);
   ball(x, top, 11);
 }
 function baluster(x) {
-  for (const [down, half, level] of [
-    [0, 5, 3],
-    [3, 3, 2],
-    [5, 5, 3],
-    [8, 4, 3],
-    [11, 4, 3],
-    [14, 5, 3],
-    [17, 5, 3],
-    [20, 5, 3],
-  ]) {
-    const y = railTop + 11 + down;
-    box(x - half, y, 2 * half + 1, 3, bark);
-    box(x - half + 1, y, 2 * half - 1, 3, timber[level]);
-    box(x - half + 1, y, 2, 3, timber[level + 1]);
-    box(x + half - 2, y, 2, 3, timber[1]);
+  for (const [down, half] of [4, 2, 3, 4, 4, 3, 4].entries()) {
+    const y = railTop + 11 + down * 3;
+    box(x - half, y, 2 * half + 1, 3, timber[2]);
+    box(x - half, y, 2, 3, timber[4]);
+    box(x + half - 1, y, 2, 3, timber[1]);
   }
 }
-const frondInk = 0x15231b,
+const frondInk = 0x1f3427,
   leaves = [0x24382b, 0x30503a, 0x436a48, 0x628a56];
 function frond(x, y, angle, length, droop, s, tint) {
   const spine = [];
@@ -113,13 +99,14 @@ function side(s) {
   const at = (x) => (s === 1 ? x : wing - 1 - x);
   for (const x of [22, 49, 76, 103, 158, 185, 212]) baluster(at(x));
   const rail = s === 1 ? 0 : at(243);
-  moulding(rail, railTop, 244, [-1, 6, 5, 4, 3, 3, 3, 2, 1, 1, -1]);
+  moulding(rail, railTop, 244, [5, 5, 4, 4, 3, 3, 3, 2, 2, 1, 1]);
   plank(rail, railTop + 4, 244, 3, 3, false);
   newel(at(131), 326 - raised);
   newel(at(243), 317 - raised);
   fern(s);
   return pixels.slice();
 }
+const nearby = (color) => tone(color, 0.7, 0.64, 0.62);
 export function balcony() {
   const bytes = Buffer.alloc(width * height * 4);
   for (const s of [1, -1]) {
@@ -128,7 +115,7 @@ export function balcony() {
     for (let y = raised; y < height; y++)
       for (let x = Math.max(0, left); x < Math.min(width, left + wing); x++) {
         const color = art[(y - raised) * width + x - left];
-        if (color) bytes.writeUInt32BE(((color << 8) | 255) >>> 0, (y * width + x) * 4);
+        if (color) bytes.writeUInt32BE(((nearby(color) << 8) | 255) >>> 0, (y * width + x) * 4);
       }
   }
   writeRgbaPng("src/render/balcony.png", width, height, bytes);

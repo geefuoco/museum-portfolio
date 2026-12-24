@@ -20,11 +20,11 @@ function podium(cx) {
     box(x - 5, 168, 1, 27, timber[5]);
     box(x - 1, 173, 1, 17, timber[2]);
     box(x + 2, 173, 1, 17, timber[2]);
-    moulding(x - 7, 168, 15, [4, 3, 1]);
+    moulding(x - 7, 168, 15, [4, 3, 1], bark);
   }
-  moulding(cx - 49, 162, 99, [-1, 6, 5, 4, 1, -1]);
-  moulding(cx - 46, 194, 93, [-1, 5, 4, 2]);
-  moulding(cx - 49, 198, 99, [-1, 5, 3, 3, 1, -1]);
+  moulding(cx - 49, 162, 99, [-1, 6, 5, 4, 1, -1], bark);
+  moulding(cx - 46, 194, 93, [-1, 5, 4, 2], bark);
+  moulding(cx - 49, 198, 99, [-1, 5, 3, 3, 1, -1], bark);
   bevel(cx - 15, 173, 31, 13, 0xd9a64f, gold, 0x9a6428, bark);
   for (const x of [cx - 12, cx + 12]) for (const y of [176, 182]) dot(x, y, 0x7a4a20);
   line(cx - 4, 182, cx + 2, 176, glint);
