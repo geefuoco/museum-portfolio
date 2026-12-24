@@ -79,11 +79,9 @@ function checkExhibit(
   if (fields.embed !== undefined && !isHttpsUrl(fields.embed)) {
     errors.push(`${label} embed must be an https URL`);
   }
-  for (const key of Object.keys(fields)) {
-    if (!allowedFields.includes(key)) {
-      errors.push(`${label} has an unsupported field: ${key}`);
-    }
-  }
+  errors.push(
+    ...unsupportedFields(fields).map((key) => `${label} has an unsupported field: ${key}`),
+  );
   return errors;
 }
 
@@ -99,6 +97,20 @@ const allowedFields = [
   "display",
   "embed",
 ];
+const allowedNestedFields = {
+  links: ["repo", "live"],
+  media: ["screenshot", "video"],
+  display: ["room", "name"],
+};
+
+function unsupportedFields(fields: Record<string, unknown>): string[] {
+  const nested = Object.entries(allowedNestedFields).flatMap(([parent, allowed]) => {
+    const value = fields[parent];
+    const keys = isObject(value) ? Object.keys(value) : [];
+    return keys.filter((key) => !allowed.includes(key)).map((key) => `${parent}.${key}`);
+  });
+  return [...Object.keys(fields).filter((key) => !allowedFields.includes(key)), ...nested];
+}
 
 function checkAsset(
   label: string,

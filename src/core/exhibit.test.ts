@@ -175,6 +175,23 @@ describe("parseExhibits", () => {
     });
   });
 
+  it("rejects a misspelled field inside links, media or display", () => {
+    const misspelled = {
+      ...pixelTracker,
+      links: { repo: pixelTracker.links.repo, lvie: pixelTracker.links.live },
+      media: { screenshot: pixelTracker.media.screenshot, vidoe: pixelTracker.media.video },
+      display: { ...pixelTracker.display, wall: "north" },
+    };
+    expect(parseExhibits([misspelled], everyAssetExists)).toEqual({
+      ok: false,
+      errors: [
+        'Exhibit "pixel-tracker" has an unsupported field: links.lvie',
+        'Exhibit "pixel-tracker" has an unsupported field: media.vidoe',
+        'Exhibit "pixel-tracker" has an unsupported field: display.wall',
+      ],
+    });
+  });
+
   it("rejects an entry that is not an object, without crashing", () => {
     expect(parseExhibits([pixelTracker, null], everyAssetExists)).toEqual({
       ok: false,

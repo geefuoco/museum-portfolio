@@ -28,18 +28,17 @@ Built-in image generation with the original mint concept as the sole image refer
 
 ## Rebuild and verify
 
-Run these commands at the repository root with Node 24, dependencies from `npm ci`, and Steam Aseprite. Tested on WSL with Aseprite 1.3.18.7. Override `ASEPRITE_BIN` if installed elsewhere. The browser proof requires the Playwright Chromium version installed for this checkout.
+Run these commands at the repository root with Node 24, dependencies from `npm ci`, and Steam Aseprite. Tested on WSL with Aseprite 1.3.18.7. Override `ASEPRITE_BIN` if installed elsewhere.
 
 ```sh
 node brain/tools/visitor/replay.cjs
-LD_LIBRARY_PATH="$PWD/.local-libs/root/usr/lib/x86_64-linux-gnu" node brain/tools/visitor/proof.cjs
 ```
 
 1. [Replay](../tools/visitor/replay.cjs) checks both input hashes. It creates a new scratch directory and prints its path. [fit.cjs](../tools/visitor/fit.cjs) holds the palette, pixel voting method and D1 crop bounds. It uses the PNG reader bundled with the locked Playwright version. Confirm that import if upgrading Playwright.
 2. [D1 corrections](../tools/visitor/d1-edits.json) store changed pixels as runs of `[row, firstColumn, lastColumnInclusive, colorIndex]` from the upper left of each crop. The four D1 views required 214, 102, 154 and 97 changed pixels. [d1.lua](../tools/visitor/d1.lua) builds and reopens both nine-layer sources. The four-frame PNGs must match the saved D1 strips in decoded RGBA.
 3. [turn.cjs](../tools/visitor/turn.cjs) keeps the two open-eye A drawings and fits three more views from the second input. [D2 corrections](../tools/visitor/d2-edits.json) repair the front, up-right and back crops with 492, 322 and 370 changed pixels. Check the brow, central fringe, space between trouser legs and cuff height. The starting eight-angle block uses mirrored left views. [Angle corrections](../tools/visitor/angles.json) use full 48-column coordinates before adding four rows of top padding. The left view keeps its own tuft, and the rest of its hair mirrors the right view. These strokes change the tuft, sleeve overlaps, cuffs and sneakers. After editing a drawing, use `corrections(raw, edited)` with two independent arrays of objects containing palette-index rows to record new runs. Reusing these runs on a different drawing will corrupt it.
 4. [d2.lua](../tools/visitor/d2.lua) takes the dimensions, palette and layer names from the rebuilt A. It builds a separate source, reopens it, then exports the sheet and turn GIF. Replay verifies padding, solid outlines, single-pixel holes, both original poses and fixed lower-body pixels in the arrival study. It compares all 26 exported frames with the intended artwork and the saved sheet. Use `--candidate` only when comparing an intentional revision against the previous file by eye. It skips the last D2 comparison. Replay leaves the originals intact.
-5. [proof.cjs](../tools/visitor/proof.cjs) reads the **saved** D2 PNG. It runs the station renderer in a browser with a temporary sheet and buffer substitution. It refreshes the six D2 PNG captures in `brain/shots`. Geometry, lighting, time, travel and anchors match the [D1 check](visitor-d1.md#verification-and-next-session). Add the painting at floor position (267, 194). The script checks for renderer changes before substitution. The live source tree stays untouched.
+5. Check the saved D2 PNG in the gallery's light as well as on its own. The six `visitor-d2` captures in `brain/shots` were made by a script, since removed, that put the sheet into the station renderer.
 6. Review the [turnaround](../../references/lamplight/visitor-d2.html). Select a heading, compare its gaze in both lighting conditions, use the registration guides, play the turn, then check the painting poses. Preserve prior versions when making revisions. The archived prompt, inputs and repairs reproduce this particular result. The transferable method is to fit each new design, correct it at native scale, then compare it in context.
 
 ## D2 · ready for visual review on 2026-12-21

@@ -89,6 +89,18 @@ test("keyboard diagonals move on both axes with the horizontal walk and settle o
   await expect(canvas).toHaveAttribute("data-moving", "false");
 });
 
+test("the Avatar stops when Cmd is pressed, because a Mac never reports the walking key's release", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await page.keyboard.down("a");
+  await expect(canvas).toHaveAttribute("data-moving", "true");
+  await page.keyboard.down("Meta");
+  await expect(canvas).toHaveAttribute("data-moving", "false", { timeout: 1000 });
+});
+
 test("the room and visitor keep a shared two-pixel grid", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./");
