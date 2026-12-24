@@ -86,7 +86,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 46. As the author, I want the build to fail when an Exhibit entry is malformed or a referenced asset (screenshot, video, painting) is missing, so that the Catalogue and Museum never show broken content.
 47. As the author, I want the build to fail when a Room Layout is invalid, so that map mistakes are caught before deploy.
 48. As the author, I want one profile data source for my bio and email, used by both the Catalogue and the Founder Statue, so that the two never drift apart.
-49. As the author, I want all art to follow a fixed art contract (tile size, sprite sheet layouts, frame counts, one asset manifest), so that I can swap any piece by replacing files, with no code changes.
+49. As the author, I want all art to follow a fixed art contract (image sizes, sprite sheet layouts, frame counts, one asset manifest), so that I can swap any piece by replacing files, with no code changes.
 50. As the author, I want to approve each piece of generated art before it ships, so that the Museum has one crisp, consistent look.
 51. As the author, I want every merge to `main` that passes all checks to deploy, and nothing else, so that the live site is always green.
 
@@ -113,7 +113,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 ### Room model
 
 - The Museum is separate single-screen Rooms joined by doors, not one continuous scrolling map.
-- The Founder Statue stands right of the arch in the main gallery, where it is easy to find. The Cornerstone is on the pillar left of the arch, off the main path, and is not highlighted the way Displays are.
+- The Founder Statue stands right of the arch in the main gallery, where it is easy to find. The Cornerstone is a small lozenge in the skirting board left of the arch, off the main path, and is not highlighted the way Displays are.
 
 ### Architecture
 
@@ -182,7 +182,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
 
 ### Art
 
-- **Art contract**: 16x16 tiles, fixed sprite sheet layouts and frame counts, and one asset manifest. Swapping art means replacing files.
+- **Art contract**: fixed image sizes, sprite sheet layouts and frame counts, and one asset manifest. Swapping art means replacing files.
 - **Final art**: generated pixel art, approved by the author before it ships. It must be extremely crisp or it is not used. There is no placeholder pack.
 - Displays show stylised painting sprites, because canvas draws only the first frame of an animated GIF. Real screenshots and video appear only in Plaques and the Catalogue.
 
@@ -222,7 +222,7 @@ The museum repo is itself a code sample and is held to the same discipline as th
   - Mouse clicks and taps do not walk.
   - The Live Exhibit overlay opens and closes.
   - The skip link reaches the Catalogue.
-  - One screenshot test of a small fixture Room covers the canvas-painting step.
+  - Screenshot tests of the gallery cover the canvas-painting step.
 - Anything that can be checked at Seam 1 is checked there. There are no unit tests for the DOM layer and no tests that only verify mocks.
 - **Prior art**: pixel-art-tutor's testing approach (a core public API seam with Vitest, plus Playwright smoke journeys against the built site) and genetic-game-of-life's headless core. This spec uses two seams instead of three, because there is no persistence layer.
 
