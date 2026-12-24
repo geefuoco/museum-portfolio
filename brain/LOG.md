@@ -171,3 +171,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-23 - The user rejected the oak leaves on the medallion and banners. Redrew them with four prototypes to choose from; they chose D. The share image is refreshed.
 
 2026-12-23 - From the user's screenshots: plain arch, no brackets or narrow posts, slimmer window frames, and outlines kept for the things that matter.
+
+2026-12-23 - Audit on `audit-cleanup`. Pressing Cmd while walking now stops the Avatar, because a Mac never reports the release of the walking key. A misspelled field inside an Exhibit's `links`, `media` or `display` now fails the build. Repaired `walk-review.mjs`, which still clicked to walk. Removed the WebGL demo and condensed its notes. CI runs once per push: on the PR, and on `main` for the deploy.

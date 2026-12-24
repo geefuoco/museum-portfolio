@@ -46,7 +46,7 @@ body > footer {
 }
 
 body > main {
-  padding-block: clamp(2rem, 5vw, 3.5rem);
+  padding-bottom: clamp(2rem, 5vw, 3.5rem);
   background: var(--parchment);
 }
 
@@ -156,10 +156,6 @@ body > footer::before {
   height: calc(15 * var(--art-pixel));
   margin-inline: calc(-1 * var(--gutter));
   background: url("./carved-band.svg") 0 0 / calc(16 * var(--art-pixel)) 100% repeat-x;
-}
-
-body > main {
-  padding-top: 0;
 }
 
 body > main > * {
@@ -290,10 +286,6 @@ section > h2 {
 .enter-museum:focus-visible {
   outline: 3px solid var(--candle);
   box-shadow: 0 0 0 6px var(--timber);
-}
-
-.exhibit-page {
-  max-width: 48rem;
 }
 
 @media (min-width: 48rem) {

@@ -1,3 +1,5 @@
+import { isNonBlankText, isObject, isSlug } from "./validation";
+
 export interface Exhibit {
   id: string;
   title: string;
@@ -79,11 +81,9 @@ function checkExhibit(
   if (fields.embed !== undefined && !isHttpsUrl(fields.embed)) {
     errors.push(`${label} embed must be an https URL`);
   }
-  for (const key of Object.keys(fields)) {
-    if (!allowedFields.includes(key)) {
-      errors.push(`${label} has an unsupported field: ${key}`);
-    }
-  }
+  errors.push(
+    ...unsupportedFields(fields).map((key) => `${label} has an unsupported field: ${key}`),
+  );
   return errors;
 }
 
@@ -99,6 +99,20 @@ const allowedFields = [
   "display",
   "embed",
 ];
+const allowedNestedFields = {
+  links: ["repo", "live"],
+  media: ["screenshot", "video"],
+  display: ["room", "name"],
+};
+
+function unsupportedFields(fields: Record<string, unknown>): string[] {
+  const nested = Object.entries(allowedNestedFields).flatMap(([parent, allowed]) => {
+    const value = fields[parent];
+    const keys = isObject(value) ? Object.keys(value) : [];
+    return keys.filter((key) => !allowed.includes(key)).map((key) => `${parent}.${key}`);
+  });
+  return [...Object.keys(fields).filter((key) => !allowedFields.includes(key)), ...nested];
+}
 
 function checkAsset(
   label: string,
@@ -113,10 +127,6 @@ function checkAsset(
     return [`${label} ${field} file not found: ${value}`];
   }
   return [];
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isDisplayAddress(value: unknown): boolean {
@@ -138,12 +148,4 @@ function isTechList(value: unknown): value is string[] {
 
 function isHttpsUrl(value: unknown): value is string {
   return typeof value === "string" && /^https:\/\/[^\s/]+\S*$/.test(value);
-}
-
-function isSlug(value: unknown): value is string {
-  return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
-}
-
-function isNonBlankText(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
 }

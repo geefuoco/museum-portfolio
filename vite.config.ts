@@ -90,6 +90,13 @@ function readProfile(): Profile {
   return result.profile;
 }
 
+function insertBefore(endTag: string, content: string, html: string, page: string): string {
+  if (!html.includes(endTag)) {
+    throw new Error(`${page} must contain ${endTag} to receive its content`);
+  }
+  return html.replace(endTag, () => `${content}${endTag}`);
+}
+
 function sharePreviews(): Plugin {
   const previews = new Map<string, (profile: Profile, siteUrl: string) => SharePreview>([
     [museumPage, museumPreview],
@@ -103,51 +110,27 @@ function sharePreviews(): Plugin {
       if (!preview) {
         return html;
       }
-      const headEnd = "</head>";
-      if (!html.includes(headEnd)) {
-        throw new Error(`${path} must contain ${headEnd} to receive its share preview`);
-      }
       const tags = renderSharePreview(preview(readProfile(), siteUrl));
-      return html.replace(headEnd, () => `${tags}\n  ${headEnd}`);
+      return insertBefore("</head>", `${tags}\n  `, html, path);
     },
   };
 }
 
-function catalogueHeader(): Plugin {
+function catalogueContent(): Plugin {
   return {
-    name: "catalogue-header",
+    name: "catalogue-content",
     transformIndexHtml(html, { path }) {
       if (path !== cataloguePage) {
         return html;
       }
-      const headerEnd = "</header>";
-      if (!html.includes(headerEnd)) {
-        throw new Error(
-          `catalogue/index.html must contain ${headerEnd} to receive the Catalogue header`,
-        );
-      }
-      return html.replace(headerEnd, () => `${renderProfile(readProfile())}\n    ${headerEnd}`);
-    },
-  };
-}
-
-function catalogueListing(): Plugin {
-  return {
-    name: "catalogue-listing",
-    transformIndexHtml(html, { path }) {
-      if (path !== cataloguePage) {
-        return html;
-      }
-      const mainEnd = "</main>";
-      if (!html.includes(mainEnd)) {
-        throw new Error(
-          `catalogue/index.html must contain ${mainEnd} to receive the Catalogue listing`,
-        );
-      }
-      return html.replace(
-        mainEnd,
-        () => `${renderCatalogue(readExhibits())}\n    ${mainEnd}\n    ${renderSiteFooter()}`,
-      );
+      const header = `${renderProfile(readProfile())}\n    `;
+      const listing = `${renderCatalogue(readExhibits())}\n    `;
+      const footer = `${renderSiteFooter()}\n  `;
+      return [
+        ["</header>", header],
+        ["</main>", listing],
+        ["</body>", footer],
+      ].reduce((page, [endTag, content]) => insertBefore(endTag, content, page, path), html);
     },
   };
 }
@@ -159,22 +142,18 @@ function museumMarkup(): Plugin {
       if (path !== museumPage) {
         return html;
       }
-      const bodyEnd = "</body>";
-      if (!html.includes(bodyEnd)) {
-        throw new Error(`index.html must contain ${bodyEnd} to receive the Museum`);
-      }
       const siteRoot = "./";
-      return html.replace(
-        bodyEnd,
-        () => `${renderMuseum(siteRoot)}\n${renderWelcome(readProfile(), siteRoot)}\n${bodyEnd}`,
-      );
+      const content = `${renderMuseum(siteRoot)}\n${renderWelcome(readProfile(), siteRoot)}\n`;
+      return insertBefore("</body>", content, html, path);
     },
   };
 }
 
 function exhibitPages(): Plugin {
   const pageFile = (exhibit: Exhibit) => join(root, exhibitPagePath(exhibit.id), "index.html");
-  const findExhibit = (file: string) => readExhibits().find((it) => pageFile(it) === file);
+  const pagesDir = join(root, "exhibit/");
+  const findExhibit = (file: string) =>
+    file.startsWith(pagesDir) ? readExhibits().find((it) => pageFile(it) === file) : undefined;
   return {
     name: "exhibit-pages",
     config: () => ({
@@ -192,7 +171,7 @@ function exhibitPages(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const path = request.url?.replace(/[?#].*$/, "").replace(/\/$/, "/index.html") ?? "";
-        const exhibit = path.startsWith("/exhibit/") && findExhibit(join(root, path));
+        const exhibit = findExhibit(join(root, path));
         if (!exhibit) {
           next();
           return;
@@ -246,8 +225,7 @@ export default defineConfig({
   },
   plugins: [
     sharePreviews(),
-    catalogueHeader(),
-    catalogueListing(),
+    catalogueContent(),
     museumMarkup(),
     exhibitPages(),
     rooms(),

@@ -1,17 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
-const GPU_ROUNDING_TOLERANCE = { maxDiffPixelRatio: 0.005 };
-
 test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
-
-test("Museum preview draws the lit fixture Room at a whole-number scale", async ({ page }) => {
-  await page.goto("./?fixture");
-  await expect(page.getByRole("link", { name: "Catalogue", exact: true })).toBeVisible();
-  const canvas = page.locator("canvas#museum");
-  await expect(canvas).toHaveAttribute("data-ready", "true");
-  await expect(canvas).toHaveScreenshot("lit-fixture-room.png", GPU_ROUNDING_TOLERANCE);
-});
 
 test("station gallery responds to the keyboard and ignores mouse clicks", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -87,6 +77,18 @@ test("keyboard diagonals move on both axes with the horizontal walk and settle o
   await page.keyboard.up("ArrowUp");
   await page.keyboard.up("ArrowRight");
   await expect(canvas).toHaveAttribute("data-moving", "false");
+});
+
+test("the Avatar stops when Cmd is pressed, because a Mac never reports the walking key's release", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const canvas = page.locator("#museum");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  await page.keyboard.down("a");
+  await expect(canvas).toHaveAttribute("data-moving", "true");
+  await page.keyboard.down("Meta");
+  await expect(canvas).toHaveAttribute("data-moving", "false", { timeout: 1000 });
 });
 
 test("the room and visitor keep a shared two-pixel grid", async ({ page }) => {

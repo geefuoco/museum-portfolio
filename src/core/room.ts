@@ -1,4 +1,5 @@
 import type { Rect } from "./geometry";
+import { isObject, isSlug } from "./validation";
 
 export interface NamedArea {
   name: string;
@@ -131,12 +132,4 @@ function isRectangle(value: unknown): value is Rect & { name: unknown; propertie
     !value.rotation &&
     !["ellipse", "point", "polygon", "polyline", "text", "gid"].some((shape) => value[shape])
   );
-}
-
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function isSlug(value: unknown): value is string {
-  return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }

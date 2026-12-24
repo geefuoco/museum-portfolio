@@ -164,7 +164,12 @@ export async function openStation(
     canvas.dataset.moving = String(pose !== null);
     if (!reduced.matches || (moving && advancing) || pose !== null) wake();
   }
+  function stopWalking() {
+    commands.clear();
+    wake();
+  }
   function key(event: KeyboardEvent) {
+    if (event.key === "Meta") return stopWalking();
     const command = bindings.get(event.key.toLowerCase());
     if (!command || (event.type === "keydown" && (event.altKey || event.ctrlKey || event.metaKey)))
       return;
@@ -212,10 +217,7 @@ export async function openStation(
   window.addEventListener("keydown", interact);
   window.addEventListener("keydown", key);
   window.addEventListener("keyup", key);
-  window.addEventListener("blur", () => {
-    commands.clear();
-    wake();
-  });
+  window.addEventListener("blur", stopWalking);
   reduced.addEventListener("change", wake);
   paint(
     ctx,
