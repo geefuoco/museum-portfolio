@@ -158,11 +158,6 @@ it("holds everything but the Avatar's walk still under reduced motion", () => {
     { kind: "shadow", pose },
     { kind: "air", seconds: 0 },
     { kind: "avatar", pose },
-    { kind: "balcony", shift: { x: 0, y: 0 } },
+    { kind: "balcony" },
   ]);
-});
-
-it("shifts the balcony against the Avatar's steps", () => {
-  const avatar = { position: { x: 120, y: 218 }, heading: "left" as const };
-  expect(drawList(world({ avatar }))).toContainEqual({ kind: "balcony", shift: { x: 18, y: 4 } });
 });

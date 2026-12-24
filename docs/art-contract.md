@@ -6,7 +6,6 @@ What each image of the Museum must be, so its art can be changed by replacing fi
 
 - A PNG of exactly the size the manifest gives. No scaling, padding or cropping happens on load.
 - **Crisp:** whole pixels on one grid, no soft or half-transparent edges, no stray pixels. Draw at the native size and never resize a finished image. The Museum enlarges its art by whole numbers, so a soft edge shows as a blurred block.
-- The balcony is the one approved exception. It is a foreground out of focus, so its edges are soft and the renderer enlarges it slightly to leave room for it to shift as the Avatar walks.
 
 ## Files of a Room Layout
 

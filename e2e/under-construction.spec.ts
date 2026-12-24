@@ -4,7 +4,7 @@ test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 
 const barrier = "**/back-arch*.png";
 const signFace = { x: 616, y: 274 };
-const signYellow = [255, 184, 43, 255];
+const signYellow = [231, 176, 40, 255];
 
 async function openMuseum(page: Page, url: string) {
   await page.emulateMedia({ reducedMotion: "reduce" });

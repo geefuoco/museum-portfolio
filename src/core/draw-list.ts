@@ -31,7 +31,7 @@ export type Drawing =
   | { kind: "air"; seconds: number }
   | { kind: "avatar"; pose: AvatarPose }
   | { kind: "piece"; name: string; seconds: number }
-  | { kind: "balcony"; shift: Point }
+  | { kind: "balcony" }
   | { kind: "cue"; area: Rect };
 
 export function drawList(world: World): Drawing[] {
@@ -60,18 +60,11 @@ export function drawList(world: World): Drawing[] {
       name,
       seconds,
     })),
-    { kind: "balcony", shift: reducedMotion ? { x: 0, y: 0 } : balconyShift(avatar.position) },
+    { kind: "balcony" },
     ...(target && !isHidden(target) ? [{ kind: "cue" as const, area: target.area }] : []),
   ];
 }
 
 function piecesInFront(feet: Point, collision: Obstacle[]): string[] {
   return collision.flatMap(({ piece, y, height }) => (piece && feet.y < y + height ? [piece] : []));
-}
-
-function balconyShift({ x, y }: Point): Point {
-  return {
-    x: Math.round((320 - Math.round(x)) * 0.0435) * 2,
-    y: Math.round((318 - Math.round(y)) * 0.0175) * 2,
-  };
 }

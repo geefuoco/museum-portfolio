@@ -16,7 +16,7 @@ import { cornerstone } from "./station/cornerstone.mjs";
 import { founderStatue } from "./station/founder-statue.mjs";
 import { width, height, pixels } from "./station/pixels.mjs";
 import { room } from "./station/room.mjs";
-import { atmosphere, backdrop, decorate, focus, bloom, stand } from "./station/lighting.mjs";
+import { atmosphere, backdrop, decorate, bloom, stand } from "./station/lighting.mjs";
 import { writeRgbaPng, writeRgbPng } from "./png.mjs";
 const FAINT = 8;
 function gallery(daylight, displays) {
@@ -25,7 +25,6 @@ function gallery(daylight, displays) {
   const shown = decorate(() => exhibits(displays));
   decorate(furniture, true);
   atmosphere(displays);
-  focus();
   bloom();
   const hidden = (x, y) => {
     const i = y * width + x;

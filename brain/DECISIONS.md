@@ -74,3 +74,6 @@ Appended. Each entry: date, decision, why, who decided.
 - **The Avatar may walk wherever the floor is open.** The user outlined the bounds in red on a screenshot. Obstacles follow the furniture instead of one wide block, and furniture covers the Avatar behind it. User decided the bounds; walking behind the Founder Statue was read from the outline.
 - **No depth blur on the back wall.** It smeared the clock and window. The balcony and the lower foreground keep theirs. Orchestrator.
 - **The clock and windows are painted after the lighting**, in flat shades with a dark outline like the style reference. User approved the art.
+- **The main gallery is timber and plaster, not marble.** The user gave a new reference, `references/GALLERY-REF.webp`: plank floor, braided rug, side rugs, panelled wainscot, oak-and-acorn banners and wooden pedestals. No stars on the pedestals or banners. It wins over STYLE-REF for this Room. User decided, and approved the drawn result.
+- **The balcony is crisp.** This replaces the 2026-12-22 decision to keep it soft, because the new reference shows it in focus. The lower foreground is no longer blurred either. The user approved it.
+- **The balcony stands still.** It no longer shifts as the Avatar walks. User decided.

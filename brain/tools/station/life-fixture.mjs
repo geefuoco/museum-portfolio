@@ -89,7 +89,7 @@ function lit(level) {
 }
 
 function contactShadow(cx) {
-  oval(cx - 3, 158, 31, 2, 0x17121a);
+  oval(cx - 3, 158, 31, 2, 0x24110b);
 }
 
 function foot(cx) {

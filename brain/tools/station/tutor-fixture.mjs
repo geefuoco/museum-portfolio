@@ -90,7 +90,7 @@ export function tutorFixture(cx, frame) {
   const { tip, placed } = steps[frame];
   const left = cx - 32;
   const top = 88;
-  oval(cx, 158, 38, 2, 0x161019);
+  oval(cx, 158, 38, 2, 0x24110b);
   cells(left, top, placed, false, guide);
   cells(left, top, placed, true, shell);
   cells(left, top, placed, true, (x, y, kind) => sides(x, y, paints[kind]));

@@ -1,5 +1,5 @@
 import { box, dot } from "./pixels.mjs";
-const recess = 0x2a2936,
+const recess = 0x24110b,
   brass = 0xd2a177,
   glint = 0xfdd97e;
 export function cornerstone() {

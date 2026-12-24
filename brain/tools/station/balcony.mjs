@@ -1,87 +1,135 @@
-import { pixels, width, height, line, oval, box, bead, poly } from "./pixels.mjs";
-import { tone, hash, bronze, trim, midnight, blend } from "./materials.mjs";
+import { bead, box, dot, oval, pixels, width, height } from "./pixels.mjs";
+import { tone } from "./materials.mjs";
+import { bark, moulding, plank, sunk, timber } from "./timber.mjs";
 import { writeRgbaPng } from "../png.mjs";
-const shadow = 0x0b0915,
-  face = 0x2a1e24;
-function newel(x, y) {
-  box(x - 11, y + 10, 23, 80, shadow);
-  box(x - 8, y + 15, 17, 63, face);
-  box(x - 6, y + 15, 12, 63, midnight);
-  box(x + 8, y + 16, 2, 63, 0x48302a);
-  for (const dy of [9, 13, 22]) trim(x - 14, y + dy, 29, [0x70402e, face, shadow, shadow]);
-  box(x - 8, y, 17, 10, shadow);
-  bead(x - 12, y + 7, 25, 5, face, 2);
-  oval(x, y - 2, 12, 13, shadow);
-  oval(x, y - 3, 10, 11, 0x33222b);
-  oval(x - 2, y - 6, 8, 7, 0x59382c);
-  oval(x - 4, y - 9, 4, 3, 0xaa6539);
-  oval(x - 4, y - 11, 2, 1, 0xffc25f);
+
+const wing = 260,
+  overhang = 16,
+  raised = 92;
+const railTop = 333 - raised,
+  floor = height + 4 - raised;
+function ball(cx, cy, r) {
+  oval(cx, cy, r, r, bark);
+  for (let y = -r; y <= r; y++)
+    for (let x = -r; x <= r; x++) {
+      const d = Math.hypot(x, y);
+      if (d > r - 0.6) continue;
+      const z = Math.sqrt(1 - (d / r) ** 2);
+      const facing = (-x * 0.55 - y * 0.7) / r + z * 0.45;
+      const level =
+        facing > 0.93 ? 6 : facing > 0.76 ? 5 : facing > 0.45 ? 4 : facing > 0.05 ? 3 : 2;
+      dot(cx + x, cy + y, timber[facing < -0.35 ? 1 : level]);
+    }
+  box(cx - 5, cy - 6, 2, 1, 0xf0c98c);
 }
-function palm(x, y, s) {
-  for (let i = 0; i < 17; i++) {
-    const a = -1.48 + i * 0.18;
-    const size = 42 + hash(i, x) * 44;
-    const leaf = tone(0x26373a, 0.46 + hash(i, y) * 0.45);
-    const tip = [x + s * Math.round(size * Math.sin(a)), y - Math.round(size * Math.cos(a))];
-    const mid = [
-      x + s * Math.round(size * Math.sin(a) * 0.52),
-      y - Math.round(size * Math.cos(a) * 0.5) - 15,
-    ];
-    const dx = Math.round(9 * Math.cos(a)),
-      dy = Math.round(9 * Math.sin(a)) * s;
-    poly([x, y, mid[0] + dx, mid[1] + dy, ...tip, mid[0] - dx, mid[1] - dy], leaf, shadow);
-    line(...mid, ...tip, blend(leaf, bronze, 0.23));
+function newel(x, top) {
+  box(x - 6, top + 10, 13, 5, bark);
+  box(x - 5, top + 11, 11, 3, timber[2]);
+  box(x - 5, top + 11, 5, 1, timber[4]);
+  bead(x - 13, top + 14, 27, 6, bark, 1);
+  moulding(x - 12, top + 15, 25, [5, 4, 3, 2]);
+  box(x - 11, top + 20, 23, 80, bark);
+  plank(x - 10, top + 20, 21, 80, 3);
+  box(x - 10, top + 20, 1, 80, timber[4]);
+  box(x + 9, top + 20, 2, 80, timber[1]);
+  moulding(x - 10, top + 20, 21, [1]);
+  sunk(x - 6, top + 25, 13, 60, 3);
+  ball(x, top, 11);
+}
+function baluster(x) {
+  for (const [down, half, level] of [
+    [0, 5, 3],
+    [3, 3, 2],
+    [5, 5, 3],
+    [8, 4, 3],
+    [11, 4, 3],
+    [14, 5, 3],
+    [17, 5, 3],
+    [20, 5, 3],
+  ]) {
+    const y = railTop + 11 + down;
+    box(x - half, y, 2 * half + 1, 3, bark);
+    box(x - half + 1, y, 2 * half - 1, 3, timber[level]);
+    box(x - half + 1, y, 2, 3, timber[level + 1]);
+    box(x + half - 2, y, 2, 3, timber[1]);
   }
+}
+const frondInk = 0x15231b,
+  leaves = [0x24382b, 0x30503a, 0x436a48, 0x628a56];
+function frond(x, y, angle, length, droop, s, tint) {
+  const spine = [];
+  let [u, v, turn] = [x, y, angle];
+  for (let i = 0; i <= length; i++) {
+    spine.push([u, v, turn]);
+    u += Math.sin(turn);
+    v -= Math.cos(turn);
+    turn += (droop * i) / length ** 2;
+  }
+  const blades = spine.flatMap(([px, py, facing], i) => {
+    if (i < 8 || i % 4) return [];
+    const size = 15 * Math.sin(Math.PI * Math.min(1, 0.22 + (0.76 * i) / length)) + 1;
+    return [-1, 1].map((side) => {
+      const lean = facing + side * 0.85;
+      const cells = [];
+      for (let t = 0; t <= size; t += 0.5) {
+        const fat = Math.max(0, Math.round(1.6 * Math.sin((Math.PI * t) / size)));
+        cells.push([px + Math.sin(lean) * t, py - Math.cos(lean) * t, fat]);
+      }
+      return { cells, side };
+    });
+  });
+  const put = (px, py, fat, c) => {
+    const at = Math.round(px);
+    box(
+      s === 1 ? at - fat : wing - 1 - at - fat,
+      Math.round(py) - fat,
+      2 * fat + 1,
+      2 * fat + 1,
+      c,
+    );
+  };
+  for (const { cells, side } of blades) {
+    for (const [px, py, fat] of cells) put(px, py, fat + 1, frondInk);
+    for (const [px, py, fat] of cells) put(px, py, fat, tone(leaves[side < 0 ? 2 : 1], tint));
+    for (const [px, py] of cells.slice(2, -4)) put(px, py, 0, tone(leaves[side < 0 ? 3 : 2], tint));
+  }
+  for (const [px, py] of spine) put(px, py, 0, tone(leaves[3], tint * 1.05));
+}
+function fern(s) {
+  for (const [angle, length, droop, tint] of [
+    [0.1, 52, 0.7, 0.7],
+    [0.95, 58, 0.9, 0.75],
+    [0.55, 66, 0.9, 0.85],
+    [1.35, 54, 0.6, 0.85],
+    [-0.35, 46, -0.6, 0.85],
+    [0.2, 56, 0.8, 1],
+    [1.15, 60, 1, 1],
+    [0.75, 50, 1.1, 1.08],
+  ])
+    frond(14, floor + 2, angle, length, droop, s, tint);
+}
+function side(s) {
+  pixels.fill(0);
+  const at = (x) => (s === 1 ? x : wing - 1 - x);
+  for (const x of [22, 49, 76, 103, 158, 185, 212]) baluster(at(x));
+  const rail = s === 1 ? 0 : at(243);
+  moulding(rail, railTop, 244, [-1, 6, 5, 4, 3, 3, 3, 2, 1, 1, -1]);
+  plank(rail, railTop + 4, 244, 3, 3, false);
+  newel(at(131), 326 - raised);
+  newel(at(243), 317 - raised);
+  fern(s);
+  return pixels.slice();
 }
 export function balcony() {
-  pixels.fill(0);
-  for (const s of [1, -1]) {
-    const at = (x) => (s === 1 ? x : 639 - x);
-    for (let i = 0; i < 9; i++) {
-      const x = at(12 + i * 26);
-      box(x - 4, 337, 9, 35, shadow);
-      oval(x, 350, 6, 8, face);
-      box(x - 3, 340, 2, 30, 0x593728);
-    }
-    const left = s === 1 ? 0 : 405;
-    trim(left, 331, 235, [
-      0x63412d,
-      bronze,
-      0x77442e,
-      0x48302b,
-      0x33212a,
-      0x241923,
-      shadow,
-      shadow,
-      face,
-      face,
-      midnight,
-      shadow,
-    ]);
-    for (const x of [3, 122, 231]) newel(at(x), x === 231 ? 317 : 327);
-    palm(at(0), 358, s);
-  }
   const bytes = Buffer.alloc(width * height * 4);
-  for (let y = 232; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      let w = 0,
-        a = 0,
-        r = 0,
-        g = 0,
-        b = 0;
-      for (let v = -4; v <= 4; v++)
-        for (let u = -4; u <= 4; u++) {
-          const c =
-            pixels[Math.min(height - 1, y + v) * width + Math.min(width - 1, Math.max(0, x + u))];
-          const k = Math.max(0, 19 - u * u - v * v);
-          w += k;
-          if (!c) continue;
-          a += k;
-          r += k * (c >> 16);
-          g += k * ((c >> 8) & 255);
-          b += k * (c & 255);
-        }
-      if (a) bytes.set([r / a, g / a, b / a, (255 * a) / w], (y * width + x) * 4);
-    }
+  for (const s of [1, -1]) {
+    const art = side(s);
+    const left = s === 1 ? -overhang : width + overhang - wing;
+    for (let y = raised; y < height; y++)
+      for (let x = Math.max(0, left); x < Math.min(width, left + wing); x++) {
+        const color = art[(y - raised) * width + x - left];
+        if (color) bytes.writeUInt32BE(((color << 8) | 255) >>> 0, (y * width + x) * 4);
+      }
+  }
   writeRgbaPng("src/render/balcony.png", width, height, bytes);
 }

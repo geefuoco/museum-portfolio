@@ -11,7 +11,7 @@ The files the Museum draws, their sizes and how to replace one are in the [art c
 3. Generate the Rooms, lighting environments, Avatar, props and paintings, each with `STYLE-REF` attached. Lock the best result in each group and attach it too when generating anything related to it.
 4. Match the Museum to the locked set: the references are the spec it is checked against.
 
-`STYLE-REF` is locked: `references/STYLE-REF.jpeg`. Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
+`STYLE-REF` is locked: `references/STYLE-REF.jpeg`. The main gallery is locked as `references/GALLERY-REF.webp`, which wins over `STYLE-REF` for that Room. Locked references live outside the build, in `references/` at the repo root, named after what they lock (`STYLE-REF.png`, `LIGHT-REF.png`, `AVATAR-REF.png`, `PROPS-REF.png`, `room-gallery.png`, ...). Rejected explorations are not kept.
 
 ### Lock rules
 

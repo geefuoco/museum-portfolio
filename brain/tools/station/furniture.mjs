@@ -33,9 +33,9 @@ function bench() {
   box(90, 306, 90, 1, oak);
   box(91, 309, 88, 1, shade);
   poly([87, 302, 90, 292, 179, 292, 182, 302], oak, ink);
-  box(91, 293, 88, 1, 0xcd6b32);
+  box(91, 293, 88, 1, 0xc27f42);
   box(90, 297, 89, 1, shade);
-  box(90, 298, 89, 1, 0xc16832);
+  box(90, 298, 89, 1, 0xb9763c);
   box(89, 301, 92, 1, amber);
   box(94, 295, 22, 1, edge);
   box(152, 299, 18, 1, edge);
@@ -78,9 +78,9 @@ function fern() {
     [52, 305, 62, 283, 43, 279, 1],
   ];
   for (const [x, y, a, b, u, v, lit] of leaves) {
-    const base = lit ? 0x51601d : 0x34411c,
-      mid = lit ? 0x839023 : 0x56671e,
-      hi = lit ? 0xb3ae30 : 0x778827;
+    const base = lit ? 0x3f6a24 : 0x2c4c20,
+      mid = lit ? 0x5f9430 : 0x427028,
+      hi = lit ? 0x97bf48 : 0x629238;
     const points = [];
     for (let i = 0; i <= 32; i++) {
       const t = i / 32,
@@ -90,7 +90,7 @@ function fern() {
       const r = Math.round(4 * Math.sin(t * Math.PI) ** 0.75);
       points.push([px, py, r]);
     }
-    for (const [px, py, r] of points) oval(px, py, r + 1, r + 1, 0x272010);
+    for (const [px, py, r] of points) oval(px, py, r + 1, r + 1, 0x182312);
     for (const [px, py, r] of points) oval(px, py, r, r, base);
     for (let i = 7; i < 31; i += 5) {
       const [px, py, r] = points[i],
@@ -112,13 +112,13 @@ function fern() {
 function chair() {
   bevel(526, 258, 35, 29, wood, edge, shade);
   box(531, 265, 25, 18, ink);
-  box(532, 266, 23, 12, 0x995126);
+  box(532, 266, 23, 12, 0x8f562b);
   for (let x = 534; x <= 552; x += 6) {
     box(x, 265, 4, 15, ink);
     box(x + 1, 266, 2, 14, wood);
     box(x + 1, 266, 1, 12, oak);
   }
-  box(529, 260, 29, 1, 0xcf7237);
+  box(529, 260, 29, 1, 0xc27f42);
 }
 function book() {
   poly([526, 281, 547, 281, 569, 281, 576, 292, 576, 294, 533, 294], dark, ink);
@@ -164,19 +164,19 @@ function lamp() {
   oval(603, 257, 3, 2, brass);
   dot(602, 256, glint);
   bead(569, 248, 35, 17, ink, 4);
-  bead(570, 249, 33, 15, 0x374e20, 3);
-  bead(572, 250, 29, 12, 0x517622, 2);
-  box(574, 251, 24, 2, 0x97ad36);
-  box(575, 251, 17, 1, 0xccdb64);
-  box(580, 253, 9, 1, 0x74942b);
-  box(574, 259, 23, 2, 0x3d5715);
-  box(575, 253, 4, 7, 0x88a330);
-  box(576, 253, 2, 3, 0xd7dc6b);
-  box(595, 254, 4, 7, 0x3a5014);
-  box(573, 262, 27, 1, 0xa89d32);
+  bead(570, 249, 33, 15, 0x1c5a30, 3);
+  bead(572, 250, 29, 12, 0x2c8a44, 2);
+  box(574, 251, 24, 2, 0x7fd07a);
+  box(575, 251, 17, 1, 0xc8f0a8);
+  box(580, 253, 9, 1, 0x54b060);
+  box(574, 259, 23, 2, 0x1f6a36);
+  box(575, 253, 4, 7, 0x4cab5c);
+  box(576, 253, 2, 3, 0xd8f5b8);
+  box(595, 254, 4, 7, 0x1b5a30);
+  box(573, 262, 27, 1, 0xb8b060);
   box(575, 264, 24, 1, gold);
   box(577, 264, 14, 1, glint);
-  line(600, 263, 600, 275, shade);
+  line(600, 263, 600, 274, amber);
   oval(600, 275, 1, 1, gold);
 }
 function folios(x, y) {
@@ -224,8 +224,8 @@ function desk() {
     box(x, 305, w, 20, edge);
     box(x, 305, w - 1, 19, ink);
     box(x + 1, 306, w - 3, 17, shade);
-    box(x + 3, 309, w - 6, 13, 0x76371f);
-    box(x + 3, 309, 1, 12, 0x854222);
+    box(x + 3, 309, w - 6, 13, 0x744324);
+    box(x + 3, 309, 1, 12, 0x845028);
   }
   for (const x of [516, 606]) {
     bevel(x - 4, 299, 9, 31, wood, oak, shade);
@@ -237,7 +237,7 @@ function desk() {
   path([504, 279, 601, 279, 609, 292], oak);
   box(510, 293, 101, 1, amber);
   box(515, 289, 12, 1, oak);
-  box(516, 290, 8, 1, 0xc96b2f);
+  box(516, 290, 8, 1, 0xbd7a3e);
   box(567, 282, 22, 1, oak);
   poly([524, 282, 570, 282, 578, 293, 531, 293], oak);
   poly([569, 292, 578, 280, 599, 280, 607, 292], 0xd88236);

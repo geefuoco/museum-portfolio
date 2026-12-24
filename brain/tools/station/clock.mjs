@@ -2,13 +2,13 @@ import { crisp } from "./crisp.mjs";
 import { dot } from "./pixels.mjs";
 const cx = 320,
   cy = 31;
-const ink = 0x1a1019,
+const ink = 0x24110b,
   hand = 0x2c1820,
   numeral = 0x4a2a22,
-  cream = 0xecd3a0,
+  cream = 0xe3d0a2,
   shadow = 0xc49a68,
   track = 0xd3b17c;
-const brass = [0x5c2f1c, 0x8c5024, 0xbf7c30, 0xe6ad4c, 0xffe093];
+const brass = [0x4a2817, 0x74452a, 0x966138, 0xbd8648, 0xe6b86c];
 const numerals = [
   [-3, -21, ["#.#.#.#", "#.#.#.#", ".#..#.#", "#.#.#.#", "#.#.#.#"]],
   [15, -2, ["#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#"]],
