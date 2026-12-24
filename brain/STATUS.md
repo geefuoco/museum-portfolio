@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-23. The wooden gallery is approved, merged (PR 72) and live. **In review · Wooden Catalogue**, branch `wooden-catalogue`: the guidebook and Plaques take the gallery's timber, acorns and carved band. The user has not approved it yet.
+Updated 2026-12-23. The wooden gallery (PR 72) and the matching Catalogue (PR 73) are approved, merged and live. The guidebook and Plaques take the gallery's timber, acorns and carved band.
 
 Before that: The user approved the new floor bounds and the redrawn clock and windows, and both are live. An orchestrating session is working through the open GitHub issues with one agent and one PR per issue. Read the open PRs and issues for live progress.
 
