@@ -1,5 +1,5 @@
 import { pixels, width, height, box, line, oval } from "./pixels.mjs";
-export const iron = 0x24130d,
+export const iron = 0x452818,
   bronze = 0x83502d,
   gilt = 0xd79245,
   shine = 0xffda81,

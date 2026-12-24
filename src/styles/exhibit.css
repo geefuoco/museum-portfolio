@@ -35,7 +35,7 @@ article a:hover {
 
 article a:focus-visible,
 article video:focus-visible {
-  outline: 3px solid var(--midnight);
+  outline: 3px solid var(--timber);
   outline-offset: 4px;
 }
 
@@ -84,7 +84,7 @@ article video:focus-visible {
   display: block;
   width: 100%;
   height: auto;
-  background: var(--midnight);
+  background: var(--timber);
   box-shadow:
     0 0 0 2px var(--night),
     0 0 0 6px var(--bronze),

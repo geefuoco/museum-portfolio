@@ -3,17 +3,15 @@ import { lifePainting } from "./life-painting.mjs";
 import { tutorPainting } from "./tutor-painting.mjs";
 import { bevel, box, dot, wood, brass, amber, oak, shade, edge, gold, glint } from "./pixels.mjs";
 import { blend } from "./materials.mjs";
-import { bark, timber } from "./timber.mjs";
+import { groove, timber } from "./timber.mjs";
 const surround = [
-  [54.5, bark],
-  [53.4, timber[5]],
-  [52, timber[4]],
-  [48.4, timber[3]],
-  [47.4, timber[1]],
-  [46.4, timber[4]],
-  [42.6, timber[2]],
-  [41.4, timber[5]],
-  [40.4, bark],
+  [50.5, timber[2]],
+  [49.4, timber[5]],
+  [47.6, timber[4]],
+  [43.4, timber[3]],
+  [42.4, timber[5]],
+  [41.4, timber[2]],
+  [40.4, timber[1]],
 ];
 const sky = [
   [24, 0xffd07c],
@@ -71,10 +69,10 @@ function pane(x, y, side) {
   return lit && y < 90 ? blend(color, 0xfffdf0, 0.45) : color;
 }
 function windowAt(cx) {
-  return crisp(cx - 55, 0, 111, 124, (px, y) => {
+  return crisp(cx - 51, 0, 103, 124, (px, y) => {
     const x = px - cx;
     const r = y < 50 ? Math.hypot(x, 50 - y) : Math.abs(x);
-    if (r > 54.5) return null;
+    if (r > 50.5) return null;
     if (r > 39.4) return surround.findLast(([edge]) => r <= edge)[1];
     return leading(x, y) ?? pane(x, y, cx < 320 ? 1 : -1);
   });
@@ -85,10 +83,10 @@ export function casement(hidden = () => false) {
   for (const paint of casements) paint(hidden);
   for (const cx of centres)
     crispTrim(
-      cx - 54,
+      cx - 52,
       123,
-      109,
-      [timber[6], timber[5], timber[4], bark, timber[3], timber[1], bark],
+      105,
+      [timber[6], timber[5], timber[4], timber[3], timber[1], groove],
       hidden,
     );
 }
@@ -99,17 +97,17 @@ function crispTrim(left, top, w, colors, hidden) {
 function painting(x, scene) {
   const y = 68;
   box(x + 2, y + 3, 45, 44, 0x4a2d1a);
-  bevel(x, y, 45, 44, oak, brass, shade);
-  bevel(x + 3, y + 3, 39, 38, 0x8ab4ad, wood, amber);
+  bevel(x, y, 45, 44, oak, brass, shade, groove);
+  bevel(x + 3, y + 3, 39, 38, 0x8ab4ad, wood, amber, groove);
   scene(x + 5, 73);
   for (const dx of [0, 38])
     for (const dy of [0, 37]) {
-      bevel(x + dx, y + dy, 7, 7, brass, gold, edge, bark);
+      bevel(x + dx, y + dy, 7, 7, brass, gold, edge, groove);
       dot(x + dx + 2, y + 2 + dy, glint);
     }
 }
 export function windows() {
   casement();
-  painting(207, lifePainting);
-  painting(388, tutorPainting);
+  painting(205, lifePainting);
+  painting(390, tutorPainting);
 }

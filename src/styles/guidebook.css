@@ -41,7 +41,7 @@ body > footer {
 
 body > header,
 body > footer {
-  background: var(--midnight);
+  background: url("./boards.svg") 0 0 / calc(400 * var(--art-pixel)) calc(66 * var(--art-pixel));
   color: var(--parchment);
 }
 
@@ -79,7 +79,7 @@ a {
 }
 
 a:focus-visible {
-  outline: 3px solid var(--midnight);
+  outline: 3px solid var(--timber);
   outline-offset: 4px;
 }
 
@@ -91,7 +91,7 @@ footer a {
 header a:hover,
 footer a:hover {
   background: var(--lamplight);
-  color: var(--midnight);
+  color: var(--timber);
 }
 
 header a:focus-visible,
@@ -126,7 +126,7 @@ footer a:focus-visible {
   width: calc(63 * var(--art-pixel));
   height: calc(63 * var(--art-pixel));
   margin-bottom: 1.5rem;
-  background: url("./compass.svg");
+  background: url("./acorn-medallion.svg");
 }
 
 @media (min-width: 48rem) {
@@ -153,13 +153,9 @@ body > main::before,
 body > footer::before {
   content: "";
   display: block;
-  --tile: calc(15 * var(--art-pixel));
-  height: var(--tile);
+  height: calc(15 * var(--art-pixel));
   margin-inline: calc(-1 * var(--gutter));
-  padding-inline: calc(mod(100% + 2 * var(--gutter), var(--tile)) / 2);
-  background:
-    url("./floor-diamond.svg") 0 0 / var(--tile) var(--tile) repeat-x content-box,
-    url("./floor-band.svg") 0 0 / var(--art-pixel) var(--tile) repeat-x;
+  background: url("./carved-band.svg") 0 0 / calc(16 * var(--art-pixel)) 100% repeat-x;
 }
 
 body > main {
@@ -193,7 +189,7 @@ section > h2 {
   gap: 1.5rem;
   align-items: center;
   padding: 1.5rem;
-  background: var(--midnight);
+  background: var(--timber);
   color: var(--parchment);
   box-shadow:
     inset 0 0 0 4px var(--bronze),
@@ -223,7 +219,7 @@ section > h2 {
   margin-top: 0.25rem;
   padding: 0.5rem 1.25rem;
   background: var(--lamplight);
-  color: var(--midnight);
+  color: var(--timber);
 }
 
 .entrance .enter:hover {
@@ -259,7 +255,7 @@ section > h2 {
   min-width: 1.4em;
   margin-right: 0.4em;
   padding: 0.1em 0.3em;
-  background: var(--midnight);
+  background: var(--timber);
   color: var(--lamplight);
   text-align: center;
 }
@@ -280,8 +276,8 @@ section > h2 {
   min-height: 3rem;
   padding: 0 1.5rem;
   background: var(--lamplight);
-  border: 3px solid var(--midnight);
-  color: var(--midnight);
+  border: 3px solid var(--timber);
+  color: var(--timber);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -293,7 +289,7 @@ section > h2 {
 
 .enter-museum:focus-visible {
   outline: 3px solid var(--candle);
-  box-shadow: 0 0 0 6px var(--midnight);
+  box-shadow: 0 0 0 6px var(--timber);
 }
 
 .exhibit-page {

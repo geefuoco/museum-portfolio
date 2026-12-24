@@ -49,7 +49,7 @@ a {
 }
 
 .plaque::backdrop {
-  background: rgb(7 7 14 / 70%);
+  background: rgb(26 17 13 / 70%);
 }
 
 .plaque header {
@@ -61,7 +61,7 @@ a {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1.25rem;
-  background: var(--midnight);
+  background: var(--timber);
   border-bottom: 4px solid var(--bronze);
 }
 
@@ -76,7 +76,7 @@ a {
   padding: 0 1.25rem;
   background: var(--lamplight);
   border: 0;
-  color: var(--midnight);
+  color: var(--timber);
   font: inherit;
   font-weight: 600;
   white-space: nowrap;
@@ -102,8 +102,8 @@ a {
   justify-self: start;
   min-height: 3rem;
   padding: 0 1.5rem;
-  background: var(--midnight);
-  border: 3px solid var(--midnight);
+  background: var(--timber);
+  border: 3px solid var(--timber);
   color: var(--lamplight);
   font-size: 1.125rem;
   font-weight: 600;
@@ -112,11 +112,11 @@ a {
 
 .plaque .try-it:hover {
   background: var(--lamplight);
-  color: var(--midnight);
+  color: var(--timber);
 }
 
 .plaque .try-it:focus-visible {
-  outline: 3px solid var(--midnight);
+  outline: 3px solid var(--timber);
   outline-offset: 4px;
 }
 
@@ -137,7 +137,7 @@ a {
   display: grid;
   min-height: 0;
   padding: 0;
-  background: var(--midnight);
+  background: var(--timber);
   color: var(--parchment);
 }
 
@@ -161,7 +161,7 @@ a {
   left: 0.5rem;
   top: -100%;
   padding: 0.5rem 0.75rem;
-  background: var(--midnight);
+  background: var(--timber);
   z-index: 2;
 }
 
@@ -180,7 +180,7 @@ a {
 
 .ways-out > * {
   padding: 0.4rem 0.75rem;
-  background: rgb(7 7 14 / 80%);
+  background: rgb(26 17 13 / 80%);
   border: 1px solid var(--bronze);
   color: var(--lamplight);
   font: inherit;
@@ -197,7 +197,7 @@ a {
   align-items: center;
   gap: 0.9rem;
   padding: 0.5rem 0.9rem;
-  background: rgb(7 7 14 / 80%);
+  background: rgb(26 17 13 / 80%);
   border: 2px solid var(--bronze);
   color: var(--candle);
   font-weight: 600;

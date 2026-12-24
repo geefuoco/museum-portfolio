@@ -4,10 +4,9 @@ import {
   poly,
   path,
   oval,
-  bevel,
+  bevel as framed,
   bead,
   dot,
-  ink,
   dark,
   shade,
   wood,
@@ -18,6 +17,8 @@ import {
   gold,
   glint,
 } from "./pixels.mjs";
+const ink = 0x472817;
+const bevel = (x, y, w, h, fill, light, low) => framed(x, y, w, h, fill, light, low, ink);
 function turned(x, y) {
   box(x - 3, y, 7, 21, ink);
   box(x - 2, y, 5, 20, shade);
@@ -90,7 +91,7 @@ function fern() {
       const r = Math.round(4 * Math.sin(t * Math.PI) ** 0.75);
       points.push([px, py, r]);
     }
-    for (const [px, py, r] of points) oval(px, py, r + 1, r + 1, 0x182312);
+    for (const [px, py, r] of points) oval(px, py, r + 1, r + 1, 0x28401f);
     for (const [px, py, r] of points) oval(px, py, r, r, base);
     for (let i = 7; i < 31; i += 5) {
       const [px, py, r] = points[i],

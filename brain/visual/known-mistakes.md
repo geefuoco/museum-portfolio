@@ -15,6 +15,9 @@ For what good looks like, use `src/render/walk.png` (visitor), `src/render/stati
 - **Lopsided stars and tangled ornament.** Stars built from rotated triangles came out uneven at small sizes, and the blur then smeared them. Draw small ornament pixel by pixel with exact symmetry, and do not blur the wall.
 - **Bare geometry in place of ornament.** The first tidy clock had square blocks, thin hands and hanging bars, and the window had a small flat star. Being symmetric did not make them good. Give metal light and dark sides, use real numerals, and compare with the style reference.
 - **Lighting over fine detail.** Grain mottled the clock dial, and shafts and bloom turned the glass green and washed out the bars. Paint such pieces after the lighting.
+- **Leaves that are not leaves.** The first oak leaves were a wavy strip turned 45 degrees, and came out as jagged stair-steps with no lobes. Build a plant from its real parts, keep small ones upright, and judge it enlarged before showing it.
+- **A dark outline on everything.** When walls, posts and the railing had the same near-black outline as the exhibits, nothing stood out and the room looked like mixed art styles. Outline only what matters: see the outline rule in DECISIONS.
+- **Ornament for its own sake.** Carving on the arch and curved brackets on the posts looked sloppy, and the brackets ran into the windows. Keep architecture plain and let nothing overlap a window.
 - **Stray ink on the face.** A second dark row under the jaw read as a mark on the chin.
 
 ## Movement
