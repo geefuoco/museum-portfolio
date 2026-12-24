@@ -2,7 +2,7 @@
 
 What the user rejected or flagged, in words. The images were deleted on purpose: a model that opens a bad sprite tends to copy it. Do not save rejected art as an example. Add a line here instead: what was wrong, and what to do about it.
 
-For what good looks like, use `src/render/walk.png` (visitor), `src/render/station-gallery.png` (room) and `references/STYLE-REF.jpeg` (style target).
+For what good looks like, use `src/render/walk.png` (visitor), `src/render/station-gallery.png` (room), `references/GALLERY-REF.webp` (room target) and `references/STYLE-REF.jpeg` (style target).
 
 ## Look
 

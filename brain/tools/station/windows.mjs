@@ -1,32 +1,19 @@
 import { crisp } from "./crisp.mjs";
 import { lifePainting } from "./life-painting.mjs";
 import { tutorPainting } from "./tutor-painting.mjs";
-import {
-  bevel,
-  box,
-  dot,
-  ink as outline,
-  wood,
-  brass,
-  amber,
-  oak,
-  shade,
-  edge,
-  gold,
-  glint,
-} from "./pixels.mjs";
+import { bevel, box, dot, wood, brass, amber, oak, shade, edge, gold, glint } from "./pixels.mjs";
 import { blend } from "./materials.mjs";
-const ink = 0x1a1019;
+import { bark, timber } from "./timber.mjs";
 const surround = [
-  [54.5, ink],
-  [53.4, 0x8a5533],
-  [52.4, 0x5b372a],
-  [48.4, 0x3a211f],
-  [47.4, 0xa0663a],
-  [46.4, 0x74452b],
-  [42.4, ink],
-  [41.4, 0xffd27a],
-  [40.4, 0xb87432],
+  [54.5, bark],
+  [53.4, timber[5]],
+  [52, timber[4]],
+  [48.4, timber[3]],
+  [47.4, timber[1]],
+  [46.4, timber[4]],
+  [42.6, timber[2]],
+  [41.4, timber[5]],
+  [40.4, bark],
 ];
 const sky = [
   [24, 0xffd07c],
@@ -61,7 +48,7 @@ function view(x, y, side) {
     land(x * side, y) ?? (sun < 17 ? 0xfffbe4 : (sky.find(([below]) => y < below)?.[1] ?? 0xfff7da))
   );
 }
-const bar = (offset) => (offset < -0.5 ? 0x9a5c33 : offset < 0.5 ? 0x6b3a26 : 0x43231f);
+const bar = (offset) => (offset < -0.5 ? 0xb0743f : offset < 0.5 ? 0x8a5630 : 0x5f371f);
 function leading(x, y) {
   if (y > 48.5) {
     const down = [50, 75, 101].find((middle) => Math.abs(y - middle) < 1.5);
@@ -71,11 +58,10 @@ function leading(x, y) {
   }
   const up = 50 - y,
     r = Math.hypot(x, up);
-  if (r < 7.5) return r > 6.4 ? ink : r > 4.4 ? 0xb87830 : r > 2 ? 0xeab14e : 0xffe29a;
-  if (Math.abs(r - 15.5) < 1.1 || Math.abs(r - 30.5) < 1.1) return 0x6b3a26;
+  if (Math.abs(r - 15.5) < 1.1 || Math.abs(r - 30.5) < 1.1) return 0x7d4c2a;
   if (r < 15.5) return null;
   const spoke = (Math.round((Math.atan2(x, up) * 8) / Math.PI) * Math.PI) / 8;
-  return Math.abs(x * Math.cos(spoke) - up * Math.sin(spoke)) < 1 ? 0x6b3a26 : null;
+  return Math.abs(x * Math.cos(spoke) - up * Math.sin(spoke)) < 1 ? 0x7d4c2a : null;
 }
 const lunette = 0xfff6d6;
 function pane(x, y, side) {
@@ -102,7 +88,7 @@ export function casement(hidden = () => false) {
       cx - 54,
       123,
       109,
-      [0xffe7a6, 0xe2a24a, 0x8f5429, ink, 0x6e4129, 0x4a2a22, ink],
+      [timber[6], timber[5], timber[4], bark, timber[3], timber[1], bark],
       hidden,
     );
 }
@@ -112,13 +98,13 @@ function crispTrim(left, top, w, colors, hidden) {
 }
 function painting(x, scene) {
   const y = 68;
-  box(x + 2, y + 3, 45, 44, 0x2d1e24);
+  box(x + 2, y + 3, 45, 44, 0x4a2d1a);
   bevel(x, y, 45, 44, oak, brass, shade);
   bevel(x + 3, y + 3, 39, 38, 0x8ab4ad, wood, amber);
   scene(x + 5, 73);
   for (const dx of [0, 38])
     for (const dy of [0, 37]) {
-      bevel(x + dx, y + dy, 7, 7, brass, gold, edge, outline);
+      bevel(x + dx, y + dy, 7, 7, brass, gold, edge, bark);
       dot(x + dx + 2, y + 2 + dy, glint);
     }
 }

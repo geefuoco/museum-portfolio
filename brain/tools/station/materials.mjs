@@ -1,6 +1,5 @@
-import { pixels, width, height, box, dot, line, oval } from "./pixels.mjs";
-export const midnight = 0x100f1c,
-  basalt = 0x272433,
+import { pixels, width, height, box, line, oval } from "./pixels.mjs";
+export const iron = 0x24130d,
   bronze = 0x83502d,
   gilt = 0xd79245,
   shine = 0xffda81,
@@ -61,41 +60,25 @@ export function halo(x, y, rx, ry, color, strength = 1) {
     return f > 0 ? add(c, color, strength * f ** 3) : c;
   });
 }
-export function rose(cx, cy, reach, taper, diagonal, lit = shine, dim = bronze) {
-  for (let dy = -reach; dy <= reach; dy++)
-    for (let dx = -reach; dx <= reach; dx++) {
-      const across = Math.abs(dx),
-        down = Math.abs(dy);
-      const point = Math.max(across, down) + taper * Math.min(across, down) <= reach;
-      const spur = across === down && across <= diagonal;
-      if (!point && !spur) continue;
-      const shaded = across !== down && dx && dy && dx * dy > 0 === across > down;
-      dot(cx + dx, cy + dy, shaded ? dim : lit);
-    }
-  dot(cx, cy, ivory);
-}
-export function trim(x, y, w, colors) {
-  for (const [i, c] of colors.entries()) box(x, y + i, w, 1, c);
-}
 export function sconce(cx, y, s = 1) {
   const at = (x, v) => [cx + Math.round(x * s), y + Math.round(v * s)];
   const bar = (x, v, w, h, c) =>
     box(...at(x, v), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), c);
-  bar(-1, -16, 3, 32, midnight);
+  bar(-1, -16, 3, 32, iron);
   bar(0, -15, 1, 28, gilt);
-  bar(-6, -7, 13, 14, midnight);
+  bar(-6, -7, 13, 14, iron);
   bar(-5, -6, 11, 11, 0xb55320);
   bar(-4, -5, 9, 10, shine);
   bar(-3, -5, 6, 10, ivory);
   bar(-1, -6, 2, 11, 0xfffef3);
   for (const k of [-1, 1]) {
-    line(...at(0, -14), ...at(k * 7, -7), midnight, 2);
+    line(...at(0, -14), ...at(k * 7, -7), iron, 2);
     line(...at(0, -13), ...at(k * 6, -7), bronze);
-    line(...at(0, 11), ...at(k * 6, 6), midnight, 2);
+    line(...at(0, 11), ...at(k * 6, 6), iron, 2);
     line(...at(0, 10), ...at(k * 6, 6), gilt);
     bar(k * 4, -6, 1, 12, bronze);
   }
-  bar(-7, -8, 15, 2, midnight);
+  bar(-7, -8, 15, 2, iron);
   bar(-5, -7, 11, 1, gilt);
   bar(-6, 6, 13, 2, bronze);
   bar(-5, 6, 10, 1, shine);

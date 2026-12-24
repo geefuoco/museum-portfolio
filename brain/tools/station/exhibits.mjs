@@ -1,37 +1,34 @@
-import { box, line, poly, bevel, dot } from "./pixels.mjs";
+import { box, line, poly, bevel, dot, gold, glint, within } from "./pixels.mjs";
 import { lifeFixture, lifeGlow } from "./life-fixture.mjs";
 import { rope, stanchion } from "./ropes.mjs";
 import { tutorFixture, tutorGlow } from "./tutor-fixture.mjs";
-import { trim, midnight, gilt, bronze, shine, rose, ivory } from "./materials.mjs";
+import { bark, moulding, plank, sunk, timber } from "./timber.mjs";
 function podium(cx) {
-  const s = cx < 320 ? 1 : -1;
-  const side = cx + s * 47;
-  poly([cx - 48, 163, cx - 34, 148, cx + 34, 148, cx + 48, 163], 0x79655b, midnight);
-  poly([cx - 46, 163, cx - 33, 150, cx + 33, 150, cx + 46, 163], 0x483834);
-  line(cx - 41, 157, cx + 41, 157, bronze);
-  box(cx - 45, 163, 91, 39, midnight);
-  box(cx - 41, 168, 83, 28, 0x38323a);
+  poly([cx - 48, 163, cx - 37, 148, cx + 37, 148, cx + 48, 163], timber[4], bark);
+  within(
+    (x, y) => y > 148 && Math.abs(x - cx) < 37 + ((y - 148) * 11) / 15,
+    () => plank(cx - 47, 149, 95, 14, 4, false),
+  );
+  line(cx - 36, 149, cx + 36, 149, timber[5]);
+  box(cx - 45, 163, 91, 39, bark);
+  plank(cx - 42, 168, 85, 27, 2);
+  sunk(cx - 25, 170, 51, 23, 3);
   for (const i of [-1, 1]) {
     const x = cx + i * 35;
-    box(x - 5, 167, 11, 30, midnight);
-    box(x - 3, 167, 7, 27, 0x604232);
-    box(x - 3, 168, 2, 26, bronze);
-    box(x - 2, 171, 1, 20, gilt);
-    for (const y of [171, 190]) trim(x - 6, y, 13, [gilt, bronze, midnight]);
-    for (const dx of [16, 25]) {
-      box(cx + i * dx, 172, 1, 20, bronze);
-    }
-    rose(cx + i * 21, 181, 6, 3, 2);
+    box(x - 6, 168, 13, 27, bark);
+    plank(x - 5, 168, 11, 27, 3);
+    box(x - 5, 168, 1, 27, timber[5]);
+    box(x - 1, 173, 1, 17, timber[2]);
+    box(x + 2, 173, 1, 17, timber[2]);
+    moulding(x - 7, 168, 15, [4, 3, 1]);
   }
-  trim(cx - 48, 161, 97, [gilt, 0x382530, shine, bronze, 0x442f2c, midnight, midnight]);
-  trim(cx - 46, 194, 93, [gilt, bronze, midnight, 0x583b2d, 0x422827, midnight]);
-  trim(cx - 49, 200, 99, [bronze, 0x56302d, midnight, midnight]);
-  bevel(cx - 16, 170, 33, 15, 0x915b32, gilt, 0x522e25, midnight);
-  bevel(cx - 14, 172, 29, 11, 0xe4ad60, shine, bronze, midnight);
-  for (const x of [cx - 11, cx + 11]) dot(x, 176, ivory);
-  box(cx - 7, 176, 15, 1, 0x754125);
-  box(cx - 5, 178, 11, 1, 0x9b592e);
-  line(side, 162, side - s * 11, 150, shine);
+  moulding(cx - 49, 162, 99, [-1, 6, 5, 4, 1, -1]);
+  moulding(cx - 46, 194, 93, [-1, 5, 4, 2]);
+  moulding(cx - 49, 198, 99, [-1, 5, 3, 3, 1, -1]);
+  bevel(cx - 15, 173, 31, 13, 0xd9a64f, gold, 0x9a6428, bark);
+  for (const x of [cx - 12, cx + 12]) for (const y of [176, 182]) dot(x, y, 0x7a4a20);
+  line(cx - 4, 182, cx + 2, 176, glint);
+  line(cx - 1, 182, cx + 5, 176, gold);
 }
 function rail(cx) {
   rope(cx, 193, 46, 13);

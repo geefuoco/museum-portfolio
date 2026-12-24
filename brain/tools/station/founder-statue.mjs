@@ -89,9 +89,9 @@ const book = [
   "K3336666KKKK5555222K",
   "K333333366662222222K",
   "K33333332K122222222K",
-  "K33353332K122224222K",
-  "K33555332K122244422K",
-  "K33353332K122224222K",
+  "K33333332K122222222K",
+  "K33333332K122222222K",
+  "K33333332K122222222K",
   "K33333332K122222222K",
   "K33333332K122222222K",
   "K22233332K122222111K",
@@ -159,15 +159,15 @@ function plinth(w) {
 }
 
 const marble = {
-  K: 0x17131b,
-  1: 0x4b414c,
-  2: 0x786b70,
-  3: 0xa5958c,
-  4: 0xcfbca2,
-  5: 0xecd9b4,
+  K: 0x211612,
+  1: 0x4c4440,
+  2: 0x786d66,
+  3: 0xa3988a,
+  4: 0xc9bca6,
+  5: 0xe6dabf,
   6: 0xfff8df,
 };
-const basalt = { a: 0x100f1c, b: 0x252029, c: 0x38323a, d: 0x4b414c, e: 0x83502d, f: 0xd79245 };
+const stone = { a: 0x24110b, b: 0x38291f, c: 0x584536, d: 0x6d5744, e: 0x86705a, f: 0x9c866b };
 const plate = { x: 0x8c5028, y: 0xd8933f, z: 0xffd884 };
 
 const left = 406,
@@ -175,7 +175,7 @@ const left = 406,
   from = 6,
   to = 41,
   base = 97;
-const palette = { ...marble, ...basalt, ...plate };
+const palette = { ...marble, ...stone, ...plate };
 const parts = [
   [6, 72, plinth(36)],
   [15, 76, ["bbbbbbbb..bbbbbbbb"]],

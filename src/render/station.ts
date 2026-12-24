@@ -43,9 +43,11 @@ function air(ctx: CanvasRenderingContext2D, time: number) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const [cx, cy] of [
-    [253, 42],
-    [387, 42],
-    [585, 265],
+    [253, 44],
+    [387, 44],
+    [30, 72],
+    [609, 72],
+    [586, 262],
     [320, 110],
   ]) {
     ctx.globalAlpha = 0.13 + 0.03 * Math.sin(time * 2 + cx) + 0.025 * Math.sin(time * 3.4 + cy);
@@ -89,8 +91,8 @@ function contactShadow(
   ctx.save();
   ctx.translate(x, y);
   const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 19);
-  shade.addColorStop(0, "#090717e0");
-  shade.addColorStop(1, "#09071700");
+  shade.addColorStop(0, "#1d0d07b0");
+  shade.addColorStop(1, "#1d0d0700");
   ctx.save();
   ctx.scale(1, 0.31);
   ctx.fillStyle = shade;
@@ -190,8 +192,6 @@ export async function roomPainter(
   const shown = new Map(loaded.map((display, i) => [occupied[i].name, display]));
   const stage = layer(640, 360);
   const sprite = layer(112, 168);
-  const balcony = layer(672, 372);
-  balcony.drawImage(near, 0, 0, 672, 372);
   const mask = layer(112, 168);
   const cast = layer(640, 80);
   const shade = layer(640, 80);
@@ -208,7 +208,7 @@ export async function roomPainter(
     mask.clearRect(0, 0, 112, 168);
     mask.drawImage(sprite.canvas, 0, 0);
     mask.globalCompositeOperation = "source-in";
-    mask.fillStyle = "#0d0716";
+    mask.fillStyle = "#1d0d07";
     mask.fillRect(0, 0, 112, 168);
     mask.globalCompositeOperation = "source-over";
     return { x: Math.round(position.x), y: Math.round(position.y) };
@@ -294,7 +294,7 @@ export async function roomPainter(
       case "piece":
         return drawPiece(drawing.name, drawing.seconds, ctx);
       case "balcony":
-        return ctx.drawImage(balcony.canvas, drawing.shift.x - 32, drawing.shift.y - 16, 1344, 744);
+        return ctx.drawImage(near, drawing.shift.x - 32, drawing.shift.y - 16, 1344, 744);
       case "cue":
         return drawCue(ctx, drawing.area);
     }
