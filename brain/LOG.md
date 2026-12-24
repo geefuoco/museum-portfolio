@@ -165,3 +165,5 @@ The Aseprite round trip, 162 unit tests, nine Chromium tests, lint and typecheck
 2026-12-23 - On `wooden-museum`, redrew the gallery from the user's new reference. `timber.mjs` holds the wood shades, grain, mouldings and carving, and `banner.mjs` the acorn banner. `room.mjs`, `pavement.mjs`, `balcony.mjs` and the pedestals in `exhibits.mjs` were rewritten. The lighting pass lost its navy tint, noise and foreground blur. Positions, obstacles and Displays did not move. Also removed two small stars from the Founder Statue's book. Refreshed the share image and the Catalogue's entrance picture, a lossless crop of `station-gallery.png` at 160, 26.
 
 2026-12-23 - The user approved the wooden gallery and asked for a balcony that does not move. Removed its shift from the draw list and cut `balcony.png` to the size of the Room.
+
+2026-12-23 - PR 72 merged and deployed. On `wooden-catalogue`, restyled the Catalogue. `node brain/tools/guidebook.mjs` writes its medallion, carved band and boards as SVGs from the gallery's own shades and shapes.

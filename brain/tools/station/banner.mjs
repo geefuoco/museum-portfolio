@@ -4,9 +4,9 @@ import { crisp } from "./crisp.mjs";
 const vein = 0xb3bd70,
   green = 0x64853a,
   deep = 0x4b6a2e,
-  rim = 0x2c3d1c,
   stem = 0x4a2a17;
-function leaf(x, y, angle, length, breadth, lobes) {
+export const leafRim = 0x2c3d1c;
+export function leaf(x, y, angle, length, breadth, lobes) {
   const reach = length + 2;
   crisp(x - reach, y - reach, 2 * reach + 1, 2 * reach + 1, (px, py) => {
     const along = ((px - x) * Math.sin(angle) - (py - y) * Math.cos(angle)) / length;
@@ -15,7 +15,7 @@ function leaf(x, y, angle, length, breadth, lobes) {
     const lobe = lobes ? 0.7 + 0.3 * Math.cos((along - 0.16) * 2 * Math.PI * lobes) : 1;
     const half = breadth * Math.sin(Math.PI * along ** 0.85) ** 0.6 * lobe;
     if (Math.abs(side) > half) return null;
-    if (half - Math.abs(side) < 1 || along > 0.95) return rim;
+    if (half - Math.abs(side) < 1 || along > 0.95) return leafRim;
     if (lobes && Math.abs(side) < 0.55) return vein;
     return side < 0 ? green : deep;
   })();
@@ -29,7 +29,7 @@ const paints = {
   b: 0xdca65e,
   n: 0x8b5428,
 };
-const acorn = [
+export const acorn = [
   ".....o....",
   "...oooo...",
   "..occdco..",
@@ -43,7 +43,7 @@ const acorn = [
   "...oaao...",
   "....oo....",
 ];
-function stamp(left, top, rows) {
+export function stamp(left, top, rows) {
   rows.forEach((row, y) =>
     [...row].forEach((key, x) => {
       if (key !== ".") dot(left + x, top + y, paints[key]);
