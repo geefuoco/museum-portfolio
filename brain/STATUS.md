@@ -2,7 +2,7 @@
 
 Updated 2026-12-23. **v1 is live and feature complete.** The wooden gallery (PR 72) and the matching Catalogue (PR 73) are approved, merged and live.
 
-**In review · Audit cleanup**, branch `audit-cleanup`: two small bug fixes, the old WebGL demo removed, shared validation code, and these notes shortened.
+The audit cleanup (PR 74) is approved: two small bug fixes, the old WebGL demo removed, shared validation code, and these notes shortened. Nothing is in review.
 
 ## What is left
 

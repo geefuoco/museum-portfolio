@@ -25,4 +25,4 @@ These are the lessons that still apply. The full notes (`brain/visual/areas/`, `
 - Drawing by script works when shapes are built from the thing's real parts and then judged enlarged. See [known mistakes](known-mistakes.md).
 - Generated images need cleaning by code: find the pixel grid, take a majority vote per cell, reduce the palette and key out a flat magenta background. Ask the image model for flat squares, at most 16 colours, one object, no shadow and no text.
 - The free Gemini API had no image quota in December 2026, so that route needs the user to generate images in the app.
-- SDXL with the Pixel Art XL LoRA ran on this machine's CPU in 3 to 7 minutes per image and was no better than the art we had. Its models are still in `.local-models/` (gitignored, 7.4 GB). FLUX.2-klein-4B with a pixel-art LoRA was the next candidate and was never tried.
+- SDXL with the Pixel Art XL LoRA ran on this machine's CPU in 3 to 7 minutes per image and was no better than the art we had. Its models go in `.local-models/` (gitignored, 7.4 GB) and can be downloaded again. FLUX.2-klein-4B with a pixel-art LoRA was the next candidate and was never tried.
